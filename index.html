@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
 
@@ -16,6 +17,7 @@
 <body>
 
     <main id="broadcast">
+
         <div id="player"></div>
 
         <div id="status" role="status">
@@ -25,11 +27,21 @@
         <button id="start-button" hidden>
             Start Playback
         </button>
+
     </main>
 
+    <!-- Popularity-weighted programming engine -->
     <script src="programming.js"></script>
+
+    <!-- Continuous video playback controller -->
     <script src="player.js"></script>
+
+    <!-- Automatic playback recovery watchdog -->
+    <script src="watchdog.js"></script>
+
+    <!-- YouTube IFrame Player API -->
     <script src="https://www.youtube.com/iframe_api"></script>
 
 </body>
+
 </html>
