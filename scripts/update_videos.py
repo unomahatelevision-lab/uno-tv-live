@@ -11,7 +11,9 @@ CHANNEL_HANDLE = "@UNO_Television"
 
 BASE_URL = "https://www.googleapis.com/youtube/v3"
 ROOT = Path(__file__).resolve().parents[1]
+
 OUTPUT_FILE = ROOT / "videos.json"
+EXCLUSION_FILE = ROOT / "excluded_videos.json"
 
 
 def api_request(endpoint, **params):
@@ -20,6 +22,23 @@ def api_request(endpoint, **params):
 
     with urlopen(url, timeout=30) as response:
         return json.load(response)
+
+
+def load_exclusions():
+    if not EXCLUSION_FILE.exists():
+        raise RuntimeError("Video exclusion file is missing.")
+
+    config = json.loads(
+        EXCLUSION_FILE.read_text(encoding="utf-8")
+    )
+
+    shorts = set(config.get("shorts", []))
+    manual = set(config.get("manual_exclusions", []))
+
+    print(f"Known YouTube Shorts: {len(shorts)}")
+    print(f"Manual exclusions: {len(manual)}")
+
+    return shorts | manual
 
 
 def duration_seconds(duration):
@@ -85,7 +104,7 @@ def get_upload_ids(playlist_id):
     return list(dict.fromkeys(video_ids))
 
 
-def get_video_details(video_ids):
+def get_video_details(video_ids, exclusions):
     videos = []
 
     for start in range(0, len(video_ids), 50):
@@ -98,6 +117,9 @@ def get_video_details(video_ids):
         )
 
         for item in data.get("items", []):
+            if item["id"] in exclusions:
+                continue
+
             snippet = item["snippet"]
             status = item["status"]
             stats = item.get("statistics", {})
@@ -136,6 +158,8 @@ def get_video_details(video_ids):
 def main():
     print("Retrieving UNO Television channel...")
 
+    exclusions = load_exclusions()
+
     channel = get_channel()
 
     playlist_id = channel["contentDetails"][
@@ -148,7 +172,17 @@ def main():
 
     print(f"Found {len(video_ids)} uploaded videos.")
 
-    videos = get_video_details(video_ids)
+    excluded_uploads = set(video_ids) & exclusions
+
+    print(
+        f"Uploads matched to exclusion list: "
+        f"{len(excluded_uploads)}"
+    )
+
+    videos = get_video_details(
+        video_ids,
+        exclusions
+    )
 
     videos.sort(
         key=lambda video: video["views"],
