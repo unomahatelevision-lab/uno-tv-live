@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -43,11 +45,14 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+          git pull --rebase --autostash origin main
+
           git add videos.json excluded_videos.json
 
           if git diff --cached --quiet; then
             echo "No catalog changes detected."
           else
             git commit -m "Automatically update UNO TV video catalog"
-            git push
+            git pull --rebase origin main
+            git push origin main
           fi
