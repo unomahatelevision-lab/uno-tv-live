@@ -12,11 +12,19 @@ const statusElement = document.getElementById("status");
 const startButton = document.getElementById("start-button");
 
 
+// ======================================================
+// STATUS DISPLAY
+// ======================================================
+
 function setStatus(message = "") {
     statusElement.textContent = message;
     statusElement.hidden = !message;
 }
 
+
+// ======================================================
+// JSON DATA RETRIEVAL
+// ======================================================
 
 async function fetchJSON(filename) {
     const response = await fetch(
@@ -33,6 +41,10 @@ async function fetchJSON(filename) {
     return response.json();
 }
 
+
+// ======================================================
+// BROADCAST INITIALIZATION
+// ======================================================
 
 async function initializeBroadcast() {
     try {
@@ -70,6 +82,10 @@ async function initializeBroadcast() {
 }
 
 
+// ======================================================
+// YOUTUBE PLAYER CREATION
+// ======================================================
+
 function createPlayer() {
     player = new YT.Player("player", {
         width: "100%",
@@ -95,6 +111,10 @@ function createPlayer() {
 }
 
 
+// ======================================================
+// PLAYER READY
+// ======================================================
+
 function onPlayerReady(event) {
     playerReady = true;
 
@@ -106,18 +126,30 @@ function onPlayerReady(event) {
         event.target.unMute();
     }
 
+    console.log("[UNO TV] YouTube player initialized.");
+
+    // Begin continuous programming
     playNextVideo();
 
+    // Activate automatic playback health monitoring
+    startWatchdog();
+
+    // Clear any existing catalog refresh timer
     if (refreshTimer) {
         clearInterval(refreshTimer);
     }
 
+    // Automatically refresh the video catalog
     refreshTimer = setInterval(
         refreshCatalog,
         config.playback.catalogRefreshMinutes * 60000
     );
 }
 
+
+// ======================================================
+// SELECT AND PLAY NEXT VIDEO
+// ======================================================
 
 function playNextVideo() {
     if (!playerReady || !engine) {
@@ -156,6 +188,10 @@ function playNextVideo() {
 }
 
 
+// ======================================================
+// PLAYER STATE MONITORING
+// ======================================================
+
 function onPlayerStateChange(event) {
     switch (event.data) {
 
@@ -193,6 +229,10 @@ function onPlayerStateChange(event) {
 }
 
 
+// ======================================================
+// PLAYBACK ERROR HANDLING
+// ======================================================
+
 function onPlayerError(event) {
     console.error(
         "[UNO TV] YouTube playback error:",
@@ -207,6 +247,10 @@ function onPlayerError(event) {
 }
 
 
+// ======================================================
+// AUTOPLAY RESTRICTION HANDLING
+// ======================================================
+
 function onAutoplayBlocked() {
     console.warn("[UNO TV] Autoplay was blocked.");
 
@@ -215,6 +259,10 @@ function onAutoplayBlocked() {
     startButton.hidden = false;
 }
 
+
+// ======================================================
+// MANUAL PLAYBACK ACTIVATION
+// ======================================================
 
 startButton.addEventListener("click", () => {
     if (!playerReady) {
@@ -230,9 +278,14 @@ startButton.addEventListener("click", () => {
     player.playVideo();
 
     startButton.hidden = true;
+
     setStatus("");
 });
 
+
+// ======================================================
+// AUTOMATIC VIDEO CATALOG REFRESH
+// ======================================================
 
 async function refreshCatalog() {
     try {
@@ -257,6 +310,10 @@ async function refreshCatalog() {
     }
 }
 
+
+// ======================================================
+// YOUTUBE API INITIALIZATION CALLBACK
+// ======================================================
 
 window.onYouTubeIframeAPIReady = function () {
     initializeBroadcast();
