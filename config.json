@@ -1,0 +1,47 @@
+{
+  "channelName": "UNO Television",
+  "programming": {
+    "tiers": [
+      {
+        "name": "Most Popular",
+        "percentileStart": 0,
+        "percentileEnd": 10,
+        "weight": 35
+      },
+      {
+        "name": "Highly Popular",
+        "percentileStart": 10,
+        "percentileEnd": 30,
+        "weight": 25
+      },
+      {
+        "name": "Moderately Popular",
+        "percentileStart": 30,
+        "percentileEnd": 60,
+        "weight": 20
+      },
+      {
+        "name": "Archive",
+        "percentileStart": 60,
+        "percentileEnd": 100,
+        "weight": 10
+      }
+    ],
+    "newReleases": {
+      "enabled": true,
+      "days": 30,
+      "weight": 10
+    },
+    "repeatHistory": 50
+  },
+  "playback": {
+    "muted": false,
+    "volume": 100,
+    "autoplay": true,
+    "controls": false,
+    "bufferTimeoutSeconds": 60,
+    "startupTimeoutSeconds": 30,
+    "maximumRetries": 2,
+    "catalogRefreshMinutes": 60
+  }
+}
