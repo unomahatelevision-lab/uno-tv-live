@@ -1,7 +1,7 @@
 {
   "channel": "UNO Televison",
   "channelId": "UCrsWRZhRYnsPRdcLRTnygnA",
-  "lastUpdated": "2026-12-16T22:02:57.616303+00:00",
+  "lastUpdated": "2026-12-17T01:03:59.036423+00:00",
   "totalVideos": 1255,
   "videos": [
     {
@@ -41,7 +41,7 @@
       "title": "Juju Chang Reflects on Career, Family, and the Future of Journalism",
       "publishedAt": "2026-06-10T13:56:08Z",
       "duration": 1801,
-      "views": 836,
+      "views": 837,
       "likes": 2
     },
     {
@@ -49,7 +49,7 @@
       "title": "Omaha Since World War II: The Changing Face of the City [2004]",
       "publishedAt": "2023-11-07T17:14:32Z",
       "duration": 7053,
-      "views": 801,
+      "views": 803,
       "likes": 19
     },
     {
@@ -57,7 +57,7 @@
       "title": "Lev Aronson: Master Cellist [February 23rd, 1983]",
       "publishedAt": "2023-11-07T17:11:18Z",
       "duration": 3484,
-      "views": 690,
+      "views": 692,
       "likes": 17
     },
     {
@@ -73,7 +73,7 @@
       "title": "Maverick Football w/Sandy Buda & Ross Jernstrom [November 13, 1984] Omaha vs. Mankato",
       "publishedAt": "2023-11-07T17:15:47Z",
       "duration": 1530,
-      "views": 611,
+      "views": 613,
       "likes": 8
     },
     {
@@ -105,7 +105,7 @@
       "title": "UNO Television Commercial",
       "publishedAt": "2024-02-08T14:57:32Z",
       "duration": 61,
-      "views": 471,
+      "views": 472,
       "likes": 3
     },
     {
@@ -113,7 +113,7 @@
       "title": "Wrestling - UNO vs. NDSU [January 28, 1995]",
       "publishedAt": "2024-03-08T17:27:39Z",
       "duration": 6870,
-      "views": 407,
+      "views": 408,
       "likes": 9
     },
     {
@@ -153,7 +153,7 @@
       "title": "Ruth and Phil Sokolof Lecture Series: Dennis Ross",
       "publishedAt": "2026-06-22T18:59:57Z",
       "duration": 5056,
-      "views": 268,
+      "views": 269,
       "likes": 3
     },
     {
@@ -2037,6 +2037,14 @@
       "likes": 0
     },
     {
+      "id": "S_oWjQcyOIs",
+      "title": "Contact Omaha #7 | Degrassi Junior High",
+      "publishedAt": "2026-12-09T21:59:10Z",
+      "duration": 1754,
+      "views": 15,
+      "likes": 1
+    },
+    {
       "id": "uhHkR36D8Gw",
       "title": "Operation Epic Fury: Escalation, Retaliation, and the Risk of Regional War",
       "publishedAt": "2026-03-08T06:00:48Z",
@@ -2139,14 +2147,6 @@
       "duration": 1803,
       "views": 14,
       "likes": 0
-    },
-    {
-      "id": "S_oWjQcyOIs",
-      "title": "Contact Omaha #7 | Degrassi Junior High",
-      "publishedAt": "2026-12-09T21:59:10Z",
-      "duration": 1754,
-      "views": 13,
-      "likes": 1
     },
     {
       "id": "xJFlvr5zfnU",
@@ -2637,6 +2637,14 @@
       "likes": 0
     },
     {
+      "id": "qJGOZhW-178",
+      "title": "ICU Learning English: 1980s History: Reagan, Cold War, and Cultural Trends",
+      "publishedAt": "2026-11-10T20:46:34Z",
+      "duration": 1710,
+      "views": 9,
+      "likes": 0
+    },
+    {
       "id": "EIRnnTxWm9U",
       "title": "The Science Behind Weight Loss: Doctors Explain",
       "publishedAt": "2026-01-11T06:00:11Z",
@@ -2849,14 +2857,6 @@
       "title": "ICU Learning English: U.S. K–12 Education System",
       "publishedAt": "2026-11-13T17:46:56Z",
       "duration": 1712,
-      "views": 8,
-      "likes": 0
-    },
-    {
-      "id": "qJGOZhW-178",
-      "title": "ICU Learning English: 1980s History: Reagan, Cold War, and Cultural Trends",
-      "publishedAt": "2026-11-10T20:46:34Z",
-      "duration": 1710,
       "views": 8,
       "likes": 0
     },
@@ -4597,6 +4597,14 @@
       "likes": 0
     },
     {
+      "id": "azSETLTp5bg",
+      "title": "Consider This - Episode 1210 [December 4, 2008]",
+      "publishedAt": "2025-05-14T14:23:08Z",
+      "duration": 1729,
+      "views": 3,
+      "likes": 0
+    },
+    {
       "id": "IEe2M3ZaOSw",
       "title": "Consider This - Episode 1218 [February 12, 2009]",
       "publishedAt": "2025-05-14T14:16:05Z",
@@ -5453,14 +5461,6 @@
       "likes": 0
     },
     {
-      "id": "azSETLTp5bg",
-      "title": "Consider This - Episode 1210 [December 4, 2008]",
-      "publishedAt": "2025-05-14T14:23:08Z",
-      "duration": 1729,
-      "views": 2,
-      "likes": 0
-    },
-    {
       "id": "OSFFM2xHL-4",
       "title": "Consider This - Episode 1212 [December 18, 2008]",
       "publishedAt": "2025-05-14T14:21:15Z",
@@ -6121,6 +6121,14 @@
       "title": "The Omaha News [March 11, 2015]",
       "publishedAt": "2025-01-29T15:35:14Z",
       "duration": 1795,
+      "views": 2,
+      "likes": 0
+    },
+    {
+      "id": "_WX-FbmcLys",
+      "title": "The Omaha News [April 1, 2015]",
+      "publishedAt": "2025-01-29T15:35:07Z",
+      "duration": 1788,
       "views": 2,
       "likes": 0
     },
@@ -7585,14 +7593,6 @@
       "title": "The Omaha News [February 11, 2015]",
       "publishedAt": "2025-01-29T15:35:31Z",
       "duration": 1801,
-      "views": 1,
-      "likes": 0
-    },
-    {
-      "id": "_WX-FbmcLys",
-      "title": "The Omaha News [April 1, 2015]",
-      "publishedAt": "2025-01-29T15:35:07Z",
-      "duration": 1788,
       "views": 1,
       "likes": 0
     },
