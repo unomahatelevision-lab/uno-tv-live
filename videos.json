@@ -1,7 +1,7 @@
 {
   "channel": "UNO Televison",
   "channelId": "UCrsWRZhRYnsPRdcLRTnygnA",
-  "lastUpdated": "2026-12-17T01:03:59.036423+00:00",
+  "lastUpdated": "2026-12-17T07:04:47.392744+00:00",
   "totalVideos": 1255,
   "videos": [
     {
@@ -17,7 +17,7 @@
       "title": "If These Walls Could Speak [1994]",
       "publishedAt": "2023-11-07T17:14:13Z",
       "duration": 7088,
-      "views": 2228,
+      "views": 2231,
       "likes": 38
     },
     {
@@ -41,7 +41,7 @@
       "title": "Juju Chang Reflects on Career, Family, and the Future of Journalism",
       "publishedAt": "2026-06-10T13:56:08Z",
       "duration": 1801,
-      "views": 837,
+      "views": 839,
       "likes": 2
     },
     {
@@ -201,7 +201,7 @@
       "title": "The Omaha News [November 12, 2026]",
       "publishedAt": "2026-11-16T22:58:02Z",
       "duration": 1800,
-      "views": 162,
+      "views": 163,
       "likes": 1
     },
     {
@@ -265,7 +265,7 @@
       "title": "100 Days as Mayor: John Ewing Jr. Reflects on Omaha’s Future",
       "publishedAt": "2025-09-23T15:29:40Z",
       "duration": 1801,
-      "views": 114,
+      "views": 115,
       "likes": 2
     },
     {
@@ -277,20 +277,20 @@
       "likes": 3
     },
     {
+      "id": "xvzCL5Mriok",
+      "title": "The Omaha News [February 26, 2025]",
+      "publishedAt": "2025-02-26T23:57:23Z",
+      "duration": 1804,
+      "views": 108,
+      "likes": 3
+    },
+    {
       "id": "T3w8AL_Vg4A",
       "title": "Homework Hotline [April 30, 2002]",
       "publishedAt": "2023-11-07T17:12:16Z",
       "duration": 3606,
       "views": 108,
       "likes": 0
-    },
-    {
-      "id": "xvzCL5Mriok",
-      "title": "The Omaha News [February 26, 2025]",
-      "publishedAt": "2025-02-26T23:57:23Z",
-      "duration": 1804,
-      "views": 107,
-      "likes": 3
     },
     {
       "id": "RIDI4UjkEdQ",
@@ -325,6 +325,14 @@
       "likes": 0
     },
     {
+      "id": "ZMcAGbsZuyc",
+      "title": "Paul Hanstedt Keynote + Panel [November 15, 2024]",
+      "publishedAt": "2024-11-22T21:28:02Z",
+      "duration": 4974,
+      "views": 101,
+      "likes": 0
+    },
+    {
       "id": "0OuMCgAdcuw",
       "title": "K-Pop Meets Mythology: Why K-Pop Demon Hunters Is More Than Just a Kids’ Movie",
       "publishedAt": "2025-11-30T06:00:01Z",
@@ -337,14 +345,6 @@
       "title": "Consider This - Episode 2710 [November 28th, 2023]",
       "publishedAt": "2025-01-29T15:44:31Z",
       "duration": 1800,
-      "views": 100,
-      "likes": 0
-    },
-    {
-      "id": "ZMcAGbsZuyc",
-      "title": "Paul Hanstedt Keynote + Panel [November 15, 2024]",
-      "publishedAt": "2024-11-22T21:28:02Z",
-      "duration": 4974,
       "views": 100,
       "likes": 0
     },
@@ -445,18 +445,18 @@
       "likes": 0
     },
     {
-      "id": "exzNfyNq_es",
-      "title": "Consider This - Episode 101 [October 2, 1997]",
-      "publishedAt": "2025-04-07T17:44:55Z",
-      "duration": 1719,
-      "views": 77,
-      "likes": 0
-    },
-    {
       "id": "nLbT9qlyl9c",
       "title": "The Omaha News - Election Special [2014]",
       "publishedAt": "2025-01-29T15:37:35Z",
       "duration": 10770,
+      "views": 78,
+      "likes": 0
+    },
+    {
+      "id": "exzNfyNq_es",
+      "title": "Consider This - Episode 101 [October 2, 1997]",
+      "publishedAt": "2025-04-07T17:44:55Z",
+      "duration": 1719,
       "views": 77,
       "likes": 0
     },
@@ -509,20 +509,20 @@
       "likes": 0
     },
     {
+      "id": "MAEbE1cfabc",
+      "title": "UNO Air Force ROTC Detachment 470 [PROMO]",
+      "publishedAt": "2024-09-11T14:21:58Z",
+      "duration": 61,
+      "views": 75,
+      "likes": 2
+    },
+    {
       "id": "TUoEkvfE6lg",
       "title": "Age Friendly Omaha: Building a Better Community for Every Generation",
       "publishedAt": "2026-07-26T05:00:10Z",
       "duration": 1801,
       "views": 74,
       "likes": 0
-    },
-    {
-      "id": "MAEbE1cfabc",
-      "title": "UNO Air Force ROTC Detachment 470 [PROMO]",
-      "publishedAt": "2024-09-11T14:21:58Z",
-      "duration": 61,
-      "views": 74,
-      "likes": 2
     },
     {
       "id": "puoBv1SpatU",
@@ -589,20 +589,20 @@
       "likes": 0
     },
     {
+      "id": "j9sAJKiUfA8",
+      "title": "Nebraska's Tuskegee Airmen: Lieutenant Colonel Charles Lane, USAF [2002]",
+      "publishedAt": "2023-11-07T17:14:29Z",
+      "duration": 3349,
+      "views": 71,
+      "likes": 4
+    },
+    {
       "id": "q9v3cejthKc",
       "title": "Consider This - Episode 301",
       "publishedAt": "2025-04-17T20:40:00Z",
       "duration": 1711,
       "views": 70,
       "likes": 0
-    },
-    {
-      "id": "j9sAJKiUfA8",
-      "title": "Nebraska's Tuskegee Airmen: Lieutenant Colonel Charles Lane, USAF [2002]",
-      "publishedAt": "2023-11-07T17:14:29Z",
-      "duration": 3349,
-      "views": 70,
-      "likes": 4
     },
     {
       "id": "_Kyfx7wM4Ow",
@@ -621,19 +621,19 @@
       "likes": 0
     },
     {
+      "id": "hJ-FPxIkDds",
+      "title": "Consider This - Episode 1901",
+      "publishedAt": "2025-05-30T15:28:26Z",
+      "duration": 1710,
+      "views": 67,
+      "likes": 0
+    },
+    {
       "id": "xssi2djIelo",
       "title": "Omaha Basketball vs. South Dakota [January 21, 2023]",
       "publishedAt": "2023-11-07T17:15:50Z",
       "duration": 6903,
       "views": 67,
-      "likes": 0
-    },
-    {
-      "id": "hJ-FPxIkDds",
-      "title": "Consider This - Episode 1901",
-      "publishedAt": "2025-05-30T15:28:26Z",
-      "duration": 1710,
-      "views": 66,
       "likes": 0
     },
     {
@@ -701,19 +701,19 @@
       "likes": 0
     },
     {
+      "id": "nbf-lsslMEQ",
+      "title": "ICU Learning English: Check Writing & Financial Responsibility",
+      "publishedAt": "2026-11-03T20:53:22Z",
+      "duration": 1710,
+      "views": 60,
+      "likes": 0
+    },
+    {
       "id": "l6ePAQ8a7ns",
       "title": "Consider This - Episode 401",
       "publishedAt": "2025-05-13T19:04:36Z",
       "duration": 1715,
       "views": 60,
-      "likes": 0
-    },
-    {
-      "id": "nbf-lsslMEQ",
-      "title": "ICU Learning English: Check Writing & Financial Responsibility",
-      "publishedAt": "2026-11-03T20:53:22Z",
-      "duration": 1710,
-      "views": 59,
       "likes": 0
     },
     {
@@ -2037,6 +2037,14 @@
       "likes": 0
     },
     {
+      "id": "T3eg7u0pAO0",
+      "title": "An Omaha News Special: When Violence Starts Young [2013]",
+      "publishedAt": "2023-11-07T17:12:29Z",
+      "duration": 3571,
+      "views": 16,
+      "likes": 0
+    },
+    {
       "id": "S_oWjQcyOIs",
       "title": "Contact Omaha #7 | Degrassi Junior High",
       "publishedAt": "2026-12-09T21:59:10Z",
@@ -2089,14 +2097,6 @@
       "title": "To Love & Support: The American Military Spouse",
       "publishedAt": "2023-11-07T17:13:27Z",
       "duration": 2783,
-      "views": 15,
-      "likes": 0
-    },
-    {
-      "id": "T3eg7u0pAO0",
-      "title": "An Omaha News Special: When Violence Starts Young [2013]",
-      "publishedAt": "2023-11-07T17:12:29Z",
-      "duration": 3571,
       "views": 15,
       "likes": 0
     },
@@ -2187,6 +2187,14 @@
       "duration": 1730,
       "views": 13,
       "likes": 1
+    },
+    {
+      "id": "EE6EpavvXtc",
+      "title": "Consider This - Episode 1006 [September 28, 2006]",
+      "publishedAt": "2025-05-13T20:07:05Z",
+      "duration": 1731,
+      "views": 13,
+      "likes": 0
     },
     {
       "id": "DF13TkNArAo",
@@ -2291,14 +2299,6 @@
       "duration": 91,
       "views": 12,
       "likes": 1
-    },
-    {
-      "id": "EE6EpavvXtc",
-      "title": "Consider This - Episode 1006 [September 28, 2006]",
-      "publishedAt": "2025-05-13T20:07:05Z",
-      "duration": 1731,
-      "views": 12,
-      "likes": 0
     },
     {
       "id": "vnV1splVA8Q",
@@ -2433,6 +2433,14 @@
       "title": "The Omaha News [April 4, 2018]",
       "publishedAt": "2025-01-29T15:31:26Z",
       "duration": 1799,
+      "views": 11,
+      "likes": 0
+    },
+    {
+      "id": "ZZxGFE0pBUI",
+      "title": "What has been something helpful school teams have done to help you feel like part of the team",
+      "publishedAt": "2025-01-29T15:06:25Z",
+      "duration": 102,
       "views": 11,
       "likes": 0
     },
@@ -2613,18 +2621,18 @@
       "likes": 0
     },
     {
-      "id": "TMsk2JbzHjc",
-      "title": "Maverick Sports [November 21, 2008]",
-      "publishedAt": "2025-01-29T15:21:07Z",
-      "duration": 1711,
+      "id": "SNn1df5l6uA",
+      "title": "Maverick Sports [November 2, 2007]",
+      "publishedAt": "2025-01-29T15:21:11Z",
+      "duration": 1771,
       "views": 10,
       "likes": 0
     },
     {
-      "id": "ZZxGFE0pBUI",
-      "title": "What has been something helpful school teams have done to help you feel like part of the team",
-      "publishedAt": "2025-01-29T15:06:25Z",
-      "duration": 102,
+      "id": "TMsk2JbzHjc",
+      "title": "Maverick Sports [November 21, 2008]",
+      "publishedAt": "2025-01-29T15:21:07Z",
+      "duration": 1711,
       "views": 10,
       "likes": 0
     },
@@ -2769,14 +2777,6 @@
       "title": "Maverick Sports [September 26, 2008]",
       "publishedAt": "2025-01-29T15:21:23Z",
       "duration": 1712,
-      "views": 9,
-      "likes": 0
-    },
-    {
-      "id": "SNn1df5l6uA",
-      "title": "Maverick Sports [November 2, 2007]",
-      "publishedAt": "2025-01-29T15:21:11Z",
-      "duration": 1771,
       "views": 9,
       "likes": 0
     },
@@ -4373,6 +4373,14 @@
       "likes": 0
     },
     {
+      "id": "RfieLPVTjW8",
+      "title": "ICU Learning English: Grocery Shopping Tips & Vocabulary",
+      "publishedAt": "2026-11-17T20:24:53Z",
+      "duration": 1709,
+      "views": 3,
+      "likes": 0
+    },
+    {
       "id": "hr4Xxsl48jw",
       "title": "ICU Learning English: Cooking with Rice",
       "publishedAt": "2026-11-17T20:04:20Z",
@@ -5097,14 +5105,6 @@
       "title": "ICU Learning English: Time Vocabulary & Clock Reading",
       "publishedAt": "2026-11-17T20:26:41Z",
       "duration": 1710,
-      "views": 2,
-      "likes": 0
-    },
-    {
-      "id": "RfieLPVTjW8",
-      "title": "ICU Learning English: Grocery Shopping Tips & Vocabulary",
-      "publishedAt": "2026-11-17T20:24:53Z",
-      "duration": 1709,
       "views": 2,
       "likes": 0
     },
