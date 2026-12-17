@@ -1,7 +1,7 @@
 {
   "channel": "UNO Televison",
   "channelId": "UCrsWRZhRYnsPRdcLRTnygnA",
-  "lastUpdated": "2026-12-17T12:58:26.059517+00:00",
+  "lastUpdated": "2026-12-17T18:52:02.430981+00:00",
   "totalVideos": 1255,
   "videos": [
     {
@@ -33,7 +33,7 @@
       "title": "UNO vs SDSU Football [September 15, 2001]",
       "publishedAt": "2023-11-07T17:16:18Z",
       "duration": 10691,
-      "views": 901,
+      "views": 902,
       "likes": 16
     },
     {
@@ -949,6 +949,14 @@
       "likes": 2
     },
     {
+      "id": "k4W1nkVEE4Q",
+      "title": "Amber Ruffin on Comedy, Omaha Roots and Betting on Yourself",
+      "publishedAt": "2026-09-26T05:00:32Z",
+      "duration": 1801,
+      "views": 47,
+      "likes": 0
+    },
+    {
       "id": "ZeoWNhOXvmM",
       "title": "America’s 250th Anniversary Part One: The Declaration of Independence",
       "publishedAt": "2026-06-28T05:00:12Z",
@@ -962,14 +970,6 @@
       "publishedAt": "2025-05-12T19:04:23Z",
       "duration": 1725,
       "views": 47,
-      "likes": 0
-    },
-    {
-      "id": "k4W1nkVEE4Q",
-      "title": "Amber Ruffin on Comedy, Omaha Roots and Betting on Yourself",
-      "publishedAt": "2026-09-26T05:00:32Z",
-      "duration": 1801,
-      "views": 46,
       "likes": 0
     },
     {
@@ -3261,6 +3261,14 @@
       "likes": 0
     },
     {
+      "id": "-mHlwgtUPcA",
+      "title": "Understanding Credit Scores, Debt, and Financial Literacy",
+      "publishedAt": "2026-11-22T16:00:38Z",
+      "duration": 1799,
+      "views": 6,
+      "likes": 0
+    },
+    {
       "id": "LEooYa3_LFY",
       "title": "ICU Learning English: Planning for College",
       "publishedAt": "2026-11-18T20:13:55Z",
@@ -3570,14 +3578,6 @@
       "publishedAt": "2024-12-03T20:25:08Z",
       "duration": 1710,
       "views": 6,
-      "likes": 0
-    },
-    {
-      "id": "-mHlwgtUPcA",
-      "title": "Understanding Credit Scores, Debt, and Financial Literacy",
-      "publishedAt": "2026-11-22T16:00:38Z",
-      "duration": 1799,
-      "views": 5,
       "likes": 0
     },
     {
