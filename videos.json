@@ -1,7 +1,7 @@
 {
   "channel": "UNO Televison",
   "channelId": "UCrsWRZhRYnsPRdcLRTnygnA",
-  "lastUpdated": "2026-12-17T07:04:47.392744+00:00",
+  "lastUpdated": "2026-12-17T12:58:26.059517+00:00",
   "totalVideos": 1255,
   "videos": [
     {
@@ -41,7 +41,7 @@
       "title": "Juju Chang Reflects on Career, Family, and the Future of Journalism",
       "publishedAt": "2026-06-10T13:56:08Z",
       "duration": 1801,
-      "views": 839,
+      "views": 841,
       "likes": 2
     },
     {
@@ -49,7 +49,7 @@
       "title": "Omaha Since World War II: The Changing Face of the City [2004]",
       "publishedAt": "2023-11-07T17:14:32Z",
       "duration": 7053,
-      "views": 803,
+      "views": 805,
       "likes": 19
     },
     {
@@ -201,7 +201,7 @@
       "title": "The Omaha News [November 12, 2026]",
       "publishedAt": "2026-11-16T22:58:02Z",
       "duration": 1800,
-      "views": 163,
+      "views": 164,
       "likes": 1
     },
     {
@@ -217,7 +217,7 @@
       "title": "Living in Omaha [June 16, 1994]",
       "publishedAt": "2023-11-07T17:12:10Z",
       "duration": 1770,
-      "views": 151,
+      "views": 152,
       "likes": 1
     },
     {
@@ -273,7 +273,7 @@
       "title": "The Omaha News [March 12th, 2026]",
       "publishedAt": "2026-03-12T22:04:30Z",
       "duration": 1785,
-      "views": 113,
+      "views": 114,
       "likes": 3
     },
     {
@@ -617,7 +617,7 @@
       "title": "The Omaha News [March 26th, 2026]",
       "publishedAt": "2026-03-27T16:21:10Z",
       "duration": 1800,
-      "views": 67,
+      "views": 68,
       "likes": 0
     },
     {
@@ -1357,6 +1357,14 @@
       "likes": 1
     },
     {
+      "id": "JfJvpGhAT2k",
+      "title": "The Omaha News [October 29, 2026]",
+      "publishedAt": "2026-11-03T19:24:19Z",
+      "duration": 1800,
+      "views": 31,
+      "likes": 0
+    },
+    {
       "id": "kMj3BTviFiA",
       "title": "Aging in Nebraska [2009]",
       "publishedAt": "2026-06-22T19:05:39Z",
@@ -1418,14 +1426,6 @@
       "publishedAt": "2025-01-29T15:31:24Z",
       "duration": 1800,
       "views": 30,
-      "likes": 0
-    },
-    {
-      "id": "JfJvpGhAT2k",
-      "title": "The Omaha News [October 29, 2026]",
-      "publishedAt": "2026-11-03T19:24:19Z",
-      "duration": 1800,
-      "views": 29,
       "likes": 0
     },
     {
@@ -6189,6 +6189,14 @@
       "likes": 0
     },
     {
+      "id": "_SyiZ_YmOlk",
+      "title": "The Omaha News [March 4, 2020]",
+      "publishedAt": "2025-01-29T15:28:45Z",
+      "duration": 1800,
+      "views": 2,
+      "likes": 0
+    },
+    {
       "id": "P6LEFAP04bg",
       "title": "The Omaha News [March 11, 2020]",
       "publishedAt": "2025-01-29T15:28:33Z",
@@ -7785,14 +7793,6 @@
       "title": "The Omaha News [April 10, 2019]",
       "publishedAt": "2025-01-29T15:29:38Z",
       "duration": 1679,
-      "views": 1,
-      "likes": 0
-    },
-    {
-      "id": "_SyiZ_YmOlk",
-      "title": "The Omaha News [March 4, 2020]",
-      "publishedAt": "2025-01-29T15:28:45Z",
-      "duration": 1800,
       "views": 1,
       "likes": 0
     },
