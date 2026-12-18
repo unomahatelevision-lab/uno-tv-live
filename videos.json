@@ -1,7 +1,7 @@
 {
   "channel": "UNO Televison",
   "channelId": "UCrsWRZhRYnsPRdcLRTnygnA",
-  "lastUpdated": "2026-12-18T12:38:47.570621+00:00",
+  "lastUpdated": "2026-12-18T21:55:47.387606+00:00",
   "totalVideos": 1255,
   "videos": [
     {
@@ -41,7 +41,7 @@
       "title": "Juju Chang Reflects on Career, Family, and the Future of Journalism",
       "publishedAt": "2026-06-10T13:56:08Z",
       "duration": 1801,
-      "views": 844,
+      "views": 845,
       "likes": 2
     },
     {
@@ -2301,6 +2301,14 @@
       "likes": 1
     },
     {
+      "id": "IQ8C3SWtUWU",
+      "title": "Consider This - Episode 428 [May 10, 2001]",
+      "publishedAt": "2025-05-13T18:40:43Z",
+      "duration": 1729,
+      "views": 12,
+      "likes": 0
+    },
+    {
       "id": "vnV1splVA8Q",
       "title": "Consider This - Episode 2710 [November 29th, 2023]",
       "publishedAt": "2025-01-29T15:08:18Z",
@@ -2377,14 +2385,6 @@
       "title": "Discovering Louis Grell: Vision & Versatility (1887-1960)",
       "publishedAt": "2026-06-22T19:02:27Z",
       "duration": 1547,
-      "views": 11,
-      "likes": 0
-    },
-    {
-      "id": "IQ8C3SWtUWU",
-      "title": "Consider This - Episode 428 [May 10, 2001]",
-      "publishedAt": "2025-05-13T18:40:43Z",
-      "duration": 1729,
       "views": 11,
       "likes": 0
     },
@@ -2653,6 +2653,14 @@
       "likes": 0
     },
     {
+      "id": "PkRpfSIq8t0",
+      "title": "ICU Learning English: Driving Vocabulary & Nebraska License Guide",
+      "publishedAt": "2026-11-18T20:55:45Z",
+      "duration": 1709,
+      "views": 9,
+      "likes": 0
+    },
+    {
       "id": "qJGOZhW-178",
       "title": "ICU Learning English: 1980s History: Reagan, Cold War, and Cultural Trends",
       "publishedAt": "2026-11-10T20:46:34Z",
@@ -2845,10 +2853,10 @@
       "likes": 0
     },
     {
-      "id": "PkRpfSIq8t0",
-      "title": "ICU Learning English: Driving Vocabulary & Nebraska License Guide",
-      "publishedAt": "2026-11-18T20:55:45Z",
-      "duration": 1709,
+      "id": "4-yFGjFh5B4",
+      "title": "ICU Learning English: Pet Ownership Responsibility & Care Tips",
+      "publishedAt": "2026-11-18T19:40:57Z",
+      "duration": 1711,
       "views": 8,
       "likes": 0
     },
@@ -3077,14 +3085,6 @@
       "likes": 0
     },
     {
-      "id": "4-yFGjFh5B4",
-      "title": "ICU Learning English: Pet Ownership Responsibility & Care Tips",
-      "publishedAt": "2026-11-18T19:40:57Z",
-      "duration": 1711,
-      "views": 7,
-      "likes": 0
-    },
-    {
       "id": "B1l4iK7yXk4",
       "title": "ICU Learning English: Hygiene Practices & Slang",
       "publishedAt": "2026-11-10T19:51:46Z",
@@ -3281,6 +3281,14 @@
       "title": "ICU Learning English: Planning for College",
       "publishedAt": "2026-11-18T20:13:55Z",
       "duration": 1711,
+      "views": 6,
+      "likes": 0
+    },
+    {
+      "id": "wcS_LnBiyt0",
+      "title": "ICU Learning English: U.S. School System for English Learners",
+      "publishedAt": "2026-11-18T20:11:58Z",
+      "duration": 1710,
       "views": 6,
       "likes": 0
     },
@@ -3578,14 +3586,6 @@
       "publishedAt": "2024-12-03T20:25:08Z",
       "duration": 1710,
       "views": 6,
-      "likes": 0
-    },
-    {
-      "id": "wcS_LnBiyt0",
-      "title": "ICU Learning English: U.S. School System for English Learners",
-      "publishedAt": "2026-11-18T20:11:58Z",
-      "duration": 1710,
-      "views": 5,
       "likes": 0
     },
     {
