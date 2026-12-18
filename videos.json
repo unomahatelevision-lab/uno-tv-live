@@ -1,7 +1,7 @@
 {
   "channel": "UNO Televison",
   "channelId": "UCrsWRZhRYnsPRdcLRTnygnA",
-  "lastUpdated": "2026-12-17T18:52:02.430981+00:00",
+  "lastUpdated": "2026-12-18T05:15:19.942911+00:00",
   "totalVideos": 1255,
   "videos": [
     {
@@ -17,7 +17,7 @@
       "title": "If These Walls Could Speak [1994]",
       "publishedAt": "2023-11-07T17:14:13Z",
       "duration": 7088,
-      "views": 2231,
+      "views": 2232,
       "likes": 38
     },
     {
@@ -41,7 +41,7 @@
       "title": "Juju Chang Reflects on Career, Family, and the Future of Journalism",
       "publishedAt": "2026-06-10T13:56:08Z",
       "duration": 1801,
-      "views": 841,
+      "views": 842,
       "likes": 2
     },
     {
@@ -49,7 +49,7 @@
       "title": "Omaha Since World War II: The Changing Face of the City [2004]",
       "publishedAt": "2023-11-07T17:14:32Z",
       "duration": 7053,
-      "views": 805,
+      "views": 807,
       "likes": 19
     },
     {
@@ -105,7 +105,7 @@
       "title": "UNO Television Commercial",
       "publishedAt": "2024-02-08T14:57:32Z",
       "duration": 61,
-      "views": 472,
+      "views": 474,
       "likes": 3
     },
     {
@@ -113,7 +113,7 @@
       "title": "Wrestling - UNO vs. NDSU [January 28, 1995]",
       "publishedAt": "2024-03-08T17:27:39Z",
       "duration": 6870,
-      "views": 408,
+      "views": 409,
       "likes": 9
     },
     {
@@ -877,6 +877,14 @@
       "likes": 0
     },
     {
+      "id": "UUKf6soa4nk",
+      "title": "Grace Abbott School of Social Work [75th Anniversary Video]",
+      "publishedAt": "2025-03-27T18:01:30Z",
+      "duration": 840,
+      "views": 49,
+      "likes": 0
+    },
+    {
       "id": "PUytZ95h108",
       "title": "Maverick Digital Network Teaser [2023]",
       "publishedAt": "2024-04-16T15:19:24Z",
@@ -923,14 +931,6 @@
       "duration": 1794,
       "views": 48,
       "likes": 1
-    },
-    {
-      "id": "UUKf6soa4nk",
-      "title": "Grace Abbott School of Social Work [75th Anniversary Video]",
-      "publishedAt": "2025-03-27T18:01:30Z",
-      "duration": 840,
-      "views": 48,
-      "likes": 0
     },
     {
       "id": "X5aGpmEPg7w",
@@ -4357,6 +4357,14 @@
       "likes": 0
     },
     {
+      "id": "j1nNR3TS_C0",
+      "title": "The Omaha News [April 13, 2022]",
+      "publishedAt": "2025-01-29T15:23:55Z",
+      "duration": 1800,
+      "views": 4,
+      "likes": 0
+    },
+    {
       "id": "4A4AexP7AMs",
       "title": "Consider This - Episode 2222 [April 13th, 2019]",
       "publishedAt": "2025-01-29T15:19:31Z",
@@ -4993,14 +5001,6 @@
       "title": "The Omaha News [April 6, 2022]",
       "publishedAt": "2025-01-29T15:23:59Z",
       "duration": 1799,
-      "views": 3,
-      "likes": 0
-    },
-    {
-      "id": "j1nNR3TS_C0",
-      "title": "The Omaha News [April 13, 2022]",
-      "publishedAt": "2025-01-29T15:23:55Z",
-      "duration": 1800,
       "views": 3,
       "likes": 0
     },
