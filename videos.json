@@ -1,7 +1,7 @@
 {
   "channel": "UNO Televison",
   "channelId": "UCrsWRZhRYnsPRdcLRTnygnA",
-  "lastUpdated": "2026-12-18T21:55:47.387606+00:00",
+  "lastUpdated": "2026-12-19T05:04:36.623043+00:00",
   "totalVideos": 1255,
   "videos": [
     {
@@ -17,7 +17,7 @@
       "title": "If These Walls Could Speak [1994]",
       "publishedAt": "2023-11-07T17:14:13Z",
       "duration": 7088,
-      "views": 2232,
+      "views": 2236,
       "likes": 38
     },
     {
@@ -33,7 +33,7 @@
       "title": "UNO vs SDSU Football [September 15, 2001]",
       "publishedAt": "2023-11-07T17:16:18Z",
       "duration": 10691,
-      "views": 902,
+      "views": 903,
       "likes": 16
     },
     {
@@ -201,7 +201,7 @@
       "title": "The Omaha News [November 12, 2026]",
       "publishedAt": "2026-11-16T22:58:02Z",
       "duration": 1800,
-      "views": 164,
+      "views": 165,
       "likes": 1
     },
     {
@@ -381,6 +381,14 @@
       "likes": 1
     },
     {
+      "id": "NaEPiJXwgis",
+      "title": "\"Transits\" Art Gallery Tour - Barbara Simcoe",
+      "publishedAt": "2024-12-17T22:26:46Z",
+      "duration": 151,
+      "views": 90,
+      "likes": 1
+    },
+    {
       "id": "ybx4ZbvpEEg",
       "title": "The Omaha News [February 26th, 2026]",
       "publishedAt": "2026-02-26T23:45:38Z",
@@ -395,14 +403,6 @@
       "duration": 1682,
       "views": 89,
       "likes": 0
-    },
-    {
-      "id": "NaEPiJXwgis",
-      "title": "\"Transits\" Art Gallery Tour - Barbara Simcoe",
-      "publishedAt": "2024-12-17T22:26:46Z",
-      "duration": 151,
-      "views": 89,
-      "likes": 1
     },
     {
       "id": "0AJbu5lLtNY",
