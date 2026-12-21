@@ -1,7 +1,7 @@
 {
   "channel": "UNO Televison",
   "channelId": "UCrsWRZhRYnsPRdcLRTnygnA",
-  "lastUpdated": "2026-12-21T05:31:28.094104+00:00",
+  "lastUpdated": "2026-12-21T15:05:31.977517+00:00",
   "totalVideos": 1255,
   "videos": [
     {
@@ -17,7 +17,7 @@
       "title": "If These Walls Could Speak [1994]",
       "publishedAt": "2023-11-07T17:14:13Z",
       "duration": 7088,
-      "views": 2241,
+      "views": 2242,
       "likes": 38
     },
     {
@@ -25,7 +25,7 @@
       "title": "For Us Kids: A Peony Park Memoir [2014]",
       "publishedAt": "2023-11-07T17:14:09Z",
       "duration": 1531,
-      "views": 1986,
+      "views": 1987,
       "likes": 29
     },
     {
@@ -41,7 +41,7 @@
       "title": "Juju Chang Reflects on Career, Family, and the Future of Journalism",
       "publishedAt": "2026-06-10T13:56:08Z",
       "duration": 1801,
-      "views": 853,
+      "views": 854,
       "likes": 2
     },
     {
@@ -169,7 +169,7 @@
       "title": "CFAM Spotlight | Guest Lecture w/ Juju Chang (2026)",
       "publishedAt": "2026-04-21T16:19:59Z",
       "duration": 1701,
-      "views": 203,
+      "views": 205,
       "likes": 1
     },
     {
@@ -541,6 +541,14 @@
       "likes": 0
     },
     {
+      "id": "CMJdSJrsvC4",
+      "title": "UNO - College of Business Administration (Student Testimonial)",
+      "publishedAt": "2024-10-30T21:07:33Z",
+      "duration": 97,
+      "views": 73,
+      "likes": 0
+    },
+    {
       "id": "mAHDQpnCOvQ",
       "title": "Omaha Men's Basketball vs. Denver [December 19, 2022]",
       "publishedAt": "2023-11-07T17:16:03Z",
@@ -569,14 +577,6 @@
       "title": "The Omaha News [September 26, 2018]",
       "publishedAt": "2025-01-29T15:31:16Z",
       "duration": 1797,
-      "views": 72,
-      "likes": 0
-    },
-    {
-      "id": "CMJdSJrsvC4",
-      "title": "UNO - College of Business Administration (Student Testimonial)",
-      "publishedAt": "2024-10-30T21:07:33Z",
-      "duration": 97,
       "views": 72,
       "likes": 0
     },
@@ -1661,6 +1661,14 @@
       "likes": 0
     },
     {
+      "id": "nD24NaBIeDw",
+      "title": "Meet the Raptors: Exploring Birds of Prey with Fontenelle Forest",
+      "publishedAt": "2026-12-06T16:00:07Z",
+      "duration": 1801,
+      "views": 22,
+      "likes": 0
+    },
+    {
       "id": "u7w-9Gqhssk",
       "title": "Season 1 | Episode #10: Language Learning: Daily Activities & Ordinal Numbers",
       "publishedAt": "2026-10-13T16:31:12Z",
@@ -1707,14 +1715,6 @@
       "duration": 829,
       "views": 22,
       "likes": 1
-    },
-    {
-      "id": "nD24NaBIeDw",
-      "title": "Meet the Raptors: Exploring Birds of Prey with Fontenelle Forest",
-      "publishedAt": "2026-12-06T16:00:07Z",
-      "duration": 1801,
-      "views": 21,
-      "likes": 0
     },
     {
       "id": "nRIchkN4Dpc",
