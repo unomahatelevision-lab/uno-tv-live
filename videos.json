@@ -1,7 +1,7 @@
 {
   "channel": "UNO Televison",
   "channelId": "UCrsWRZhRYnsPRdcLRTnygnA",
-  "lastUpdated": "2026-12-20T21:32:42.935701+00:00",
+  "lastUpdated": "2026-12-21T05:31:28.094104+00:00",
   "totalVideos": 1255,
   "videos": [
     {
@@ -41,7 +41,7 @@
       "title": "Juju Chang Reflects on Career, Family, and the Future of Journalism",
       "publishedAt": "2026-06-10T13:56:08Z",
       "duration": 1801,
-      "views": 851,
+      "views": 853,
       "likes": 2
     },
     {
@@ -49,7 +49,7 @@
       "title": "Omaha Since World War II: The Changing Face of the City [2004]",
       "publishedAt": "2023-11-07T17:14:32Z",
       "duration": 7053,
-      "views": 809,
+      "views": 810,
       "likes": 19
     },
     {
@@ -105,7 +105,7 @@
       "title": "UNO Television Commercial",
       "publishedAt": "2024-02-08T14:57:32Z",
       "duration": 61,
-      "views": 474,
+      "views": 475,
       "likes": 3
     },
     {
@@ -129,7 +129,7 @@
       "title": "Leonard & Shirley Goldstein Lecture on Human Rights: Masha Gessen",
       "publishedAt": "2026-06-22T19:09:59Z",
       "duration": 3604,
-      "views": 328,
+      "views": 329,
       "likes": 6
     },
     {
@@ -201,7 +201,7 @@
       "title": "The Omaha News [November 12, 2026]",
       "publishedAt": "2026-11-16T22:58:02Z",
       "duration": 1800,
-      "views": 167,
+      "views": 168,
       "likes": 1
     },
     {
@@ -225,7 +225,7 @@
       "title": "Omaha Basketball vs. South Dakota State [February 18, 2023]",
       "publishedAt": "2023-11-07T17:15:35Z",
       "duration": 7504,
-      "views": 144,
+      "views": 145,
       "likes": 0
     },
     {
@@ -549,6 +549,14 @@
       "likes": 0
     },
     {
+      "id": "4PfTo2lbuO8",
+      "title": "The Omaha News [October 1st, 2026]",
+      "publishedAt": "2026-10-01T22:18:25Z",
+      "duration": 1675,
+      "views": 72,
+      "likes": 3
+    },
+    {
       "id": "lMYfGuxpGoU",
       "title": "The Omaha News [March 7, 2018]",
       "publishedAt": "2025-01-29T15:31:43Z",
@@ -571,14 +579,6 @@
       "duration": 97,
       "views": 72,
       "likes": 0
-    },
-    {
-      "id": "4PfTo2lbuO8",
-      "title": "The Omaha News [October 1st, 2026]",
-      "publishedAt": "2026-10-01T22:18:25Z",
-      "duration": 1675,
-      "views": 71,
-      "likes": 3
     },
     {
       "id": "SygFtOm471I",
@@ -841,7 +841,15 @@
       "title": "The Omaha News [April 10th, 2026]",
       "publishedAt": "2026-04-10T13:57:57Z",
       "duration": 1681,
-      "views": 51,
+      "views": 52,
+      "likes": 0
+    },
+    {
+      "id": "UUKf6soa4nk",
+      "title": "Grace Abbott School of Social Work [75th Anniversary Video]",
+      "publishedAt": "2025-03-27T18:01:30Z",
+      "duration": 840,
+      "views": 52,
       "likes": 0
     },
     {
@@ -873,14 +881,6 @@
       "title": "Consider this - Episode 1120 [April 10, 2008]",
       "publishedAt": "2025-05-13T19:39:58Z",
       "duration": 1734,
-      "views": 49,
-      "likes": 0
-    },
-    {
-      "id": "UUKf6soa4nk",
-      "title": "Grace Abbott School of Social Work [75th Anniversary Video]",
-      "publishedAt": "2025-03-27T18:01:30Z",
-      "duration": 840,
       "views": 49,
       "likes": 0
     },
