@@ -1,7 +1,7 @@
 {
   "channel": "UNO Televison",
   "channelId": "UCrsWRZhRYnsPRdcLRTnygnA",
-  "lastUpdated": "2026-12-22T13:55:38.501687+00:00",
+  "lastUpdated": "2026-12-22T23:00:44.274437+00:00",
   "totalVideos": 1255,
   "videos": [
     {
@@ -17,7 +17,7 @@
       "title": "If These Walls Could Speak [1994]",
       "publishedAt": "2023-11-07T17:14:13Z",
       "duration": 7088,
-      "views": 2249,
+      "views": 2251,
       "likes": 38
     },
     {
@@ -41,7 +41,7 @@
       "title": "Juju Chang Reflects on Career, Family, and the Future of Journalism",
       "publishedAt": "2026-06-10T13:56:08Z",
       "duration": 1801,
-      "views": 854,
+      "views": 861,
       "likes": 2
     },
     {
@@ -49,7 +49,7 @@
       "title": "Omaha Since World War II: The Changing Face of the City [2004]",
       "publishedAt": "2023-11-07T17:14:32Z",
       "duration": 7053,
-      "views": 811,
+      "views": 812,
       "likes": 19
     },
     {
@@ -97,7 +97,7 @@
       "title": "Return to the Cave of Letters [2001]",
       "publishedAt": "2023-11-07T17:15:08Z",
       "duration": 3395,
-      "views": 491,
+      "views": 492,
       "likes": 7
     },
     {
@@ -129,7 +129,7 @@
       "title": "Leonard & Shirley Goldstein Lecture on Human Rights: Masha Gessen",
       "publishedAt": "2026-06-22T19:09:59Z",
       "duration": 3604,
-      "views": 330,
+      "views": 331,
       "likes": 6
     },
     {
@@ -169,7 +169,7 @@
       "title": "CFAM Spotlight | Guest Lecture w/ Juju Chang (2026)",
       "publishedAt": "2026-04-21T16:19:59Z",
       "duration": 1701,
-      "views": 205,
+      "views": 207,
       "likes": 1
     },
     {
@@ -201,7 +201,7 @@
       "title": "The Omaha News [November 12, 2026]",
       "publishedAt": "2026-11-16T22:58:02Z",
       "duration": 1800,
-      "views": 168,
+      "views": 169,
       "likes": 1
     },
     {
@@ -1637,6 +1637,14 @@
       "likes": 0
     },
     {
+      "id": "nD24NaBIeDw",
+      "title": "Meet the Raptors: Exploring Birds of Prey with Fontenelle Forest",
+      "publishedAt": "2026-12-06T16:00:07Z",
+      "duration": 1801,
+      "views": 23,
+      "likes": 0
+    },
+    {
       "id": "jmblBO9s3Lc",
       "title": "With Survivors Always: A Conversation on Domestic Violence",
       "publishedAt": "2025-09-28T04:59:00Z",
@@ -1707,14 +1715,6 @@
       "duration": 829,
       "views": 22,
       "likes": 1
-    },
-    {
-      "id": "nD24NaBIeDw",
-      "title": "Meet the Raptors: Exploring Birds of Prey with Fontenelle Forest",
-      "publishedAt": "2026-12-06T16:00:07Z",
-      "duration": 1801,
-      "views": 21,
-      "likes": 0
     },
     {
       "id": "nRIchkN4Dpc",
@@ -2101,6 +2101,14 @@
       "likes": 0
     },
     {
+      "id": "6pCIHIl3AaE",
+      "title": "Contact Omaha #9 | Carol Scott-Davis",
+      "publishedAt": "2026-12-09T22:27:05Z",
+      "duration": 1723,
+      "views": 14,
+      "likes": 0
+    },
+    {
       "id": "1lsW_de0k34",
       "title": "ICU Learning English: Season Finale with Grammar Review and Omaha Activities",
       "publishedAt": "2026-11-09T17:32:51Z",
@@ -2154,14 +2162,6 @@
       "publishedAt": "2025-01-29T15:22:49Z",
       "duration": 1803,
       "views": 14,
-      "likes": 0
-    },
-    {
-      "id": "6pCIHIl3AaE",
-      "title": "Contact Omaha #9 | Carol Scott-Davis",
-      "publishedAt": "2026-12-09T22:27:05Z",
-      "duration": 1723,
-      "views": 13,
       "likes": 0
     },
     {
@@ -2368,7 +2368,7 @@
       "id": "oMsFmPFbaqE",
       "title": "ICU Learning English: Bullying and Cyberbullying",
       "publishedAt": "2026-11-13T17:39:35Z",
-      "duration": 1710,
+      "duration": 1711,
       "views": 11,
       "likes": 0
     },
@@ -5453,6 +5453,14 @@
       "likes": 0
     },
     {
+      "id": "ZiUNJerww7s",
+      "title": "ICU Learning English: Money, Calendar, Seasons, and Weather Lesson",
+      "publishedAt": "2026-11-02T15:30:44Z",
+      "duration": 1800,
+      "views": 2,
+      "likes": 0
+    },
+    {
       "id": "1x-DPF_mADQ",
       "title": "Consider This - Episode 1020 [March 8, 2007]",
       "publishedAt": "2025-05-14T18:27:11Z",
@@ -6904,14 +6912,6 @@
       "id": "rCKAPpdsBAo",
       "title": "ICU Learning English: Vocabulary and Daily Activities",
       "publishedAt": "2026-11-02T20:00:29Z",
-      "duration": 1800,
-      "views": 1,
-      "likes": 0
-    },
-    {
-      "id": "ZiUNJerww7s",
-      "title": "ICU Learning English: Money, Calendar, Seasons, and Weather Lesson",
-      "publishedAt": "2026-11-02T15:30:44Z",
       "duration": 1800,
       "views": 1,
       "likes": 0
