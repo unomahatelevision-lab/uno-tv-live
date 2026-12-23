@@ -1,7 +1,7 @@
 {
   "channel": "UNO Televison",
   "channelId": "UCrsWRZhRYnsPRdcLRTnygnA",
-  "lastUpdated": "2026-12-22T23:00:44.274437+00:00",
+  "lastUpdated": "2026-12-23T05:56:03.595187+00:00",
   "totalVideos": 1255,
   "videos": [
     {
@@ -117,20 +117,20 @@
       "likes": 9
     },
     {
+      "id": "ZNxTCJxvY5I",
+      "title": "Leonard & Shirley Goldstein Lecture on Human Rights: Masha Gessen",
+      "publishedAt": "2026-06-22T19:09:59Z",
+      "duration": 3604,
+      "views": 333,
+      "likes": 6
+    },
+    {
       "id": "2Vj8tfjqLng",
       "title": "Chuck Hagel Forum in Global Leadership ft. Avril Haines",
       "publishedAt": "2026-04-14T14:34:48Z",
       "duration": 5446,
       "views": 333,
       "likes": 4
-    },
-    {
-      "id": "ZNxTCJxvY5I",
-      "title": "Leonard & Shirley Goldstein Lecture on Human Rights: Masha Gessen",
-      "publishedAt": "2026-06-22T19:09:59Z",
-      "duration": 3604,
-      "views": 331,
-      "likes": 6
     },
     {
       "id": "HiR3VjZ5O9o",
