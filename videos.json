@@ -1,7 +1,7 @@
 {
   "channel": "UNO Televison",
   "channelId": "UCrsWRZhRYnsPRdcLRTnygnA",
-  "lastUpdated": "2026-12-23T13:41:20.291320+00:00",
+  "lastUpdated": "2026-12-23T22:53:19.848194+00:00",
   "totalVideos": 1255,
   "videos": [
     {
@@ -33,7 +33,7 @@
       "title": "UNO vs SDSU Football [September 15, 2001]",
       "publishedAt": "2023-11-07T17:16:18Z",
       "duration": 10691,
-      "views": 906,
+      "views": 907,
       "likes": 16
     },
     {
@@ -97,7 +97,7 @@
       "title": "Return to the Cave of Letters [2001]",
       "publishedAt": "2023-11-07T17:15:08Z",
       "duration": 3395,
-      "views": 492,
+      "views": 493,
       "likes": 7
     },
     {
@@ -121,7 +121,7 @@
       "title": "Leonard & Shirley Goldstein Lecture on Human Rights: Masha Gessen",
       "publishedAt": "2026-06-22T19:09:59Z",
       "duration": 3604,
-      "views": 333,
+      "views": 335,
       "likes": 6
     },
     {
@@ -1861,6 +1861,14 @@
       "likes": 0
     },
     {
+      "id": "6pCIHIl3AaE",
+      "title": "Contact Omaha #9 | Carol Scott-Davis",
+      "publishedAt": "2026-12-09T22:27:05Z",
+      "duration": 1723,
+      "views": 18,
+      "likes": 0
+    },
+    {
       "id": "hGABszLhIg4",
       "title": "Consider This - Episode 1019 [February 22, 2007]",
       "publishedAt": "2025-05-14T18:27:58Z",
@@ -1962,14 +1970,6 @@
       "publishedAt": "2023-11-07T17:12:03Z",
       "duration": 1569,
       "views": 17,
-      "likes": 0
-    },
-    {
-      "id": "6pCIHIl3AaE",
-      "title": "Contact Omaha #9 | Carol Scott-Davis",
-      "publishedAt": "2026-12-09T22:27:05Z",
-      "duration": 1723,
-      "views": 16,
       "likes": 0
     },
     {
