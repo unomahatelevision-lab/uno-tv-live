@@ -1,7 +1,7 @@
 {
   "channel": "UNO Televison",
   "channelId": "UCrsWRZhRYnsPRdcLRTnygnA",
-  "lastUpdated": "2026-12-25T22:50:25.744262+00:00",
+  "lastUpdated": "2026-12-26T05:48:11.281553+00:00",
   "totalVideos": 1255,
   "videos": [
     {
@@ -41,7 +41,7 @@
       "title": "Juju Chang Reflects on Career, Family, and the Future of Journalism",
       "publishedAt": "2026-06-10T13:56:08Z",
       "duration": 1801,
-      "views": 863,
+      "views": 864,
       "likes": 2
     },
     {
@@ -169,7 +169,7 @@
       "title": "CFAM Spotlight | Guest Lecture w/ Juju Chang (2026)",
       "publishedAt": "2026-04-21T16:19:59Z",
       "duration": 1701,
-      "views": 207,
+      "views": 209,
       "likes": 1
     },
     {
@@ -5221,6 +5221,14 @@
       "likes": 0
     },
     {
+      "id": "Uv-Q0AEc4mk",
+      "title": "ICU Learning English: School Vocabulary & Safety Tips",
+      "publishedAt": "2026-11-12T19:17:19Z",
+      "duration": 1711,
+      "views": 2,
+      "likes": 0
+    },
+    {
       "id": "rYz1r_0675c",
       "title": "ICU Learning English: School Vocabulary & Seasonal Terms",
       "publishedAt": "2026-11-12T18:48:11Z",
@@ -6416,7 +6424,7 @@
       "id": "I_QgzUlQaJY",
       "title": "ICU Learning English: Job Searching Tips",
       "publishedAt": "2026-11-13T18:28:01Z",
-      "duration": 1709,
+      "duration": 1710,
       "views": 1,
       "likes": 0
     },
@@ -6569,14 +6577,6 @@
       "title": "ICU Learning English: Color Theory & Cultural Significance",
       "publishedAt": "2026-11-12T19:28:49Z",
       "duration": 1710,
-      "views": 1,
-      "likes": 0
-    },
-    {
-      "id": "Uv-Q0AEc4mk",
-      "title": "ICU Learning English: School Vocabulary & Safety Tips",
-      "publishedAt": "2026-11-12T19:17:19Z",
-      "duration": 1711,
       "views": 1,
       "likes": 0
     },
