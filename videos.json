@@ -1,7 +1,7 @@
 {
   "channel": "UNO Televison",
   "channelId": "UCrsWRZhRYnsPRdcLRTnygnA",
-  "lastUpdated": "2026-12-27T05:38:45.130978+00:00",
+  "lastUpdated": "2026-12-27T13:08:52.512498+00:00",
   "totalVideos": 1255,
   "videos": [
     {
@@ -113,7 +113,7 @@
       "title": "Wrestling - UNO vs. NDSU [January 28, 1995]",
       "publishedAt": "2024-03-08T17:27:39Z",
       "duration": 6870,
-      "views": 410,
+      "views": 411,
       "likes": 9
     },
     {
@@ -121,7 +121,7 @@
       "title": "Leonard & Shirley Goldstein Lecture on Human Rights: Masha Gessen",
       "publishedAt": "2026-06-22T19:09:59Z",
       "duration": 3604,
-      "views": 335,
+      "views": 336,
       "likes": 6
     },
     {
@@ -209,7 +209,7 @@
       "title": "Living in Omaha [June 16, 1994]",
       "publishedAt": "2023-11-07T17:12:10Z",
       "duration": 1770,
-      "views": 153,
+      "views": 154,
       "likes": 1
     },
     {
@@ -1437,6 +1437,14 @@
       "likes": 0
     },
     {
+      "id": "PBCKc-P5azQ",
+      "title": "Contact Omaha #5 | Dr. Jerry Schenken",
+      "publishedAt": "2026-12-09T21:48:12Z",
+      "duration": 1765,
+      "views": 29,
+      "likes": 1
+    },
+    {
       "id": "kaF2LjI9hJU",
       "title": "Understanding Infrastructure Risks: What Caused Omaha’s Sinkhole?",
       "publishedAt": "2026-04-21T14:17:23Z",
@@ -1450,14 +1458,6 @@
       "publishedAt": "2025-01-29T15:06:22Z",
       "duration": 186,
       "views": 29,
-      "likes": 1
-    },
-    {
-      "id": "PBCKc-P5azQ",
-      "title": "Contact Omaha #5 | Dr. Jerry Schenken",
-      "publishedAt": "2026-12-09T21:48:12Z",
-      "duration": 1765,
-      "views": 28,
       "likes": 1
     },
     {
@@ -6573,6 +6573,14 @@
       "likes": 0
     },
     {
+      "id": "tLwRoPcv4gU",
+      "title": "ICU Learning English: Understanding Discrimination",
+      "publishedAt": "2026-11-12T19:56:17Z",
+      "duration": 1711,
+      "views": 1,
+      "likes": 0
+    },
+    {
       "id": "RuFNMA5mODg",
       "title": "ICU Learning English: Color Theory & Cultural Significance",
       "publishedAt": "2026-11-12T19:28:49Z",
@@ -8249,14 +8257,6 @@
       "title": "ICU Learning English: American Culture Do's and Don'ts for Work and School",
       "publishedAt": "2026-11-13T15:30:10Z",
       "duration": 1710,
-      "views": 0,
-      "likes": 0
-    },
-    {
-      "id": "tLwRoPcv4gU",
-      "title": "ICU Learning English: Understanding Discrimination",
-      "publishedAt": "2026-11-12T19:56:17Z",
-      "duration": 1711,
       "views": 0,
       "likes": 0
     },
