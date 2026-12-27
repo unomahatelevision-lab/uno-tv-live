@@ -1,7 +1,7 @@
 {
   "channel": "UNO Televison",
   "channelId": "UCrsWRZhRYnsPRdcLRTnygnA",
-  "lastUpdated": "2026-12-26T21:45:48.865831+00:00",
+  "lastUpdated": "2026-12-27T05:38:45.130978+00:00",
   "totalVideos": 1255,
   "videos": [
     {
@@ -17,7 +17,7 @@
       "title": "If These Walls Could Speak [1994]",
       "publishedAt": "2023-11-07T17:14:13Z",
       "duration": 7088,
-      "views": 2257,
+      "views": 2258,
       "likes": 38
     },
     {
@@ -33,7 +33,7 @@
       "title": "UNO vs SDSU Football [September 15, 2001]",
       "publishedAt": "2023-11-07T17:16:18Z",
       "duration": 10691,
-      "views": 911,
+      "views": 912,
       "likes": 16
     },
     {
@@ -41,7 +41,7 @@
       "title": "Juju Chang Reflects on Career, Family, and the Future of Journalism",
       "publishedAt": "2026-06-10T13:56:08Z",
       "duration": 1801,
-      "views": 864,
+      "views": 865,
       "likes": 1
     },
     {
@@ -49,7 +49,7 @@
       "title": "Omaha Since World War II: The Changing Face of the City [2004]",
       "publishedAt": "2023-11-07T17:14:32Z",
       "duration": 7053,
-      "views": 813,
+      "views": 815,
       "likes": 19
     },
     {
@@ -153,7 +153,7 @@
       "title": "Ruth and Phil Sokolof Lecture Series: Dennis Ross",
       "publishedAt": "2026-06-22T18:59:57Z",
       "duration": 5056,
-      "views": 275,
+      "views": 276,
       "likes": 3
     },
     {
@@ -205,18 +205,18 @@
       "likes": 3
     },
     {
-      "id": "47BQQlvxquk",
-      "title": "UNO BANDS - Tiny Instrument Fight Song",
-      "publishedAt": "2024-04-16T15:21:20Z",
-      "duration": 55,
-      "views": 152,
-      "likes": 1
-    },
-    {
       "id": "yfH9-pfl04M",
       "title": "Living in Omaha [June 16, 1994]",
       "publishedAt": "2023-11-07T17:12:10Z",
       "duration": 1770,
+      "views": 153,
+      "likes": 1
+    },
+    {
+      "id": "47BQQlvxquk",
+      "title": "UNO BANDS - Tiny Instrument Fight Song",
+      "publishedAt": "2024-04-16T15:21:20Z",
+      "duration": 55,
       "views": 152,
       "likes": 1
     },
@@ -453,20 +453,20 @@
       "likes": 0
     },
     {
+      "id": "DPopMU2mJjA",
+      "title": "Women in Sports [May 23, 1977]",
+      "publishedAt": "2024-03-08T17:28:08Z",
+      "duration": 1716,
+      "views": 78,
+      "likes": 1
+    },
+    {
       "id": "exzNfyNq_es",
       "title": "Consider This - Episode 101 [October 2, 1997]",
       "publishedAt": "2025-04-07T17:44:55Z",
       "duration": 1719,
       "views": 77,
       "likes": 0
-    },
-    {
-      "id": "DPopMU2mJjA",
-      "title": "Women in Sports [May 23, 1977]",
-      "publishedAt": "2024-03-08T17:28:08Z",
-      "duration": 1716,
-      "views": 77,
-      "likes": 1
     },
     {
       "id": "pVLs8gLU_xo",
@@ -797,6 +797,14 @@
       "likes": 0
     },
     {
+      "id": "UUKf6soa4nk",
+      "title": "Grace Abbott School of Social Work [75th Anniversary Video]",
+      "publishedAt": "2025-03-27T18:01:30Z",
+      "duration": 840,
+      "views": 54,
+      "likes": 0
+    },
+    {
       "id": "xBDIM_NaerQ",
       "title": "The Omaha News [October 14, 2020]",
       "publishedAt": "2025-01-29T15:28:29Z",
@@ -809,14 +817,6 @@
       "title": "The Omaha News [November 5, 2026]",
       "publishedAt": "2026-11-06T17:03:12Z",
       "duration": 1801,
-      "views": 53,
-      "likes": 0
-    },
-    {
-      "id": "UUKf6soa4nk",
-      "title": "Grace Abbott School of Social Work [75th Anniversary Video]",
-      "publishedAt": "2025-03-27T18:01:30Z",
-      "duration": 840,
       "views": 53,
       "likes": 0
     },
@@ -1533,6 +1533,14 @@
       "likes": 0
     },
     {
+      "id": "6pCIHIl3AaE",
+      "title": "Contact Omaha #9 | Carol Scott-Davis",
+      "publishedAt": "2026-12-09T22:27:05Z",
+      "duration": 1723,
+      "views": 25,
+      "likes": 0
+    },
+    {
       "id": "kjrzKsm4ilY",
       "title": "Consider This - Episode 1207 [November 6, 2008]",
       "publishedAt": "2025-05-14T14:25:43Z",
@@ -1578,14 +1586,6 @@
       "publishedAt": "2023-11-07T17:12:23Z",
       "duration": 642,
       "views": 25,
-      "likes": 0
-    },
-    {
-      "id": "6pCIHIl3AaE",
-      "title": "Contact Omaha #9 | Carol Scott-Davis",
-      "publishedAt": "2026-12-09T22:27:05Z",
-      "duration": 1723,
-      "views": 24,
       "likes": 0
     },
     {
