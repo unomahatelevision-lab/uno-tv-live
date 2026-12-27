@@ -1,7 +1,7 @@
 {
   "channel": "UNO Televison",
   "channelId": "UCrsWRZhRYnsPRdcLRTnygnA",
-  "lastUpdated": "2026-12-27T13:08:52.512498+00:00",
+  "lastUpdated": "2026-12-27T22:12:40.307594+00:00",
   "totalVideos": 1255,
   "videos": [
     {
@@ -17,7 +17,7 @@
       "title": "If These Walls Could Speak [1994]",
       "publishedAt": "2023-11-07T17:14:13Z",
       "duration": 7088,
-      "views": 2258,
+      "views": 2257,
       "likes": 38
     },
     {
@@ -25,7 +25,7 @@
       "title": "For Us Kids: A Peony Park Memoir [2014]",
       "publishedAt": "2023-11-07T17:14:09Z",
       "duration": 1531,
-      "views": 1990,
+      "views": 1994,
       "likes": 30
     },
     {
@@ -41,7 +41,7 @@
       "title": "Juju Chang Reflects on Career, Family, and the Future of Journalism",
       "publishedAt": "2026-06-10T13:56:08Z",
       "duration": 1801,
-      "views": 865,
+      "views": 867,
       "likes": 1
     },
     {
@@ -121,7 +121,7 @@
       "title": "Leonard & Shirley Goldstein Lecture on Human Rights: Masha Gessen",
       "publishedAt": "2026-06-22T19:09:59Z",
       "duration": 3604,
-      "views": 336,
+      "views": 337,
       "likes": 6
     },
     {
@@ -169,7 +169,7 @@
       "title": "CFAM Spotlight | Guest Lecture w/ Juju Chang (2026)",
       "publishedAt": "2026-04-21T16:19:59Z",
       "duration": 1701,
-      "views": 209,
+      "views": 210,
       "likes": 1
     },
     {
@@ -193,7 +193,7 @@
       "title": "The Omaha News [November 12, 2026]",
       "publishedAt": "2026-11-16T22:58:02Z",
       "duration": 1800,
-      "views": 177,
+      "views": 178,
       "likes": 1
     },
     {
@@ -209,7 +209,7 @@
       "title": "Living in Omaha [June 16, 1994]",
       "publishedAt": "2023-11-07T17:12:10Z",
       "duration": 1770,
-      "views": 154,
+      "views": 156,
       "likes": 1
     },
     {
@@ -329,7 +329,7 @@
       "title": "Paul Hanstedt Keynote + Panel [November 15, 2024]",
       "publishedAt": "2024-11-22T21:28:02Z",
       "duration": 4974,
-      "views": 101,
+      "views": 102,
       "likes": 0
     },
     {
@@ -413,6 +413,14 @@
       "likes": 0
     },
     {
+      "id": "5TicledMXw4",
+      "title": "The Omaha News [October 8th, 2026]",
+      "publishedAt": "2026-10-08T22:06:05Z",
+      "duration": 1681,
+      "views": 84,
+      "likes": 1
+    },
+    {
       "id": "qnEhQZYGy2Q",
       "title": "Why Nebraska is the #2 State for AI Adoption",
       "publishedAt": "2025-11-12T16:29:06Z",
@@ -427,14 +435,6 @@
       "duration": 1806,
       "views": 83,
       "likes": 0
-    },
-    {
-      "id": "5TicledMXw4",
-      "title": "The Omaha News [October 8th, 2026]",
-      "publishedAt": "2026-10-08T22:06:05Z",
-      "duration": 1681,
-      "views": 82,
-      "likes": 1
     },
     {
       "id": "tB0D2S8zLZw",
@@ -1101,6 +1101,14 @@
       "likes": 0
     },
     {
+      "id": "GDaVI77vaZs",
+      "title": "Sisters of Mercy - Anniversary Video",
+      "publishedAt": "2025-03-27T17:57:42Z",
+      "duration": 831,
+      "views": 39,
+      "likes": 0
+    },
+    {
       "id": "p0_fWoPlIVQ",
       "title": "Handmade Paper Making Process – UNO Printed Art Exhibition",
       "publishedAt": "2024-12-17T22:33:49Z",
@@ -1123,14 +1131,6 @@
       "duration": 1710,
       "views": 38,
       "likes": 1
-    },
-    {
-      "id": "GDaVI77vaZs",
-      "title": "Sisters of Mercy - Anniversary Video",
-      "publishedAt": "2025-03-27T17:57:42Z",
-      "duration": 831,
-      "views": 38,
-      "likes": 0
     },
     {
       "id": "3NXHRSnX7c4",
@@ -1162,6 +1162,14 @@
       "publishedAt": "2025-01-20T06:00:00Z",
       "duration": 1800,
       "views": 37,
+      "likes": 0
+    },
+    {
+      "id": "VtpaYzl6_mk",
+      "title": "Contact Omaha #1 | Otis Twelve",
+      "publishedAt": "2026-11-23T19:48:16Z",
+      "duration": 1773,
+      "views": 36,
       "likes": 0
     },
     {
@@ -1202,14 +1210,6 @@
       "publishedAt": "2025-01-29T15:34:46Z",
       "duration": 1796,
       "views": 36,
-      "likes": 0
-    },
-    {
-      "id": "VtpaYzl6_mk",
-      "title": "Contact Omaha #1 | Otis Twelve",
-      "publishedAt": "2026-11-23T19:48:16Z",
-      "duration": 1773,
-      "views": 35,
       "likes": 0
     },
     {
