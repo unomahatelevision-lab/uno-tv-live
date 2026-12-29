@@ -18,7 +18,6 @@ let refreshingSchedule = false;
 const failedPrograms = new Set();
 
 const statusElement = document.getElementById("status");
-const startButton = document.getElementById("start-button");
 
 
 // ======================================================
@@ -64,10 +63,6 @@ async function initializeBroadcast() {
     try {
 
         setStatus("Connecting to UNO Television...");
-
-        if (startButton) {
-            startButton.hidden = true;
-        }
 
         const [settings, schedule] = await Promise.all([
             fetchJSON("config.json"),
@@ -197,11 +192,21 @@ function onPlayerReady(event) {
         "[UNO TV] Television player ready."
     );
 
+    // Tune into the currently scheduled program.
+
     tuneToCurrentProgram(true);
+
+    // Maintain synchronization with the broadcast clock.
 
     startSynchronization();
 
+    // Automatically retrieve updated schedules.
+
     startScheduleRefresh();
+
+    // Activate automatic playback health monitoring.
+
+    startWatchdog();
 
 }
 
@@ -269,6 +274,17 @@ function tuneToCurrentProgram(force = false) {
         scheduledKey === currentKey
     ) {
         return;
+    }
+
+    // Cancel any outstanding autoplay retry
+    // associated with the previous program.
+
+    if (autoplayRetryTimer) {
+
+        clearTimeout(autoplayRetryTimer);
+
+        autoplayRetryTimer = null;
+
     }
 
     currentProgram = scheduledProgram;
@@ -359,6 +375,8 @@ function synchronizePlayback() {
         return;
 
     }
+
+    // Change programs when the broadcast schedule advances.
 
     if (
         getProgramKey(scheduledProgram) !==
@@ -491,7 +509,7 @@ function onPlayerStateChange(event) {
                 "[UNO TV] Program completed."
             );
 
-            // Tune to the next program when its
+            // Tune into the next program when its
             // scheduled start time arrives.
 
             synchronizePlayback();
@@ -567,12 +585,6 @@ function onAutoplayBlocked() {
         "Connecting to live broadcast..."
     );
 
-    if (startButton) {
-
-        startButton.hidden = true;
-
-    }
-
     scheduleAutoplayRetry();
 
 }
@@ -593,6 +605,14 @@ function scheduleAutoplayRetry() {
             !autoplayBlocked
         ) {
             return;
+        }
+
+        if (!navigator.onLine) {
+
+            scheduleAutoplayRetry();
+
+            return;
+
         }
 
         console.log(
@@ -662,6 +682,25 @@ async function refreshSchedule() {
         );
 
         engine.updateSchedule(schedule);
+
+        // Remove failed program records that are
+        // no longer present in the active schedule.
+
+        const validProgramKeys = new Set(
+            engine.programs.map(
+                program => getProgramKey(program)
+            )
+        );
+
+        for (const key of failedPrograms) {
+
+            if (!validProgramKeys.has(key)) {
+
+                failedPrograms.delete(key);
+
+            }
+
+        }
 
         console.log(
             "[UNO TV] Programming schedule refreshed."
