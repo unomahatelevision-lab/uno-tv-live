@@ -1,157 +1,272 @@
+// ======================================================
+// UNO TV V2 — LINEAR TELEVISION PROGRAMMING ENGINE
+// ======================================================
+
 class ProgrammingEngine {
-    constructor(config, videos) {
-        this.config = config.programming;
-        this.historyKey = "uno-tv-playback-history";
-        this.history = this.loadHistory();
 
-        this.updateCatalog(videos);
+    constructor(config, schedule) {
+
+        this.config = config;
+        this.programs = [];
+
+        this.updateSchedule(schedule);
     }
 
-    updateCatalog(videos) {
-        this.videos = [...videos].sort(
-            (a, b) => b.views - a.views
-        );
-    }
 
-    loadHistory() {
-        try {
-            const history = JSON.parse(
-                localStorage.getItem(this.historyKey) || "[]"
+    // ==================================================
+    // LOAD OR UPDATE PROGRAMMING SCHEDULE
+    // ==================================================
+
+    updateSchedule(schedule) {
+
+        if (
+            !schedule ||
+            !Array.isArray(schedule.programs) ||
+            !schedule.programs.length
+        ) {
+            throw new Error(
+                "Invalid or empty programming schedule."
             );
-
-            return Array.isArray(history) ? history : [];
-        } catch {
-            return [];
         }
-    }
 
-    saveHistory() {
-        try {
-            localStorage.setItem(
-                this.historyKey,
-                JSON.stringify(this.history)
-            );
-        } catch {
-            console.warn("Unable to save playback history.");
-        }
-    }
+        const programs = schedule.programs.map(program => ({
 
-    getTiers() {
-        const total = this.videos.length;
+            ...program,
 
-        const tiers = this.config.tiers.map(tier => ({
-            name: tier.name,
-            weight: tier.weight,
-            videos: this.videos.slice(
-                Math.floor(total * tier.percentileStart / 100),
-                Math.floor(total * tier.percentileEnd / 100)
+            startTimestamp: Date.parse(
+                program.startTime
+            ),
+
+            endTimestamp: Date.parse(
+                program.endTime
             )
-        }));
 
-        if (this.config.newReleases.enabled) {
-            const cutoff = Date.now() -
-                this.config.newReleases.days *
-                24 * 60 * 60 * 1000;
-
-            tiers.push({
-                name: "New Releases",
-                weight: this.config.newReleases.weight,
-                videos: this.videos.filter(video =>
-                    new Date(video.publishedAt).getTime() >= cutoff
-                )
-            });
-        }
-
-        return tiers;
-    }
-
-    weightedChoice(items) {
-        const totalWeight = items.reduce(
-            (sum, item) => sum + item.weight,
-            0
+        })).sort(
+            (a, b) => a.startTimestamp - b.startTimestamp
         );
 
-        let random = Math.random() * totalWeight;
+        for (let i = 0; i < programs.length; i++) {
 
-        for (const item of items) {
-            random -= item.weight;
+            const program = programs[i];
 
-            if (random < 0) {
-                return item;
+            if (
+                !Number.isFinite(program.startTimestamp) ||
+                !Number.isFinite(program.endTimestamp) ||
+                program.endTimestamp <= program.startTimestamp
+            ) {
+                throw new Error(
+                    "Invalid scheduled program."
+                );
+            }
+
+            if (
+                i > 0 &&
+                program.startTimestamp !==
+                programs[i - 1].endTimestamp
+            ) {
+                throw new Error(
+                    "Schedule contains a gap or overlap."
+                );
             }
         }
 
-        return items[items.length - 1];
+        this.schedule = schedule;
+        this.programs = programs;
+
+        console.log(
+            `[UNO TV] Loaded ${this.programs.length} scheduled programs.`
+        );
     }
 
-    selectNext(excludedIds = []) {
-        const blocked = new Set(excludedIds);
 
-        const recent = new Set(
-            this.history.slice(
-                -this.config.repeatHistory
-            )
-        );
+    // ==================================================
+    // IDENTIFY CURRENTLY SCHEDULED PROGRAM
+    // ==================================================
 
-        let tiers = this.getTiers().map(tier => ({
-            ...tier,
-            videos: tier.videos.filter(video =>
-                !recent.has(video.id) &&
-                !blocked.has(video.id)
-            )
-        })).filter(tier =>
-            tier.videos.length > 0 &&
-            tier.weight > 0
-        );
+    getCurrentProgram(timestamp = Date.now()) {
 
-        if (!tiers.length) {
-            tiers = this.getTiers().map(tier => ({
-                ...tier,
-                videos: tier.videos.filter(video =>
-                    !blocked.has(video.id)
-                )
-            })).filter(tier =>
-                tier.videos.length > 0 &&
-                tier.weight > 0
-            );
+        return this.programs.find(program =>
+
+            timestamp >= program.startTimestamp &&
+
+            timestamp < program.endTimestamp
+
+        ) || null;
+    }
+
+
+    // ==================================================
+    // IDENTIFY NEXT SCHEDULED PROGRAM
+    // ==================================================
+
+    getNextProgram(timestamp = Date.now()) {
+
+        return this.programs.find(program =>
+
+            program.startTimestamp > timestamp
+
+        ) || null;
+    }
+
+
+    // ==================================================
+    // CALCULATE CURRENT PLAYBACK POSITION
+    // ==================================================
+
+    getPlaybackPosition(
+        program,
+        timestamp = Date.now()
+    ) {
+
+        if (!program) {
+            return 0;
         }
 
-        if (!tiers.length) {
+        const elapsed = (
+            timestamp - program.startTimestamp
+        ) / 1000;
+
+        return Math.max(
+            0,
+            Math.min(
+                elapsed,
+                program.duration - 1
+            )
+        );
+    }
+
+
+    // ==================================================
+    // IDENTIFY PROGRAMMING PROGRESS
+    // ==================================================
+
+    getProgramProgress(
+        program,
+        timestamp = Date.now()
+    ) {
+
+        if (!program) {
+            return 0;
+        }
+
+        const duration = (
+            program.endTimestamp -
+            program.startTimestamp
+        );
+
+        const elapsed = (
+            timestamp -
+            program.startTimestamp
+        );
+
+        return Math.max(
+            0,
+            Math.min(100, elapsed / duration * 100)
+        );
+    }
+
+
+    // ==================================================
+    // RETRIEVE UPCOMING PROGRAMMING
+    // ==================================================
+
+    getUpcomingPrograms(
+        hours = 24,
+        timestamp = Date.now()
+    ) {
+
+        const horizon = timestamp +
+            hours * 60 * 60 * 1000;
+
+        return this.programs.filter(program =>
+
+            program.endTimestamp > timestamp &&
+
+            program.startTimestamp < horizon
+
+        );
+    }
+
+
+    // ==================================================
+    // CHECK SCHEDULE COVERAGE
+    // ==================================================
+
+    hasScheduleCoverage(timestamp = Date.now()) {
+
+        return this.getCurrentProgram(timestamp) !== null;
+    }
+
+
+    // ==================================================
+    // GET SCHEDULE EXPIRATION
+    // ==================================================
+
+    getScheduleExpiration() {
+
+        if (!this.programs.length) {
             return null;
         }
 
-        const tier = this.weightedChoice(tiers);
+        return this.programs[
+            this.programs.length - 1
+        ].endTimestamp;
+    }
 
-        const video = tier.videos[
-            Math.floor(Math.random() * tier.videos.length)
-        ];
 
-        console.log(
-            `[UNO TV] Selected: ${video.title}`,
+    // ==================================================
+    // REMAINING SCHEDULE COVERAGE
+    // ==================================================
+
+    getRemainingScheduleHours() {
+
+        const expiration = this.getScheduleExpiration();
+
+        if (!expiration) {
+            return 0;
+        }
+
+        return Math.max(
+            0,
+            (expiration - Date.now()) / 3600000
+        );
+    }
+
+
+    // ==================================================
+    // FORMAT CENTRAL TIME
+    // ==================================================
+
+    formatTime(timestamp) {
+
+        return new Intl.DateTimeFormat(
+            "en-US",
             {
-                tier: tier.name,
-                views: video.views,
-                duration: video.duration
+                timeZone: this.config.timezone,
+                hour: "numeric",
+                minute: "2-digit",
+                hour12: true
             }
-        );
-
-        return {
-            ...video,
-            programmingTier: tier.name
-        };
+        ).format(new Date(timestamp));
     }
 
-    markPlayed(videoId) {
-        this.history = this.history.filter(
-            id => id !== videoId
-        );
 
-        this.history.push(videoId);
+    // ==================================================
+    // FORMAT CENTRAL DATE
+    // ==================================================
 
-        this.history = this.history.slice(
-            -this.config.repeatHistory
-        );
+    formatDate(timestamp) {
 
-        this.saveHistory();
+        return new Intl.DateTimeFormat(
+            "en-US",
+            {
+                timeZone: this.config.timezone,
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+                year: "numeric"
+            }
+        ).format(new Date(timestamp));
     }
+
 }
