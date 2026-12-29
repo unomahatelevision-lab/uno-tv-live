@@ -1,75 +1,194 @@
+// ======================================================
+// UNO TV V2 — LINEAR TELEVISION PLAYBACK WATCHDOG
+// ======================================================
+
 let watchdogTimer = null;
-let monitoredVideoId = null;
+let monitoredProgramKey = null;
+
 let lastPlaybackTime = null;
 let lastProgressAt = Date.now();
-let retryCount = 0;
-let recovering = false;
-let offline = !navigator.onLine;
+
+let recoveryAttempts = 0;
+let recoveryInProgress = false;
+let healthySince = null;
 
 
-function resetWatchdog(resetRetries = true) {
+// ======================================================
+// RESET PLAYBACK MONITORING
+// ======================================================
+
+function resetWatchdog(resetAttempts = true) {
+
     lastPlaybackTime = null;
     lastProgressAt = Date.now();
+    healthySince = null;
 
-    if (resetRetries) {
-        retryCount = 0;
+    if (resetAttempts) {
+        recoveryAttempts = 0;
     }
+
 }
 
 
+// ======================================================
+// START PLAYBACK WATCHDOG
+// ======================================================
+
 function startWatchdog() {
+
     if (watchdogTimer) {
         clearInterval(watchdogTimer);
     }
 
+    const interval =
+        config.playback.watchdogIntervalSeconds || 5;
+
     watchdogTimer = setInterval(
         checkPlaybackHealth,
-        5000
+        interval * 1000
     );
 
-    console.log("[UNO TV] Playback watchdog started.");
+    console.log(
+        "[UNO TV] Playback watchdog activated."
+    );
+
 }
 
 
+// ======================================================
+// MONITOR PLAYBACK HEALTH
+// ======================================================
+
 function checkPlaybackHealth() {
+
     if (
         !playerReady ||
         !player ||
-        !currentVideo ||
-        recovering ||
-        offline ||
-        !startButton.hidden
+        !engine ||
+        !navigator.onLine ||
+        recoveryInProgress
     ) {
         return;
     }
 
     try {
-        const state = player.getPlayerState();
-        const currentTime = player.getCurrentTime();
-        const now = Date.now();
 
-        if (monitoredVideoId !== currentVideo.id) {
-            monitoredVideoId = currentVideo.id;
-            resetWatchdog();
+        const scheduledProgram =
+            engine.getCurrentProgram();
+
+        if (!scheduledProgram) {
+
+            refreshSchedule();
+
+            return;
+
         }
 
-        if (state === YT.PlayerState.ENDED) {
+        const scheduledKey =
+            getProgramKey(scheduledProgram);
+
+        // Detect scheduled program transitions.
+
+        if (
+            scheduledKey !==
+            getProgramKey(currentProgram)
+        ) {
+
+            resetWatchdog();
+
+            tuneToCurrentProgram();
+
+            return;
+
+        }
+
+        // Reset monitoring for each new program.
+
+        if (
+            monitoredProgramKey !== scheduledKey
+        ) {
+
+            monitoredProgramKey = scheduledKey;
+
+            resetWatchdog();
+
+        }
+
+        // Autoplay retries are handled by player.js.
+
+        if (autoplayBlocked) {
+
+            scheduleAutoplayRetry();
+
+            resetWatchdog(false);
+
+            return;
+
+        }
+
+        // Do not repeatedly attempt unavailable videos.
+
+        if (failedPrograms.has(scheduledKey)) {
             return;
         }
 
+        const state =
+            player.getPlayerState();
+
+        const currentTime =
+            player.getCurrentTime();
+
+        const now = Date.now();
+
+        // A completed program may finish slightly
+        // before its scheduled end.
+
+        if (state === YT.PlayerState.ENDED) {
+
+            synchronizePlayback();
+
+            return;
+
+        }
+
+        // Determine whether video playback is advancing.
+
         if (
-            lastPlaybackTime === null ||
-            currentTime > lastPlaybackTime + 0.25
+            Number.isFinite(currentTime) &&
+            (
+                lastPlaybackTime === null ||
+                currentTime > lastPlaybackTime + 0.25
+            )
         ) {
+
             lastPlaybackTime = currentTime;
+
             lastProgressAt = now;
 
             if (state === YT.PlayerState.PLAYING) {
-                retryCount = 0;
+
+                if (healthySince === null) {
+                    healthySince = now;
+                }
+
+                // Reset recovery attempts after
+                // sustained healthy playback.
+
+                if (now - healthySince >= 60000) {
+                    recoveryAttempts = 0;
+                }
+
+            } else {
+
+                healthySince = null;
+
             }
 
             return;
+
         }
+
+        healthySince = null;
 
         const stalledSeconds =
             (now - lastProgressAt) / 1000;
@@ -77,130 +196,184 @@ function checkPlaybackHealth() {
         const timeout =
             state === YT.PlayerState.BUFFERING ||
             state === YT.PlayerState.PLAYING
+
                 ? config.playback.bufferTimeoutSeconds
+
                 : config.playback.startupTimeoutSeconds;
 
         if (stalledSeconds >= timeout) {
+
             recoverPlayback(
-                `No playback progress for ${Math.round(
-                    stalledSeconds
-                )} seconds`
+                `Playback stalled for ${
+                    Math.round(stalledSeconds)
+                } seconds`
             );
+
         }
 
     } catch (error) {
+
         console.warn(
-            "[UNO TV] Watchdog check failed.",
+            "[UNO TV] Watchdog monitoring error.",
             error
         );
+
     }
+
 }
 
 
+// ======================================================
+// RECOVER SCHEDULED PLAYBACK
+// ======================================================
+
 function recoverPlayback(reason) {
-    if (recovering || !currentVideo || offline) {
+
+    if (
+        recoveryInProgress ||
+        !navigator.onLine ||
+        !playerReady ||
+        !currentProgram
+    ) {
         return;
     }
 
-    recovering = true;
-
-    const videoId = currentVideo.id;
+    recoveryInProgress = true;
 
     console.warn(
-        `[UNO TV] Playback recovery: ${reason}`
+        `[UNO TV] Recovery initiated: ${reason}`
     );
 
     try {
-        if (
-            retryCount <
-            config.playback.maximumRetries
-        ) {
-            retryCount++;
 
-            const position =
-                player.getCurrentTime() || 0;
+        const scheduledProgram =
+            engine.getCurrentProgram();
+
+        if (!scheduledProgram) {
+
+            refreshSchedule();
+
+            return;
+
+        }
+
+        // If the schedule has advanced,
+        // tune into the new program.
+
+        if (
+            getProgramKey(scheduledProgram) !==
+            getProgramKey(currentProgram)
+        ) {
+
+            resetWatchdog();
+
+            tuneToCurrentProgram(true);
+
+            return;
+
+        }
+
+        const maximumRetries =
+            config.playback.maximumRetries || 2;
+
+        if (recoveryAttempts < maximumRetries) {
+
+            recoveryAttempts++;
 
             console.log(
-                `[UNO TV] Recovery attempt ${retryCount}`
+                `[UNO TV] Recovery attempt ${
+                    recoveryAttempts
+                } of ${maximumRetries}`
             );
 
-            player.loadVideoById({
-                videoId: videoId,
-                startSeconds: Math.max(0, position - 2)
-            });
+            // Reload the currently scheduled program
+            // at its correct broadcast position.
 
-            player.setVolume(config.playback.volume);
-
-            if (!config.playback.muted) {
-                player.unMute();
-            }
-
-            player.playVideo();
+            tuneToCurrentProgram(true);
 
             resetWatchdog(false);
 
         } else {
+
             console.warn(
-                "[UNO TV] Skipping problematic video."
+                "[UNO TV] Maximum recovery attempts reached."
             );
 
-            failedVideos.add(videoId);
+            // Preserve the broadcast schedule.
+            // Temporarily stop attempting this program.
+
+            failedPrograms.add(
+                getProgramKey(currentProgram)
+            );
+
+            player.stopVideo();
+
+            setStatus(
+                "Programming will resume shortly."
+            );
 
             resetWatchdog();
 
-            playNextVideo();
         }
 
     } catch (error) {
+
         console.error(
-            "[UNO TV] Recovery failed.",
+            "[UNO TV] Playback recovery failed.",
             error
         );
 
-        failedVideos.add(videoId);
-
-        resetWatchdog();
-
-        playNextVideo();
+        resetWatchdog(false);
 
     } finally {
-        recovering = false;
+
+        recoveryInProgress = false;
+
     }
+
 }
 
 
-window.addEventListener("offline", () => {
-    offline = true;
-
-    console.warn("[UNO TV] Internet connection lost.");
-
-    setStatus("Waiting for internet connection...");
-});
-
-
-window.addEventListener("online", () => {
-    offline = false;
-
-    console.log("[UNO TV] Internet connection restored.");
-
-    setStatus("");
-
-    resetWatchdog();
-
-    if (playerReady && currentVideo) {
-        recoverPlayback("Internet connection restored");
-    } else {
-        window.location.reload();
-    }
-});
-
+// ======================================================
+// PLAYER INITIALIZATION WATCHDOG
+// ======================================================
 
 setTimeout(() => {
-    if (!playerReady) {
+
+    if (
+        !playerReady &&
+        config?.playback?.reloadOnInitializationFailure !== false
+    ) {
+
         console.warn(
             "[UNO TV] Player initialization timed out."
         );
 
         window.location.reload();
+
     }
+
 }, 120000);
+
+
+// ======================================================
+// PAGE VISIBILITY RECOVERY
+// ======================================================
+
+document.addEventListener("visibilitychange", () => {
+
+    if (
+        document.visibilityState === "visible" &&
+        playerReady &&
+        engine
+    ) {
+
+        console.log(
+            "[UNO TV] Display visibility restored."
+        );
+
+        synchronizePlayback();
+
+    }
+
+});
