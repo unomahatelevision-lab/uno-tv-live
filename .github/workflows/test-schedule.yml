@@ -1,0 +1,137 @@
+name: Test UNO TV V2 Schedule
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: uno-tv-v2-schedule
+  cancel-in-progress: false
+
+jobs:
+  generate-schedule:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+        with:
+          ref: v2-development
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Generate programming schedule
+        run: python scripts/generate_schedule.py
+
+      - name: Validate programming schedule
+        run: |
+          python - <<'PY'
+          import json
+          from datetime import datetime
+          from collections import Counter
+
+          with open("schedule.json", encoding="utf-8") as f:
+              schedule = json.load(f)
+
+          with open("videos.json", encoding="utf-8") as f:
+              catalog = json.load(f)
+
+          programs = schedule["programs"]
+          valid_ids = {v["id"] for v in catalog["videos"]}
+
+          assert programs, "Schedule is empty."
+
+          def parse(value):
+              return datetime.fromisoformat(
+                  value.replace("Z", "+00:00")
+              )
+
+          previous_end = None
+
+          for program in programs:
+              start = parse(program["startTime"])
+              end = parse(program["endTime"])
+
+              assert end > start, "Invalid program duration."
+
+              assert program["videoId"] in valid_ids, \
+                  "Unknown video ID."
+
+              assert (end - start).total_seconds() == \
+                  program["duration"], "Duration mismatch."
+
+              if previous_end is not None:
+                  assert start == previous_end, \
+                      "Schedule gap or overlap detected."
+
+              previous_end = end
+
+          counts = Counter(
+              p["videoId"] for p in programs
+          )
+
+          coverage = (
+              parse(programs[-1]["endTime"]) -
+              parse(programs[0]["startTime"])
+          ).total_seconds() / 3600
+
+          print("SCHEDULE VALIDATION")
+          print("===================")
+          print(f"Total programs: {len(programs)}")
+          print(f"Unique programs: {len(counts)}")
+          print(f"Repeated selections: {len(programs) - len(counts)}")
+          print(f"Scheduled hours: {coverage:.2f}")
+          print("Schedule gaps: 0")
+          print("Schedule overlaps: 0")
+
+          print("\nPROGRAMMING BY AGE CATEGORY")
+
+          categories = Counter(
+              p["category"] for p in programs
+          )
+
+          for category, count in categories.items():
+              print(f"{category}: {count}")
+
+          print("\nPROGRAMMING BY DAYPART")
+
+          dayparts = Counter(
+              (p["daypart"], p["category"])
+              for p in programs
+          )
+
+          for (daypart, category), count in sorted(dayparts.items()):
+              print(f"{daypart} / {category}: {count}")
+
+          print("\nFIRST 10 SCHEDULED PROGRAMS")
+
+          for program in programs[:10]:
+              print(
+                  f'{program["localStartTime"]} | '
+                  f'{program["title"]}'
+              )
+
+          print("\nValidation successful.")
+          PY
+
+      - name: Commit development schedule
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add schedule.json
+
+          if git diff --cached --quiet; then
+            echo "No schedule changes detected."
+          else
+            git commit -m "Generate UNO TV V2 programming schedule"
+            git pull --rebase origin v2-development
+            git push origin HEAD:v2-development
+          fi
