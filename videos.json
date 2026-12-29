@@ -1,7 +1,7 @@
 {
   "channel": "UNO Televison",
   "channelId": "UCrsWRZhRYnsPRdcLRTnygnA",
-  "lastUpdated": "2026-12-28T22:23:11.622328+00:00",
+  "lastUpdated": "2026-12-29T06:59:51.094887+00:00",
   "totalVideos": 1255,
   "videos": [
     {
@@ -17,7 +17,7 @@
       "title": "If These Walls Could Speak [1994]",
       "publishedAt": "2023-11-07T17:14:13Z",
       "duration": 7088,
-      "views": 2261,
+      "views": 2262,
       "likes": 38
     },
     {
@@ -41,7 +41,7 @@
       "title": "Juju Chang Reflects on Career, Family, and the Future of Journalism",
       "publishedAt": "2026-06-10T13:56:08Z",
       "duration": 1801,
-      "views": 868,
+      "views": 869,
       "likes": 1
     },
     {
@@ -49,7 +49,7 @@
       "title": "Omaha Since World War II: The Changing Face of the City [2004]",
       "publishedAt": "2023-11-07T17:14:32Z",
       "duration": 7053,
-      "views": 815,
+      "views": 817,
       "likes": 19
     },
     {
@@ -113,7 +113,7 @@
       "title": "Wrestling - UNO vs. NDSU [January 28, 1995]",
       "publishedAt": "2024-03-08T17:27:39Z",
       "duration": 6870,
-      "views": 412,
+      "views": 413,
       "likes": 9
     },
     {
@@ -121,7 +121,7 @@
       "title": "Leonard & Shirley Goldstein Lecture on Human Rights: Masha Gessen",
       "publishedAt": "2026-06-22T19:09:59Z",
       "duration": 3604,
-      "views": 337,
+      "views": 338,
       "likes": 6
     },
     {
@@ -129,7 +129,7 @@
       "title": "Chuck Hagel Forum in Global Leadership ft. Avril Haines",
       "publishedAt": "2026-04-14T14:34:48Z",
       "duration": 5446,
-      "views": 334,
+      "views": 336,
       "likes": 4
     },
     {
@@ -1085,6 +1085,14 @@
       "likes": 2
     },
     {
+      "id": "RvmDeTs2YUE",
+      "title": "Reaching 105: Marjorie Lee’s Life, Legacy and Lessons",
+      "publishedAt": "2026-12-13T19:00:26Z",
+      "duration": 1800,
+      "views": 39,
+      "likes": 0
+    },
+    {
       "id": "A9FKMV-BJe8",
       "title": "Cameron Logsdon: From UNO to America’s Got Talent",
       "publishedAt": "2026-10-06T14:13:16Z",
@@ -1221,14 +1229,6 @@
       "likes": 1
     },
     {
-      "id": "RvmDeTs2YUE",
-      "title": "Reaching 105: Marjorie Lee’s Life, Legacy and Lessons",
-      "publishedAt": "2026-12-13T19:00:26Z",
-      "duration": 1800,
-      "views": 34,
-      "likes": 0
-    },
-    {
       "id": "1RhVii4B6TQ",
       "title": "ICU Learning English: Grammar Lessons with Cost Cutters Visit",
       "publishedAt": "2026-11-09T16:53:11Z",
@@ -1259,6 +1259,14 @@
       "duration": 1801,
       "views": 34,
       "likes": 1
+    },
+    {
+      "id": "Kji652g3m6A",
+      "title": "Understanding ADHD with Dr. Leah Jesse",
+      "publishedAt": "2025-10-15T15:27:36Z",
+      "duration": 1684,
+      "views": 34,
+      "likes": 0
     },
     {
       "id": "C7MqXhFSzGs",
@@ -1321,14 +1329,6 @@
       "title": "The Omaha News [October 30, 2025]",
       "publishedAt": "2025-11-02T15:58:26Z",
       "duration": 1680,
-      "views": 32,
-      "likes": 0
-    },
-    {
-      "id": "Kji652g3m6A",
-      "title": "Understanding ADHD with Dr. Leah Jesse",
-      "publishedAt": "2025-10-15T15:27:36Z",
-      "duration": 1684,
       "views": 32,
       "likes": 0
     },
@@ -1869,6 +1869,14 @@
       "likes": 0
     },
     {
+      "id": "qlK1hJuBvug",
+      "title": "Understanding Anxiety: Causes, Symptoms, and Treatment Options",
+      "publishedAt": "2026-04-05T05:00:46Z",
+      "duration": 1800,
+      "views": 18,
+      "likes": 0
+    },
+    {
       "id": "hGABszLhIg4",
       "title": "Consider This - Episode 1019 [February 22, 2007]",
       "publishedAt": "2025-05-14T18:27:58Z",
@@ -2185,14 +2193,6 @@
       "title": "ICU Learning English: Car Purchasing and Verb Tense Grammar Lesson",
       "publishedAt": "2026-11-09T16:30:23Z",
       "duration": 1711,
-      "views": 13,
-      "likes": 0
-    },
-    {
-      "id": "qlK1hJuBvug",
-      "title": "Understanding Anxiety: Causes, Symptoms, and Treatment Options",
-      "publishedAt": "2026-04-05T05:00:46Z",
-      "duration": 1800,
       "views": 13,
       "likes": 0
     },
@@ -4749,6 +4749,14 @@
       "likes": 0
     },
     {
+      "id": "qrxWanoIf8Q",
+      "title": "Consider This - Episode 412 [January 11, 2001]",
+      "publishedAt": "2025-05-13T18:56:24Z",
+      "duration": 1731,
+      "views": 3,
+      "likes": 0
+    },
+    {
       "id": "m08ysUQdHDM",
       "title": "Consider This - Episode 502 [October 4, 2001]",
       "publishedAt": "2025-05-13T18:27:58Z",
@@ -5381,6 +5389,14 @@
       "likes": 0
     },
     {
+      "id": "mmBVkmMV0mE",
+      "title": "ICU Learning English: Insurance Vocabulary and Verb Tense Review",
+      "publishedAt": "2026-11-09T18:13:04Z",
+      "duration": 1680,
+      "views": 2,
+      "likes": 0
+    },
+    {
       "id": "oZMifcu48Oo",
       "title": "ICU Learning English: Citizenship Test Review and Progressive Verb Tenses",
       "publishedAt": "2026-11-09T17:36:54Z",
@@ -5640,14 +5656,6 @@
       "id": "51dXQeNlqTg",
       "title": "Consider This #- Episode 405 [November 2, 2000]",
       "publishedAt": "2025-05-13T19:02:22Z",
-      "duration": 1731,
-      "views": 2,
-      "likes": 0
-    },
-    {
-      "id": "qrxWanoIf8Q",
-      "title": "Consider This - Episode 412 [January 11, 2001]",
-      "publishedAt": "2025-05-13T18:56:24Z",
       "duration": 1731,
       "views": 2,
       "likes": 0
@@ -6769,14 +6777,6 @@
       "title": "ICU Learning English: Credit Cards and Verb Tenses",
       "publishedAt": "2026-11-09T18:18:52Z",
       "duration": 1771,
-      "views": 1,
-      "likes": 0
-    },
-    {
-      "id": "mmBVkmMV0mE",
-      "title": "ICU Learning English: Insurance Vocabulary and Verb Tense Review",
-      "publishedAt": "2026-11-09T18:13:04Z",
-      "duration": 1680,
       "views": 1,
       "likes": 0
     },
