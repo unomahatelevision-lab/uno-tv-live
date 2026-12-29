@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#101010">
+
+    <title>UNO Television | Program Guide</title>
+
+    <link rel="stylesheet" href="guide.css">
+</head>
+
+<body>
+
+    <header class="guide-header">
+
+        <div class="branding">
+            <h1>UNO <span>TV</span></h1>
+            <p>TELEVISION PROGRAM GUIDE</p>
+        </div>
+
+        <div class="header-clock">
+            <div id="clock"></div>
+            <div id="current-date"></div>
+            <div class="timezone">Central Time</div>
+        </div>
+
+    </header>
+
+    <main>
+
+        <section class="now-playing">
+
+            <div class="section-label">
+                <span class="live-dot"></span>
+                NOW SCHEDULED
+            </div>
+
+            <div class="now-playing-content">
+
+                <img id="now-thumbnail"
+                     alt="Current program thumbnail"
+                     hidden>
+
+                <div class="now-details">
+
+                    <div id="now-daypart"></div>
+
+                    <h2 id="now-title">
+                        Loading programming...
+                    </h2>
+
+                    <div id="now-airtime"></div>
+
+                    <div id="now-production-date"></div>
+
+                    <div class="progress-track">
+                        <div id="now-progress"></div>
+                    </div>
+
+                    <div id="now-remaining"></div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="upcoming">
+
+            <div class="section-heading">
+                <h2>Upcoming Programming</h2>
+
+                <a href="index.html" class="watch-link">
+                    Watch Live
+                </a>
+            </div>
+
+            <div id="program-list"></div>
+
+        </section>
+
+    </main>
+
+    <footer>
+
+        <div>UNO Television</div>
+
+        <div id="schedule-updated"></div>
+
+        <div>
+            Programming subject to change.
+        </div>
+
+    </footer>
+
+    <script src="programming.js"></script>
+    <script src="guide.js"></script>
+
+</body>
+
+</html>
