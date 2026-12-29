@@ -1,4 +1,4 @@
-name: Update UNO TV Video Catalog
+name: Update UNO TV Video Catalog and Schedule
 
 on:
   workflow_dispatch:
@@ -9,13 +9,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: update-video-catalog
+  group: uno-tv-update-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  update-catalog:
+  update-channel:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -40,19 +40,80 @@ jobs:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: python scripts/update_videos.py
 
-      - name: Commit updated video catalog
+      - name: Analyze production dates
+        run: python scripts/production_dates.py
+
+      - name: Generate programming schedule
+        run: python scripts/generate_schedule.py
+
+      - name: Validate programming schedule
+        run: |
+          python - <<'PY'
+          import json
+          from datetime import datetime, timedelta
+
+          with open("schedule.json", encoding="utf-8") as f:
+              schedule = json.load(f)
+
+          with open("videos.json", encoding="utf-8") as f:
+              catalog = json.load(f)
+
+          programs = schedule["programs"]
+          valid_ids = {v["id"] for v in catalog["videos"]}
+
+          assert programs, "Schedule is empty."
+
+          def parse(value):
+              return datetime.fromisoformat(
+                  value.replace("Z", "+00:00")
+              )
+
+          previous_end = None
+
+          for program in programs:
+
+              start = parse(program["startTime"])
+              end = parse(program["endTime"])
+
+              assert end > start, "Invalid duration."
+
+              assert program["videoId"] in valid_ids, \
+                  "Unknown video ID."
+
+              assert (end - start).total_seconds() == \
+                  program["duration"], "Duration mismatch."
+
+              if previous_end is not None:
+                  assert start == previous_end, \
+                      "Schedule gap or overlap."
+
+              previous_end = end
+
+          generated = parse(schedule["generatedAt"])
+
+          assert parse(programs[0]["startTime"]) <= generated
+
+          assert parse(programs[-1]["endTime"]) >= \
+              generated + timedelta(days=7), \
+              "Insufficient schedule coverage."
+
+          print(f"Validated {len(programs)} programs.")
+          print("No schedule gaps or overlaps.")
+          print("Seven-day schedule coverage confirmed.")
+          print("Schedule validation successful.")
+          PY
+
+      - name: Commit updated catalog and schedule
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git pull --rebase --autostash origin main
-
-          git add videos.json excluded_videos.json
+          git add videos.json excluded_videos.json schedule.json
 
           if git diff --cached --quiet; then
-            echo "No catalog changes detected."
+            echo "No changes detected."
           else
-            git commit -m "Automatically update UNO TV video catalog"
-            git pull --rebase origin main
-            git push origin main
+            git commit -m "Automatically update UNO TV catalog and schedule"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
           fi

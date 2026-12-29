@@ -1,47 +1,164 @@
 {
+  "version": "2.0",
   "channelName": "UNO Television",
+  "timezone": "America/Chicago",
+
+  "schedule": {
+    "daysAhead": 7,
+    "repeatPreventionDays": 7,
+    "allowProgramsToFinish": true,
+    "allowFallbackProgramming": true,
+    "preservePublishedSchedule": true,
+    "refreshHours": 6
+  },
+
   "programming": {
-    "tiers": [
+    "selectionWeights": {
+      "popularity": 0.30,
+      "recency": 0.70
+    },
+
+    "ageCategories": [
       {
-        "name": "Most Popular",
-        "percentileStart": 0,
-        "percentileEnd": 10,
-        "weight": 35
+        "id": "new",
+        "name": "New Releases",
+        "minAgeDays": 0,
+        "maxAgeDays": 7
       },
       {
-        "name": "Highly Popular",
-        "percentileStart": 10,
-        "percentileEnd": 30,
-        "weight": 25
+        "id": "recent",
+        "name": "Recent Productions",
+        "minAgeDays": 8,
+        "maxAgeDays": 30
       },
       {
-        "name": "Moderately Popular",
-        "percentileStart": 30,
-        "percentileEnd": 60,
-        "weight": 20
+        "id": "current",
+        "name": "Current Programming",
+        "minAgeDays": 31,
+        "maxAgeDays": 90
       },
       {
-        "name": "Archive",
-        "percentileStart": 60,
-        "percentileEnd": 100,
-        "weight": 10
+        "id": "this_year",
+        "name": "Past Year",
+        "minAgeDays": 91,
+        "maxAgeDays": 365
+      },
+      {
+        "id": "historical",
+        "name": "Historical Programming",
+        "minAgeDays": 366,
+        "maxAgeDays": 1825
+      },
+      {
+        "id": "deep_archive",
+        "name": "Deep Archives",
+        "minAgeDays": 1826,
+        "maxAgeDays": null
       }
     ],
-    "newReleases": {
-      "enabled": true,
-      "days": 30,
-      "weight": 10
-    },
-    "repeatHistory": 50
+
+    "dayparts": [
+      {
+        "id": "overnight",
+        "name": "UNO TV Archives",
+        "start": "00:00",
+        "end": "06:00",
+        "weights": {
+          "new": 0,
+          "recent": 0,
+          "current": 0,
+          "this_year": 0,
+          "historical": 30,
+          "deep_archive": 70
+        }
+      },
+      {
+        "id": "morning",
+        "name": "Morning Rewind",
+        "start": "06:00",
+        "end": "08:00",
+        "weights": {
+          "new": 0,
+          "recent": 0,
+          "current": 0,
+          "this_year": 0,
+          "historical": 70,
+          "deep_archive": 30
+        }
+      },
+      {
+        "id": "daytime",
+        "name": "UNO TV Today",
+        "start": "08:00",
+        "end": "17:00",
+        "weights": {
+          "new": 35,
+          "recent": 30,
+          "current": 20,
+          "this_year": 15,
+          "historical": 0,
+          "deep_archive": 0
+        }
+      },
+      {
+        "id": "evening",
+        "name": "UNO TV Showcase",
+        "start": "17:00",
+        "end": "21:00",
+        "weights": {
+          "new": 0,
+          "recent": 0,
+          "current": 0,
+          "this_year": 0,
+          "historical": 70,
+          "deep_archive": 30
+        }
+      },
+      {
+        "id": "late_night",
+        "name": "UNO TV Archives",
+        "start": "21:00",
+        "end": "24:00",
+        "weights": {
+          "new": 0,
+          "recent": 0,
+          "current": 0,
+          "this_year": 0,
+          "historical": 30,
+          "deep_archive": 70
+        }
+      }
+    ]
   },
+
   "playback": {
     "muted": false,
     "volume": 100,
     "autoplay": true,
     "controls": false,
+    "requireManualActivation": false,
+    "joinProgramInProgress": true,
+    "synchronizeToSchedule": true,
+    "synchronizationToleranceSeconds": 15,
     "bufferTimeoutSeconds": 60,
     "startupTimeoutSeconds": 30,
     "maximumRetries": 2,
-    "catalogRefreshMinutes": 60
+    "watchdogIntervalSeconds": 5,
+    "scheduleRefreshMinutes": 15,
+    "catalogRefreshMinutes": 60,
+    "reloadOnInitializationFailure": true
+  },
+
+  "guide": {
+    "enabled": true,
+    "hoursToDisplay": 24,
+    "showProgramTitles": true,
+    "showProgramDescriptions": true,
+    "showThumbnails": true,
+    "showPublicationDates": true,
+    "showProgramDuration": true,
+    "showNowPlaying": true,
+    "showProgress": true,
+    "refreshSeconds": 30
   }
 }
