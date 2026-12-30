@@ -1,0 +1,56 @@
+{
+  "version": "3.0",
+  "timezone": "America/Chicago",
+
+  "clock": {
+    "enabled": true,
+    "slotMinutes": 30,
+    "scheduleDays": 7,
+    "preserveHours": 6,
+    "refreshHours": 6,
+    "alignToClock": true,
+    "allowExtendedPrograms": true,
+    "allowProgramTruncation": false,
+    "protectFlagshipAirtimes": true
+  },
+
+  "continuity": {
+    "enabled": true,
+    "eventType": "filler",
+    "title": "Programming Schedule",
+    "minimumDurationSeconds": 0,
+    "dynamicDuration": true,
+    "showOnEarlyCompletion": true,
+    "showOnPlaybackFailure": true,
+    "showDuringScheduleGaps": true,
+    "showCountdown": true,
+    "boardUrl": "showcase.html"
+  },
+
+  "selection": {
+    "excludeFlagshipEpisodesFromRotation": true,
+    "repeatPreventionDays": 7,
+    "allowFlagshipRepeats": true,
+    "allowManualRepeats": true,
+    "preferFullLengthPrograms": true,
+    "preferredDurationSeconds": 1710,
+    "allowMultipleProgramsPerSlot": true,
+    "allowFallbackProgramming": true
+  },
+
+  "priorities": {
+    "manual": 1000,
+    "flagship": 100,
+    "automatic": 10,
+    "filler": 0
+  },
+
+  "playback": {
+    "respectScheduledStartTimes": true,
+    "joinProgramInProgress": true,
+    "transitionCheckMilliseconds": 500,
+    "preloadNextProgramSeconds": 10,
+    "maximumLateStartSeconds": 15,
+    "overrunPolicy": "maintain_broadcast_clock"
+  }
+}
