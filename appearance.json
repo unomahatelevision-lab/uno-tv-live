@@ -1,0 +1,51 @@
+{
+  "version": "3.0",
+  "branding": {
+    "stationName": "UNO Television",
+    "logo": {
+      "enabled": true,
+      "path": "",
+      "widthPercent": 28,
+      "position": "top-left"
+    }
+  },
+  "colors": {
+    "background": "#0b0b0b",
+    "primaryText": "#ffffff",
+    "secondaryText": "#aaaaaa",
+    "divider": "#d71920"
+  },
+  "typography": {
+    "fontFamily": "Arial, Helvetica, sans-serif",
+    "fontScale": 1.0
+  },
+  "layout": {
+    "aspectRatio": "16:9",
+    "paddingPercent": 3,
+    "showHeader": true,
+    "showFooter": true,
+    "showCountdown": true,
+    "showNextProgram": true,
+    "showUpcomingPrograms": true,
+    "showTimeZone": true,
+    "upcomingProgramsPerPage": 4,
+    "upcomingHours": 24
+  },
+  "animation": {
+    "enabled": true,
+    "holdSeconds": 15,
+    "scaleOutSeconds": 1.2,
+    "scaleInSeconds": 1.2,
+    "staggerSeconds": 0.15,
+    "minimumScale": 0.1,
+    "easing": "cubic-bezier(0.65, 0, 0.35, 1)"
+  },
+  "labels": {
+    "header": "PROGRAMMING SCHEDULE",
+    "nextProgram": "COMING UP NEXT",
+    "upcomingPrograms": "UPCOMING PROGRAMS",
+    "countdown": "BEGINS IN",
+    "footer": "UNO Television",
+    "timezone": "All times Central"
+  }
+}
