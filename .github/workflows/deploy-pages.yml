@@ -1,3 +1,4 @@
+
 name: Deploy UNO TV Live Channel
 
 on:
@@ -10,6 +11,7 @@ on:
   workflow_run:
     workflows:
       - Update UNO TV Video Catalog and Schedule
+      - Deploy UNO TV V3 Preview
     types:
       - completed
     branches:
@@ -69,7 +71,7 @@ jobs:
 
           echo "All required website files are present."
 
-      - name: Prepare website
+      - name: Prepare production website
         run: |
           mkdir -p _site
 
@@ -87,7 +89,57 @@ jobs:
 
           touch _site/.nojekyll
 
-          echo "UNO TV website prepared."
+          echo "UNO TV production website prepared."
+
+      - name: Include V3 development preview
+        run: |
+          if [ -d "v3-preview" ]; then
+
+            mkdir -p _site/v3-preview
+
+            cp -a v3-preview/. _site/v3-preview/
+
+            echo "V3 preview directory included."
+
+            required_preview_files=(
+              index.html
+              styles.css
+              player.js
+              programming.js
+              continuity.js
+              watchdog.js
+              showcase.html
+              showcase.css
+              showcase.js
+              appearance.json
+              schedule.json
+            )
+
+            for file in "${required_preview_files[@]}"; do
+              if [ ! -f "_site/v3-preview/$file" ]; then
+                echo "WARNING: Missing preview file: $file"
+              fi
+            done
+
+          else
+
+            echo "No V3 preview directory found."
+            echo "Continuing with production deployment."
+
+          fi
+
+      - name: Verify deployment contents
+        run: |
+          echo "PRODUCTION WEBSITE"
+          echo "=================="
+          ls -lah _site/
+
+          if [ -d "_site/v3-preview" ]; then
+            echo ""
+            echo "V3 PREVIEW WEBSITE"
+            echo "=================="
+            ls -lah _site/v3-preview/
+          fi
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
