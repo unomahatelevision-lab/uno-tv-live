@@ -1,7 +1,7 @@
 {
   "channel": "UNO Televison",
   "channelId": "UCrsWRZhRYnsPRdcLRTnygnA",
-  "lastUpdated": "2026-12-29T19:54:46.347601+00:00",
+  "lastUpdated": "2026-12-30T06:13:34.353698+00:00",
   "totalVideos": 1255,
   "videos": [
     {
@@ -17,7 +17,7 @@
       "title": "If These Walls Could Speak [1994]",
       "publishedAt": "2023-11-07T17:14:13Z",
       "duration": 7088,
-      "views": 2262,
+      "views": 2264,
       "likes": 38
     },
     {
@@ -33,7 +33,7 @@
       "title": "UNO vs SDSU Football [September 15, 2001]",
       "publishedAt": "2023-11-07T17:16:18Z",
       "duration": 10691,
-      "views": 912,
+      "views": 913,
       "likes": 16
     },
     {
@@ -41,7 +41,7 @@
       "title": "Juju Chang Reflects on Career, Family, and the Future of Journalism",
       "publishedAt": "2026-06-10T13:56:08Z",
       "duration": 1801,
-      "views": 869,
+      "views": 870,
       "likes": 1
     },
     {
@@ -49,7 +49,7 @@
       "title": "Omaha Since World War II: The Changing Face of the City [2004]",
       "publishedAt": "2023-11-07T17:14:32Z",
       "duration": 7053,
-      "views": 817,
+      "views": 818,
       "likes": 19
     },
     {
@@ -73,7 +73,7 @@
       "title": "Maverick Football w/Sandy Buda & Ross Jernstrom [November 13, 1984] Omaha vs. Mankato",
       "publishedAt": "2023-11-07T17:15:47Z",
       "duration": 1530,
-      "views": 621,
+      "views": 622,
       "likes": 8
     },
     {
@@ -121,7 +121,7 @@
       "title": "Leonard & Shirley Goldstein Lecture on Human Rights: Masha Gessen",
       "publishedAt": "2026-06-22T19:09:59Z",
       "duration": 3604,
-      "views": 341,
+      "views": 342,
       "likes": 6
     },
     {
@@ -129,7 +129,7 @@
       "title": "Chuck Hagel Forum in Global Leadership ft. Avril Haines",
       "publishedAt": "2026-04-14T14:34:48Z",
       "duration": 5446,
-      "views": 336,
+      "views": 337,
       "likes": 4
     },
     {
@@ -177,7 +177,7 @@
       "title": "Reverse The Curse - Episode 1",
       "publishedAt": "2023-12-11T22:42:12Z",
       "duration": 847,
-      "views": 195,
+      "views": 196,
       "likes": 3
     },
     {
@@ -249,7 +249,7 @@
       "title": "The Omaha News [February 8, 2006]",
       "publishedAt": "2025-01-29T15:43:57Z",
       "duration": 1681,
-      "views": 121,
+      "views": 122,
       "likes": 0
     },
     {
@@ -517,6 +517,14 @@
       "likes": 2
     },
     {
+      "id": "4PfTo2lbuO8",
+      "title": "The Omaha News [October 1st, 2026]",
+      "publishedAt": "2026-10-01T22:18:25Z",
+      "duration": 1675,
+      "views": 74,
+      "likes": 3
+    },
+    {
       "id": "TUoEkvfE6lg",
       "title": "Age Friendly Omaha: Building a Better Community for Every Generation",
       "publishedAt": "2026-07-26T05:00:10Z",
@@ -555,14 +563,6 @@
       "duration": 7000,
       "views": 73,
       "likes": 0
-    },
-    {
-      "id": "4PfTo2lbuO8",
-      "title": "The Omaha News [October 1st, 2026]",
-      "publishedAt": "2026-10-01T22:18:25Z",
-      "duration": 1675,
-      "views": 72,
-      "likes": 3
     },
     {
       "id": "lMYfGuxpGoU",
@@ -693,6 +693,14 @@
       "likes": 0
     },
     {
+      "id": "Fj9AiqMeJCc",
+      "title": "The Omaha News [April 9, 2025]",
+      "publishedAt": "2025-04-09T22:11:25Z",
+      "duration": 1800,
+      "views": 61,
+      "likes": 1
+    },
+    {
       "id": "rnbXpgEizPw",
       "title": "UNOTV/KYNE Production Overview [1990]",
       "publishedAt": "2023-11-07T17:15:53Z",
@@ -741,14 +749,6 @@
       "likes": 0
     },
     {
-      "id": "Fj9AiqMeJCc",
-      "title": "The Omaha News [April 9, 2025]",
-      "publishedAt": "2025-04-09T22:11:25Z",
-      "duration": 1800,
-      "views": 57,
-      "likes": 1
-    },
-    {
       "id": "FJM6drrM5-8",
       "title": "The Omaha News [February 7, 2007]",
       "publishedAt": "2025-01-29T15:43:45Z",
@@ -781,6 +781,14 @@
       "likes": 0
     },
     {
+      "id": "UUKf6soa4nk",
+      "title": "Grace Abbott School of Social Work [75th Anniversary Video]",
+      "publishedAt": "2025-03-27T18:01:30Z",
+      "duration": 840,
+      "views": 56,
+      "likes": 0
+    },
+    {
       "id": "IkjWakjEZ9U",
       "title": "The Inaugural Ride to Freedom: A Civil Rights Documentary [2009]",
       "publishedAt": "2023-11-07T17:13:48Z",
@@ -789,11 +797,11 @@
       "likes": 0
     },
     {
-      "id": "UUKf6soa4nk",
-      "title": "Grace Abbott School of Social Work [75th Anniversary Video]",
-      "publishedAt": "2025-03-27T18:01:30Z",
-      "duration": 840,
-      "views": 55,
+      "id": "CO8xS1xuMfs",
+      "title": "The Omaha News [April 10th, 2026]",
+      "publishedAt": "2026-04-10T13:57:57Z",
+      "duration": 1681,
+      "views": 54,
       "likes": 0
     },
     {
@@ -845,14 +853,6 @@
       "likes": 0
     },
     {
-      "id": "CO8xS1xuMfs",
-      "title": "The Omaha News [April 10th, 2026]",
-      "publishedAt": "2026-04-10T13:57:57Z",
-      "duration": 1681,
-      "views": 52,
-      "likes": 0
-    },
-    {
       "id": "oxOYDCDFsE8",
       "title": "The Omaha News [November 13, 2024]",
       "publishedAt": "2024-11-19T17:09:00Z",
@@ -874,6 +874,14 @@
       "publishedAt": "2025-01-29T15:24:23Z",
       "duration": 1801,
       "views": 50,
+      "likes": 0
+    },
+    {
+      "id": "ZACDDhgDb9c",
+      "title": "The Omaha News [March 5th, 2026]",
+      "publishedAt": "2026-03-05T23:03:08Z",
+      "duration": 1786,
+      "views": 49,
       "likes": 0
     },
     {
@@ -905,14 +913,6 @@
       "title": "The Omaha News [October 15, 2026]",
       "publishedAt": "2026-10-16T15:52:03Z",
       "duration": 1807,
-      "views": 48,
-      "likes": 0
-    },
-    {
-      "id": "ZACDDhgDb9c",
-      "title": "The Omaha News [March 5th, 2026]",
-      "publishedAt": "2026-03-05T23:03:08Z",
-      "duration": 1786,
       "views": 48,
       "likes": 0
     },
@@ -1093,6 +1093,14 @@
       "likes": 0
     },
     {
+      "id": "uR_oLuEGvp0",
+      "title": "ICU Learning English: Omaha Maps and Grammar",
+      "publishedAt": "2026-11-09T16:33:14Z",
+      "duration": 1777,
+      "views": 39,
+      "likes": 1
+    },
+    {
       "id": "A9FKMV-BJe8",
       "title": "Cameron Logsdon: From UNO to America’s Got Talent",
       "publishedAt": "2026-10-06T14:13:16Z",
@@ -1179,14 +1187,6 @@
       "duration": 1773,
       "views": 36,
       "likes": 0
-    },
-    {
-      "id": "uR_oLuEGvp0",
-      "title": "ICU Learning English: Omaha Maps and Grammar",
-      "publishedAt": "2026-11-09T16:33:14Z",
-      "duration": 1777,
-      "views": 36,
-      "likes": 1
     },
     {
       "id": "3DzqosroDAM",
@@ -1629,6 +1629,14 @@
       "likes": 0
     },
     {
+      "id": "YR1km_KFgis",
+      "title": "The Omaha News [November 6th, 2024]",
+      "publishedAt": "2024-11-06T23:05:12Z",
+      "duration": 1650,
+      "views": 24,
+      "likes": 1
+    },
+    {
       "id": "fWe_07kQAzE",
       "title": "Restoring the Vision [2000]",
       "publishedAt": "2023-11-07T17:15:16Z",
@@ -1715,14 +1723,6 @@
       "duration": 1710,
       "views": 22,
       "likes": 0
-    },
-    {
-      "id": "YR1km_KFgis",
-      "title": "The Omaha News [November 6th, 2024]",
-      "publishedAt": "2024-11-06T23:05:12Z",
-      "duration": 1650,
-      "views": 22,
-      "likes": 1
     },
     {
       "id": "a3OsCtwpq2U",
@@ -2173,6 +2173,14 @@
       "likes": 0
     },
     {
+      "id": "L7GnpqGvv1s",
+      "title": "Contact Omaha #10 | Jim Skinner",
+      "publishedAt": "2026-12-09T22:29:40Z",
+      "duration": 1743,
+      "views": 13,
+      "likes": 0
+    },
+    {
       "id": "xJFlvr5zfnU",
       "title": "Contact Omaha #2 | Dave Webber & Mike Kelly",
       "publishedAt": "2026-11-30T15:44:41Z",
@@ -2458,14 +2466,6 @@
       "publishedAt": "2025-01-29T15:05:55Z",
       "duration": 118,
       "views": 11,
-      "likes": 0
-    },
-    {
-      "id": "L7GnpqGvv1s",
-      "title": "Contact Omaha #10 | Jim Skinner",
-      "publishedAt": "2026-12-09T22:29:40Z",
-      "duration": 1743,
-      "views": 10,
       "likes": 0
     },
     {
@@ -3285,6 +3285,14 @@
       "likes": 0
     },
     {
+      "id": "IwrDRPfeSzI",
+      "title": "Contact Omaha #8 | Leanne Evans",
+      "publishedAt": "2026-12-09T22:02:41Z",
+      "duration": 1721,
+      "views": 6,
+      "likes": 0
+    },
+    {
       "id": "iFQ4r-P16vA",
       "title": "Giving Tuesday: The Power of Giving Back in Nebraska",
       "publishedAt": "2026-11-30T16:54:44Z",
@@ -4045,6 +4053,14 @@
       "likes": 0
     },
     {
+      "id": "8deMaM4qFYQ",
+      "title": "ICU Learning English: Nouns, Proper Nouns, and Pronouns",
+      "publishedAt": "2026-11-03T20:50:08Z",
+      "duration": 1711,
+      "views": 4,
+      "likes": 0
+    },
+    {
       "id": "BjdZk3LlICA",
       "title": "ICU Learning English: Conjunctions, Contractions, and Adjectives",
       "publishedAt": "2026-11-03T20:43:40Z",
@@ -4405,14 +4421,6 @@
       "likes": 0
     },
     {
-      "id": "IwrDRPfeSzI",
-      "title": "Contact Omaha #8 | Leanne Evans",
-      "publishedAt": "2026-12-09T22:02:41Z",
-      "duration": 1721,
-      "views": 3,
-      "likes": 0
-    },
-    {
       "id": "SOr7ExoUSD8",
       "title": "ICU Learning English: Parenting Tips & Child Development",
       "publishedAt": "2026-11-18T20:15:19Z",
@@ -4585,14 +4593,6 @@
       "title": "ICU Learning English: ATM Instructions and Grammar Review",
       "publishedAt": "2026-11-09T16:17:59Z",
       "duration": 1751,
-      "views": 3,
-      "likes": 0
-    },
-    {
-      "id": "8deMaM4qFYQ",
-      "title": "ICU Learning English: Nouns, Proper Nouns, and Pronouns",
-      "publishedAt": "2026-11-03T20:50:08Z",
-      "duration": 1711,
       "views": 3,
       "likes": 0
     },
