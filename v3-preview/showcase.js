@@ -1,6 +1,12 @@
 
 // ======================================================
-// UNO TV V3 — ANIMATED PROGRAMMING BOARD
+// UNO TELEVISION
+// VERSION 3.1 — ANIMATED PROGRAMMING BOARD
+// ======================================================
+
+
+// ======================================================
+// BOARD STATE
 // ======================================================
 
 let boardAppearance = null;
@@ -13,68 +19,119 @@ let boardPages = [];
 let rotationTimer = null;
 let countdownTimer = null;
 let refreshTimer = null;
+let typographyFrame = null;
 
 let animationGeneration = 0;
+
 let boardRefreshing = false;
+let boardInitialized = false;
+
 let currentNextKey = null;
 
 const boardElement = id => document.getElementById(id);
 
+
+// ======================================================
+// DEFAULT APPEARANCE
+// ======================================================
+
 const DEFAULT_APPEARANCE = {
 
     branding: {
+
         stationName: "UNO Television",
+
         logo: {
             enabled: true,
             path: "",
-            widthPercent: 28
+            widthPercent: 28,
+            position: "top-left"
         }
+
     },
 
     colors: {
+
         background: "#0b0b0b",
         primaryText: "#ffffff",
         secondaryText: "#aaaaaa",
         divider: "#d71920"
+
     },
 
     typography: {
+
         fontFamily: "Arial, Helvetica, sans-serif",
         fontScale: 1
+
     },
 
     layout: {
+
+        aspectRatio: "16:9",
+
         paddingPercent: 3,
+
         showHeader: true,
         showFooter: true,
         showCountdown: true,
         showNextProgram: true,
         showUpcomingPrograms: true,
         showTimeZone: true,
+
         upcomingProgramsPerPage: 4,
         upcomingHours: 24
+
     },
 
     animation: {
+
         enabled: true,
+
         holdSeconds: 15,
+
         scaleOutSeconds: 1.2,
         scaleInSeconds: 1.2,
+
         staggerSeconds: 0.15,
+
         minimumScale: 0.1,
+
         easing: "cubic-bezier(0.65, 0, 0.35, 1)"
+
     },
 
     labels: {
+
         header: "PROGRAMMING SCHEDULE",
+
         nextProgram: "COMING UP NEXT",
+
         upcomingPrograms: "UPCOMING PROGRAMS",
+
         countdown: "BEGINS IN",
+
         footer: "UNO Television",
+
         timezone: "All times Central"
+
     }
 
 };
+
+
+// ======================================================
+// LOGGING
+// ======================================================
+
+function boardLog(...messages) {
+
+    console.log(
+        "[UNO TV BOARD]",
+        ...messages
+    );
+
+}
 
 
 // ======================================================
@@ -83,43 +140,75 @@ const DEFAULT_APPEARANCE = {
 
 async function fetchBoardJSON(filename) {
 
-    const response = await fetch(
-        `${filename}?t=${Date.now()}`,
-        { cache: "no-store" }
+    const controller = new AbortController();
+
+    const timeout = setTimeout(
+        () => controller.abort(),
+        15000
     );
 
-    if (!response.ok) {
+    try {
 
-        throw new Error(
-            `Unable to load ${filename}: ${response.status}`
+        const response = await fetch(
+
+            `${filename}?t=${Date.now()}`,
+
+            {
+                cache: "no-store",
+                signal: controller.signal
+            }
+
         );
 
-    }
+        if (!response.ok) {
 
-    return response.json();
+            throw new Error(
+                `Unable to load ${filename}: ${response.status}`
+            );
+
+        }
+
+        return await response.json();
+
+    } finally {
+
+        clearTimeout(timeout);
+
+    }
 
 }
 
 
 // ======================================================
-// MERGE APPEARANCE DEFAULTS
+// APPEARANCE UTILITIES
 // ======================================================
 
 function mergeAppearance(defaults, custom = {}) {
+
+    if (!custom || typeof custom !== "object") {
+        custom = {};
+    }
 
     const result = { ...defaults };
 
     for (const key of Object.keys(defaults)) {
 
         if (
+
             defaults[key] &&
+
             typeof defaults[key] === "object" &&
+
             !Array.isArray(defaults[key])
+
         ) {
 
             result[key] = mergeAppearance(
+
                 defaults[key],
+
                 custom[key] || {}
+
             );
 
         } else if (custom[key] !== undefined) {
@@ -135,7 +224,12 @@ function mergeAppearance(defaults, custom = {}) {
 }
 
 
-function boundedNumber(value, fallback, minimum, maximum) {
+function boundedNumber(
+    value,
+    fallback,
+    minimum,
+    maximum
+) {
 
     const number = Number(value);
 
@@ -143,7 +237,21 @@ function boundedNumber(value, fallback, minimum, maximum) {
         return fallback;
     }
 
-    return Math.min(maximum, Math.max(minimum, number));
+    return Math.min(
+        maximum,
+        Math.max(minimum, number)
+    );
+
+}
+
+
+function validColor(value, fallback) {
+
+    return /^#[0-9a-f]{6}$/i.test(value)
+
+        ? value
+
+        : fallback;
 
 }
 
@@ -164,113 +272,168 @@ function applyBoardAppearance() {
 
     };
 
-    const validColor = (value, fallback) => {
 
-        return /^#[0-9a-f]{6}$/i.test(value)
-            ? value
-            : fallback;
-
-    };
-
+    // --------------------------------------------------
     // COLORS
+    // --------------------------------------------------
 
     css(
+
         "--background",
-        validColor(settings.colors.background, "#0b0b0b")
+
+        validColor(
+            settings.colors.background,
+            "#0b0b0b"
+        )
+
     );
 
     css(
+
         "--primary-text",
-        validColor(settings.colors.primaryText, "#ffffff")
+
+        validColor(
+            settings.colors.primaryText,
+            "#ffffff"
+        )
+
     );
 
     css(
+
         "--secondary-text",
-        validColor(settings.colors.secondaryText, "#aaaaaa")
+
+        validColor(
+            settings.colors.secondaryText,
+            "#aaaaaa"
+        )
+
     );
 
     css(
+
         "--divider",
-        validColor(settings.colors.divider, "#d71920")
+
+        validColor(
+            settings.colors.divider,
+            "#d71920"
+        )
+
     );
 
+
+    // --------------------------------------------------
     // TYPOGRAPHY
+    // --------------------------------------------------
 
     css(
+
         "--font-family",
+
         settings.typography.fontFamily
+
     );
 
     css(
+
         "--font-scale",
+
         boundedNumber(
             settings.typography.fontScale,
             1,
             0.5,
             1.5
         )
+
     );
 
+
+    // --------------------------------------------------
     // LAYOUT
+    // --------------------------------------------------
 
     css(
+
         "--board-padding",
+
         boundedNumber(
             settings.layout.paddingPercent,
             3,
             0,
             10
         ) + "%"
+
     );
 
     css(
+
         "--logo-width",
+
         boundedNumber(
             settings.branding.logo.widthPercent,
             28,
             5,
             60
         ) + "%"
+
     );
 
+
+    // --------------------------------------------------
     // ANIMATION
+    // --------------------------------------------------
 
     css(
+
         "--scale-out-duration",
+
         boundedNumber(
             settings.animation.scaleOutSeconds,
             1.2,
             0,
             5
         ) + "s"
+
     );
 
     css(
+
         "--scale-in-duration",
+
         boundedNumber(
             settings.animation.scaleInSeconds,
             1.2,
             0,
             5
         ) + "s"
+
     );
 
     css(
+
         "--minimum-scale",
+
         boundedNumber(
             settings.animation.minimumScale,
             0.1,
             0,
             1
         )
+
     );
 
     css(
+
         "--animation-easing",
+
         settings.animation.easing
+
     );
 
+
+    // --------------------------------------------------
     // LABELS
+    // --------------------------------------------------
 
     boardElement("header-label").textContent =
         settings.labels.header;
@@ -290,7 +453,10 @@ function applyBoardAppearance() {
     boardElement("timezone-label").textContent =
         settings.labels.timezone;
 
+
+    // --------------------------------------------------
     // VISIBILITY
+    // --------------------------------------------------
 
     boardElement("board-header").hidden =
         !settings.layout.showHeader;
@@ -310,7 +476,14 @@ function applyBoardAppearance() {
     boardElement("timezone-label").hidden =
         !settings.layout.showTimeZone;
 
+
+    // --------------------------------------------------
+    // LOGO AND TYPOGRAPHY
+    // --------------------------------------------------
+
     applyStationLogo();
+
+    requestTypographyFit();
 
 }
 
@@ -323,60 +496,320 @@ function applyStationLogo() {
 
     const logo = boardElement("station-logo");
 
-    const placeholder = boardElement("logo-placeholder");
+    const placeholder = boardElement(
+        "logo-placeholder"
+    );
 
     const settings = boardAppearance.branding.logo;
 
-    placeholder.textContent =
-        boardAppearance.branding.stationName.toUpperCase();
+    const stationName =
+        boardAppearance.branding.stationName ||
+        "UNO Television";
 
-    logo.alt = boardAppearance.branding.stationName;
+    placeholder.textContent =
+        stationName.toUpperCase();
+
+    logo.alt = stationName;
+
+    logo.onload = null;
+    logo.onerror = null;
+
 
     if (!settings.enabled) {
 
         logo.hidden = true;
+
         placeholder.hidden = true;
 
         return;
 
     }
+
 
     if (!settings.path) {
 
         logo.hidden = true;
+
         placeholder.hidden = false;
+
+        logo.removeAttribute("src");
 
         return;
 
     }
 
+
     logo.hidden = true;
+
     placeholder.hidden = false;
+
 
     logo.onload = () => {
 
         logo.hidden = false;
+
         placeholder.hidden = true;
 
+        requestTypographyFit();
+
     };
+
 
     logo.onerror = () => {
 
         logo.hidden = true;
+
         placeholder.hidden = false;
 
-        console.warn("[UNO TV BOARD] Logo could not load.");
+        console.warn(
+            "[UNO TV BOARD] Station logo could not load."
+        );
 
     };
 
+
     logo.src = settings.path;
+
 
     if (logo.complete && logo.naturalWidth > 0) {
 
         logo.hidden = false;
+
         placeholder.hidden = true;
 
     }
+
+}
+
+
+// ======================================================
+// AUTOMATIC TYPOGRAPHY FITTING
+// ======================================================
+
+function fitBoardText(
+    element,
+    maximumSize,
+    minimumSize
+) {
+
+    if (!element) {
+        return;
+    }
+
+    if (
+        element.clientWidth === 0 ||
+        element.clientHeight === 0
+    ) {
+        return;
+    }
+
+    maximumSize = Math.max(1, maximumSize);
+
+    minimumSize = Math.min(
+        maximumSize,
+        minimumSize
+    );
+
+    // Reset any previous overflow fallback.
+
+    element.style.display = "block";
+
+    element.style.webkitLineClamp = "unset";
+
+    element.style.webkitBoxOrient = "unset";
+
+    element.style.fontSize =
+        `${maximumSize}px`;
+
+
+    function textFits() {
+
+        return (
+
+            element.scrollHeight <=
+                element.clientHeight + 1
+
+            &&
+
+            element.scrollWidth <=
+                element.clientWidth + 1
+
+        );
+
+    }
+
+
+    // Short titles retain the maximum font size.
+
+    if (textFits()) {
+        return;
+    }
+
+
+    // Binary search finds the largest font size
+    // that fits the available space.
+
+    let low = minimumSize;
+
+    let high = maximumSize;
+
+    let best = minimumSize;
+
+
+    for (let attempt = 0; attempt < 14; attempt++) {
+
+        if (high - low < 0.25) {
+            break;
+        }
+
+        const size = (low + high) / 2;
+
+        element.style.fontSize =
+            `${size}px`;
+
+        if (textFits()) {
+
+            best = size;
+
+            low = size;
+
+        } else {
+
+            high = size;
+
+        }
+
+    }
+
+
+    element.style.fontSize =
+        `${best}px`;
+
+
+    // Final fallback for exceptionally long titles.
+    // Use complete lines with an ellipsis rather
+    // than allowing a partial line to be clipped.
+
+    if (!textFits()) {
+
+        const computed = getComputedStyle(element);
+
+        const lineHeight = parseFloat(
+            computed.lineHeight
+        );
+
+        if (Number.isFinite(lineHeight) && lineHeight > 0) {
+
+            const lines = Math.floor(
+                element.clientHeight / lineHeight
+            );
+
+            if (lines >= 1) {
+
+                element.style.display = "-webkit-box";
+
+                element.style.webkitBoxOrient = "vertical";
+
+                element.style.webkitLineClamp =
+                    String(lines);
+
+            }
+
+        }
+
+    }
+
+}
+
+
+// ======================================================
+// FIT ALL PROGRAMMING BOARD TITLES
+// ======================================================
+
+function fitProgrammingBoardTypography() {
+
+    if (!boardAppearance) {
+        return;
+    }
+
+    const width = window.innerWidth;
+
+    const scale = boundedNumber(
+
+        boardAppearance.typography.fontScale,
+
+        1,
+
+        0.5,
+
+        1.5
+
+    );
+
+
+    // --------------------------------------------------
+    // MAIN PROGRAM TITLE
+    // --------------------------------------------------
+
+    const nextTitle = boardElement(
+        "next-program-title"
+    );
+
+    fitBoardText(
+
+        nextTitle,
+
+        width * 0.048 * scale,
+
+        Math.max(10, width * 0.012)
+
+    );
+
+
+    // --------------------------------------------------
+    // UPCOMING PROGRAM TITLES
+    // --------------------------------------------------
+
+    document.querySelectorAll(".program-title")
+
+        .forEach(title => {
+
+            fitBoardText(
+
+                title,
+
+                width * 0.021 * scale,
+
+                Math.max(10, width * 0.008)
+
+            );
+
+        });
+
+}
+
+
+// ======================================================
+// REQUEST TYPOGRAPHY REFIT
+// ======================================================
+
+function requestTypographyFit() {
+
+    if (typographyFrame !== null) {
+
+        cancelAnimationFrame(
+            typographyFrame
+        );
+
+    }
+
+    typographyFrame = requestAnimationFrame(() => {
+
+        typographyFrame = null;
+
+        fitProgrammingBoardTypography();
+
+    });
 
 }
 
@@ -389,7 +822,9 @@ function normalizeBoardSchedule(schedule) {
 
     if (!Array.isArray(schedule.programs)) {
 
-        throw new Error("Invalid programming schedule.");
+        throw new Error(
+            "Invalid programming schedule."
+        );
 
     }
 
@@ -398,6 +833,7 @@ function normalizeBoardSchedule(schedule) {
         .filter(program =>
 
             program.eventType === "video" &&
+
             program.videoId
 
         )
@@ -418,15 +854,27 @@ function normalizeBoardSchedule(schedule) {
 
         .filter(program =>
 
-            Number.isFinite(program.startTimestamp) &&
-            Number.isFinite(program.endTimestamp) &&
-            program.endTimestamp > program.startTimestamp
+            Number.isFinite(
+                program.startTimestamp
+            )
+
+            &&
+
+            Number.isFinite(
+                program.endTimestamp
+            )
+
+            &&
+
+            program.endTimestamp >
+                program.startTimestamp
 
         )
 
         .sort((a, b) =>
 
-            a.startTimestamp - b.startTimestamp
+            a.startTimestamp -
+            b.startTimestamp
 
         );
 
@@ -444,15 +892,19 @@ function getDisplayTitle(program) {
     }
 
     if (
+
         program.source === "flagship" &&
+
         program.seriesName
+
     ) {
 
         return program.seriesName;
 
     }
 
-    return program.title || "Scheduled Program";
+    return program.title ||
+        "Scheduled Program";
 
 }
 
@@ -464,48 +916,70 @@ function getDisplayTitle(program) {
 function formatBoardTime(timestamp) {
 
     const timezone =
-        boardSchedule?.timezone || "America/Chicago";
+        boardSchedule?.timezone ||
+        "America/Chicago";
 
     const now = new Date();
 
     const date = new Date(timestamp);
+
 
     const dayFormatter = new Intl.DateTimeFormat(
 
         "en-US",
 
         {
+
             timeZone: timezone,
+
             year: "numeric",
+
             month: "numeric",
+
             day: "numeric"
+
         }
 
     );
 
+
     const sameDay =
+
         dayFormatter.format(now) ===
+
         dayFormatter.format(date);
+
 
     const options = {
 
         timeZone: timezone,
 
         hour: "numeric",
+
         minute: "2-digit",
+
         hour12: true
 
     };
+
 
     if (!sameDay) {
 
         options.weekday = "short";
 
+        options.month = "short";
+
+        options.day = "numeric";
+
     }
 
+
     return new Intl.DateTimeFormat(
+
         "en-US",
+
         options
+
     ).format(date);
 
 }
@@ -515,11 +989,15 @@ function formatBoardTime(timestamp) {
 // FIND NEXT SCHEDULED VIDEO
 // ======================================================
 
-function getNextBoardProgram(now = Date.now()) {
+function getNextBoardProgram(
+    now = Date.now()
+) {
 
     return boardPrograms.find(
 
-        program => program.startTimestamp > now
+        program =>
+
+            program.startTimestamp > now
 
     ) || null;
 
@@ -540,7 +1018,9 @@ function formatBoardCountdown(milliseconds) {
 
     );
 
-    const hours = Math.floor(seconds / 3600);
+    const hours = Math.floor(
+        seconds / 3600
+    );
 
     const minutes = Math.floor(
         (seconds % 3600) / 60
@@ -552,15 +1032,21 @@ function formatBoardCountdown(milliseconds) {
 
         String(value).padStart(2, "0");
 
+
     if (hours > 0) {
 
         return (
+
             `${pad(hours)}:` +
+
             `${pad(minutes)}:` +
+
             `${pad(remainder)}`
+
         );
 
     }
+
 
     return `${pad(minutes)}:${pad(remainder)}`;
 
@@ -577,16 +1063,44 @@ function updateBoardCountdown() {
 
     const next = getNextBoardProgram(now);
 
+    const titleElement = boardElement(
+        "next-program-title"
+    );
+
+    const airtimeElement = boardElement(
+        "next-program-airtime"
+    );
+
+    const countdownElement = boardElement(
+        "countdown"
+    );
+
+
+    // --------------------------------------------------
+    // NO UPCOMING PROGRAM
+    // --------------------------------------------------
+
     if (!next) {
 
-        boardElement("next-program-title").textContent =
+        const unavailableMessage =
             "Upcoming programming unavailable";
 
-        boardElement("next-program-airtime").textContent =
-            "";
+        if (
+            titleElement.textContent !==
+            unavailableMessage
+        ) {
 
-        boardElement("countdown").textContent =
-            "--:--";
+            titleElement.textContent =
+                unavailableMessage;
+
+            requestTypographyFit();
+
+        }
+
+        airtimeElement.textContent = "";
+
+        countdownElement.textContent = "--:--";
+
 
         if (currentNextKey !== null) {
 
@@ -600,26 +1114,58 @@ function updateBoardCountdown() {
 
     }
 
+
+    // --------------------------------------------------
+    // DETECT PROGRAM CHANGE
+    // --------------------------------------------------
+
     const key =
 
         `${next.videoId}:${next.startTime}`;
 
-    boardElement("next-program-title").textContent =
-        getDisplayTitle(next);
-
-    boardElement("next-program-airtime").textContent =
-        formatBoardTime(next.startTimestamp);
-
-    boardElement("countdown").textContent =
-        formatBoardCountdown(
-            next.startTimestamp - now
-        );
 
     if (key !== currentNextKey) {
 
         currentNextKey = key;
 
+        titleElement.textContent =
+            getDisplayTitle(next);
+
+        // Preserve the full title for inspection.
+
+        titleElement.title =
+            next.title || getDisplayTitle(next);
+
+        airtimeElement.textContent =
+            formatBoardTime(
+                next.startTimestamp
+            );
+
         rebuildBoardPages();
+
+        requestTypographyFit();
+
+    }
+
+
+    // --------------------------------------------------
+    // UPDATE COUNTDOWN ONLY WHEN NECESSARY
+    // --------------------------------------------------
+
+    const countdown = formatBoardCountdown(
+
+        next.startTimestamp - now
+
+    );
+
+
+    if (
+        countdownElement.textContent !==
+        countdown
+    ) {
+
+        countdownElement.textContent =
+            countdown;
 
     }
 
@@ -636,7 +1182,9 @@ function rebuildBoardPages() {
 
     clearTimeout(rotationTimer);
 
+
     const now = Date.now();
+
 
     const hours = boundedNumber(
 
@@ -650,7 +1198,10 @@ function rebuildBoardPages() {
 
     );
 
-    const horizon = now + hours * 3600000;
+
+    const horizon =
+        now + hours * 3600000;
+
 
     const perPage = Math.floor(
 
@@ -668,34 +1219,47 @@ function rebuildBoardPages() {
 
     );
 
+
     const upcoming = boardPrograms.filter(
 
         program =>
 
-            program.startTimestamp > now &&
+            program.startTimestamp > now
+
+            &&
 
             program.startTimestamp <= horizon
 
     );
 
+
     boardPages = [];
 
+
     for (
+
         let index = 0;
+
         index < upcoming.length;
+
         index += perPage
+
     ) {
 
         boardPages.push(
 
             upcoming.slice(
+
                 index,
+
                 index + perPage
+
             )
 
         );
 
     }
+
 
     boardPage = 0;
 
@@ -710,20 +1274,28 @@ function rebuildBoardPages() {
 // RENDER PROGRAM LISTINGS
 // ======================================================
 
-function renderBoardPage(entering = false) {
+function renderBoardPage(
+    entering = false
+) {
 
-    const container =
-        boardElement("upcoming-programs");
+    const container = boardElement(
+        "upcoming-programs"
+    );
 
     container.replaceChildren();
 
-    const programs = boardPages[boardPage] || [];
+
+    const programs =
+        boardPages[boardPage] || [];
+
 
     if (!programs.length) {
 
-        const message = document.createElement("div");
+        const message =
+            document.createElement("div");
 
-        message.className = "program-entry";
+        message.className =
+            "program-entry";
 
         message.textContent =
             "Upcoming programming unavailable";
@@ -734,13 +1306,17 @@ function renderBoardPage(entering = false) {
 
     }
 
+
     const rows = [];
+
 
     for (const program of programs) {
 
-        const row = document.createElement("div");
+        const row =
+            document.createElement("div");
 
         row.className = "program-entry";
+
 
         if (entering) {
 
@@ -748,7 +1324,9 @@ function renderBoardPage(entering = false) {
 
         }
 
-        const time = document.createElement("div");
+
+        const time =
+            document.createElement("div");
 
         time.className = "program-time";
 
@@ -758,11 +1336,19 @@ function renderBoardPage(entering = false) {
 
         );
 
-        const title = document.createElement("div");
+
+        const title =
+            document.createElement("div");
 
         title.className = "program-title";
 
-        title.textContent = getDisplayTitle(program);
+        title.textContent =
+            getDisplayTitle(program);
+
+        title.title =
+            program.title ||
+            getDisplayTitle(program);
+
 
         row.append(time, title);
 
@@ -771,6 +1357,14 @@ function renderBoardPage(entering = false) {
         rows.push(row);
 
     }
+
+
+    // Fit the new titles before they animate in.
+
+    fitProgrammingBoardTypography();
+
+    requestTypographyFit();
+
 
     return rows;
 
@@ -785,11 +1379,13 @@ function scheduleBoardRotation() {
 
     clearTimeout(rotationTimer);
 
+
     if (boardPages.length <= 1) {
 
         return;
 
     }
+
 
     const holdMilliseconds = boundedNumber(
 
@@ -803,6 +1399,7 @@ function scheduleBoardRotation() {
 
     ) * 1000;
 
+
     rotationTimer = setTimeout(
 
         rotateBoardPage,
@@ -815,24 +1412,36 @@ function scheduleBoardRotation() {
 
 
 // ======================================================
-// SCALE OUT / SCALE IN ANIMATION
+// SCALE-OUT / SCALE-IN ANIMATION
 // ======================================================
 
 function rotateBoardPage() {
 
     if (boardPages.length <= 1) {
+
         return;
+
     }
 
-    const generation = ++animationGeneration;
 
-    const animation = boardAppearance.animation;
+    const generation =
+        ++animationGeneration;
+
+
+    const animation =
+        boardAppearance.animation;
+
+
+    // --------------------------------------------------
+    // ANIMATION DISABLED
+    // --------------------------------------------------
 
     if (!animation.enabled) {
 
         boardPage =
 
-            (boardPage + 1) % boardPages.length;
+            (boardPage + 1) %
+            boardPages.length;
 
         renderBoardPage();
 
@@ -841,6 +1450,11 @@ function rotateBoardPage() {
         return;
 
     }
+
+
+    // --------------------------------------------------
+    // ANIMATION TIMING
+    // --------------------------------------------------
 
     const stagger = boundedNumber(
 
@@ -854,6 +1468,7 @@ function rotateBoardPage() {
 
     ) * 1000;
 
+
     const exitDuration = boundedNumber(
 
         animation.scaleOutSeconds,
@@ -865,6 +1480,7 @@ function rotateBoardPage() {
         5
 
     ) * 1000;
+
 
     const enterDuration = boundedNumber(
 
@@ -878,20 +1494,31 @@ function rotateBoardPage() {
 
     ) * 1000;
 
+
     const rows = Array.from(
 
-        boardElement("upcoming-programs").children
+        boardElement(
+            "upcoming-programs"
+        ).children
 
     );
 
-    // SCALE OUT
+
+    // --------------------------------------------------
+    // SCALE EXISTING PROGRAMS OUT
+    // --------------------------------------------------
 
     rows.forEach((row, index) => {
 
         setTimeout(() => {
 
-            if (generation !== animationGeneration) {
+            if (
+                generation !==
+                animationGeneration
+            ) {
+
                 return;
+
             }
 
             row.classList.add("exiting");
@@ -900,45 +1527,75 @@ function rotateBoardPage() {
 
     });
 
+
     const totalExitTime =
 
         exitDuration +
 
-        Math.max(0, rows.length - 1) * stagger;
+        Math.max(
+            0,
+            rows.length - 1
+        ) * stagger;
 
+
+    // --------------------------------------------------
     // REPLACE PROGRAM LISTINGS
+    // --------------------------------------------------
 
     setTimeout(() => {
 
-        if (generation !== animationGeneration) {
+        if (
+            generation !==
+            animationGeneration
+        ) {
+
             return;
+
         }
+
 
         boardPage =
 
-            (boardPage + 1) % boardPages.length;
+            (boardPage + 1) %
+            boardPages.length;
 
-        const nextRows = renderBoardPage(true);
+
+        const nextRows =
+            renderBoardPage(true);
+
 
         // Ensure initial scaled state is rendered.
 
-        void boardElement("upcoming-programs").offsetHeight;
+        void boardElement(
+            "upcoming-programs"
+        ).offsetHeight;
 
-        // SCALE IN
+
+        // ------------------------------------------------
+        // SCALE NEW PROGRAMS IN
+        // ------------------------------------------------
 
         nextRows.forEach((row, index) => {
 
             setTimeout(() => {
 
-                if (generation !== animationGeneration) {
+                if (
+                    generation !==
+                    animationGeneration
+                ) {
+
                     return;
+
                 }
 
-                row.classList.remove("entering");
+                row.classList.remove(
+                    "entering"
+                );
 
             }, 50 + index * stagger);
 
         });
+
 
         const totalEnterTime =
 
@@ -946,17 +1603,27 @@ function rotateBoardPage() {
 
             enterDuration +
 
-            Math.max(0, nextRows.length - 1) * stagger;
+            Math.max(
+                0,
+                nextRows.length - 1
+            ) * stagger;
+
 
         setTimeout(() => {
 
-            if (generation !== animationGeneration) {
+            if (
+                generation !==
+                animationGeneration
+            ) {
+
                 return;
+
             }
 
             scheduleBoardRotation();
 
         }, totalEnterTime);
+
 
     }, totalExitTime + 50);
 
@@ -975,49 +1642,96 @@ async function refreshBoardData() {
 
     }
 
+
     boardRefreshing = true;
+
 
     try {
 
-        const [schedule, appearance] = await Promise.allSettled([
+        const [schedule, appearance] =
 
-            fetchBoardJSON("schedule.json"),
+            await Promise.allSettled([
 
-            fetchBoardJSON("appearance.json")
+                fetchBoardJSON(
+                    "schedule.json"
+                ),
 
-        ]);
+                fetchBoardJSON(
+                    "appearance.json"
+                )
 
-        let changed = false;
+            ]);
+
+
+        let scheduleChanged = false;
+
+        let appearanceChanged = false;
+
+
+        // ------------------------------------------------
+        // UPDATE SCHEDULE
+        // ------------------------------------------------
 
         if (schedule.status === "fulfilled") {
 
-            const newSchedule = schedule.value;
+            const newSchedule =
+                schedule.value;
+
 
             if (
-                !boardSchedule ||
+
+                !boardSchedule
+
+                ||
+
                 newSchedule.generatedAt !==
                     boardSchedule.generatedAt
+
             ) {
 
                 const normalized =
-                    normalizeBoardSchedule(newSchedule);
+                    normalizeBoardSchedule(
+                        newSchedule
+                    );
 
-                boardSchedule = newSchedule;
 
-                boardPrograms = normalized;
+                boardSchedule =
+                    newSchedule;
 
-                changed = true;
+                boardPrograms =
+                    normalized;
+
+                scheduleChanged = true;
+
+
+                boardLog(
+
+                    "Schedule loaded:",
+
+                    boardPrograms.length,
+
+                    "video programs."
+
+                );
 
             }
 
         } else {
 
             console.warn(
+
                 "[UNO TV BOARD] Schedule refresh failed.",
+
                 schedule.reason
+
             );
 
         }
+
+
+        // ------------------------------------------------
+        // UPDATE APPEARANCE
+        // ------------------------------------------------
 
         if (appearance.status === "fulfilled") {
 
@@ -1029,40 +1743,66 @@ async function refreshBoardData() {
 
             );
 
+
             if (
 
-                JSON.stringify(updated) !==
+                JSON.stringify(updated)
+
+                !==
 
                 JSON.stringify(boardAppearance)
 
             ) {
 
-                boardAppearance = updated;
+                boardAppearance =
+                    updated;
 
                 applyBoardAppearance();
 
-                changed = true;
+                appearanceChanged = true;
+
+                boardLog(
+                    "Appearance settings updated."
+                );
 
             }
 
         } else {
 
             console.warn(
+
                 "[UNO TV BOARD] Appearance refresh failed.",
+
                 appearance.reason
+
             );
 
         }
 
-        if (changed) {
+
+        // ------------------------------------------------
+        // UPDATE BOARD ONLY WHEN DATA CHANGES
+        // ------------------------------------------------
+
+        if (
+            scheduleChanged ||
+            appearanceChanged
+        ) {
 
             currentNextKey = null;
 
             updateBoardCountdown();
 
-            rebuildBoardPages();
+            if (!getNextBoardProgram()) {
+
+                rebuildBoardPages();
+
+            }
+
+            requestTypographyFit();
 
         }
+
 
     } catch (error) {
 
@@ -1089,23 +1829,52 @@ async function refreshBoardData() {
 
 async function initializeBoard() {
 
+    if (boardInitialized) {
+
+        return;
+
+    }
+
+
+    boardInitialized = true;
+
+
     clearTimeout(rotationTimer);
+
     clearInterval(countdownTimer);
+
     clearInterval(refreshTimer);
 
+
     boardAppearance = mergeAppearance(
+
         DEFAULT_APPEARANCE
+
     );
+
 
     applyBoardAppearance();
 
+
     await refreshBoardData();
+
 
     updateBoardCountdown();
 
-    rebuildBoardPages();
 
-    // Maintain an accurate wall-clock countdown.
+    if (!boardPages.length) {
+
+        rebuildBoardPages();
+
+    }
+
+
+    requestTypographyFit();
+
+
+    // --------------------------------------------------
+    // LIVE BROADCAST COUNTDOWN
+    // --------------------------------------------------
 
     countdownTimer = setInterval(
 
@@ -1115,7 +1884,10 @@ async function initializeBoard() {
 
     );
 
-    // Retrieve updated schedule and appearance settings.
+
+    // --------------------------------------------------
+    // SCHEDULE AND APPEARANCE REFRESH
+    // --------------------------------------------------
 
     refreshTimer = setInterval(
 
@@ -1125,9 +1897,55 @@ async function initializeBoard() {
 
     );
 
-    console.log(
 
-        "[UNO TV BOARD] Programming board initialized."
+    boardLog(
+
+        "Programming board initialized."
+
+    );
+
+}
+
+
+// ======================================================
+// DISPLAY RESOLUTION RECOVERY
+// ======================================================
+
+window.addEventListener(
+
+    "resize",
+
+    requestTypographyFit
+
+);
+
+
+window.addEventListener(
+
+    "load",
+
+    requestTypographyFit
+
+);
+
+
+// ======================================================
+// FONT LOADING
+// ======================================================
+
+if (document.fonts) {
+
+    document.fonts.ready.then(
+
+        requestTypographyFit
+
+    );
+
+    document.fonts.addEventListener(
+
+        "loadingdone",
+
+        requestTypographyFit
 
     );
 
@@ -1140,6 +1958,10 @@ async function initializeBoard() {
 
 window.addEventListener("online", () => {
 
+    boardLog(
+        "Internet connection restored."
+    );
+
     refreshBoardData();
 
 });
@@ -1149,21 +1971,51 @@ window.addEventListener("online", () => {
 // DISPLAY VISIBILITY RECOVERY
 // ======================================================
 
-document.addEventListener("visibilitychange", () => {
+document.addEventListener(
 
-    if (document.visibilityState === "visible") {
+    "visibilitychange",
 
-        updateBoardCountdown();
+    () => {
 
-        refreshBoardData();
+        if (
+            document.visibilityState ===
+            "visible"
+        ) {
+
+            updateBoardCountdown();
+
+            requestTypographyFit();
+
+            refreshBoardData();
+
+        }
 
     }
 
-});
+);
 
 
 // ======================================================
 // START PROGRAMMING BOARD
 // ======================================================
 
-initializeBoard();
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+
+        "DOMContentLoaded",
+
+        initializeBoard
+
+    );
+
+} else {
+
+    initializeBoard();
+
+}
+
+
+// ======================================================
+// END OF UNO TV PROGRAMMING BOARD
+// ======================================================

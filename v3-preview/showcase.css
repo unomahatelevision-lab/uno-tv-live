@@ -1,20 +1,37 @@
 
 /* =====================================================
-   UNO TV V3 — PROGRAMMING BOARD
+   UNO TELEVISION
+   VERSION 3.1 — PROGRAMMING BOARD
+   ===================================================== */
+
+
+/* =====================================================
+   CUSTOMIZABLE APPEARANCE VARIABLES
    ===================================================== */
 
 :root {
+
+    /* COLORS */
 
     --background: #0b0b0b;
     --primary-text: #ffffff;
     --secondary-text: #aaaaaa;
     --divider: #d71920;
 
+
+    /* TYPOGRAPHY */
+
     --font-family: Arial, Helvetica, sans-serif;
     --font-scale: 1;
 
+
+    /* LAYOUT */
+
     --board-padding: 3%;
     --logo-width: 28%;
+
+
+    /* ANIMATION */
 
     --scale-out-duration: 1.2s;
     --scale-in-duration: 1.2s;
@@ -27,10 +44,14 @@
 }
 
 
-/* RESET */
+/* =====================================================
+   GLOBAL RESET
+   ===================================================== */
 
 * {
+
     box-sizing: border-box;
+
 }
 
 html,
@@ -52,12 +73,17 @@ body {
 }
 
 
-/* FULL-SCREEN BOARD */
+/* =====================================================
+   FULL-SCREEN PROGRAMMING BOARD
+   ===================================================== */
 
 #programming-board {
 
     position: fixed;
     inset: 0;
+
+    width: 100%;
+    height: 100%;
 
     display: flex;
     flex-direction: column;
@@ -71,11 +97,14 @@ body {
 }
 
 
-/* HEADER */
+/* =====================================================
+   HEADER
+   ===================================================== */
 
 #board-header {
 
     display: flex;
+
     align-items: center;
     justify-content: space-between;
 
@@ -87,15 +116,26 @@ body {
 
     flex-shrink: 0;
 
+    min-width: 0;
+
 }
+
+
+/* =====================================================
+   STATION BRANDING
+   ===================================================== */
 
 #branding {
 
     width: var(--logo-width);
     height: 100%;
 
+    min-width: 0;
+
     display: flex;
     align-items: center;
+
+    flex-shrink: 0;
 
 }
 
@@ -116,7 +156,12 @@ body {
     font-size: calc(2vw * var(--font-scale));
 
     font-weight: 700;
+
     letter-spacing: 0.08em;
+
+    line-height: 1.2;
+
+    color: var(--primary-text);
 
 }
 
@@ -130,40 +175,59 @@ body {
 
     text-align: right;
 
+    line-height: 1.2;
+
+    flex-shrink: 0;
+
 }
 
 
-/* MAIN CONTENT */
+/* =====================================================
+   MAIN CONTENT AREA
+   ===================================================== */
 
 #board-content {
 
     display: flex;
 
-    flex: 1;
+    flex: 1 1 0;
 
+    min-width: 0;
     min-height: 0;
 
     gap: 5vw;
 
-    padding: 4vh 0;
+    padding: 3vh 0;
+
+    overflow: hidden;
 
 }
 
 
-/* NEXT PROGRAM */
+/* =====================================================
+   LEFT PANEL — NEXT PROGRAM
+   ===================================================== */
 
 #next-program-panel {
 
-    flex: 1.15;
+    flex: 1.15 1 0;
 
     min-width: 0;
+    min-height: 0;
 
     display: flex;
     flex-direction: column;
 
     justify-content: center;
 
+    overflow: hidden;
+
 }
+
+
+/* =====================================================
+   SECTION LABELS
+   ===================================================== */
 
 .section-label {
 
@@ -175,28 +239,59 @@ body {
 
     font-weight: 500;
 
+    line-height: 1.2;
+
+    flex-shrink: 0;
+
 }
+
+#next-program-label {
+
+    flex-shrink: 0;
+
+}
+
+
+/* =====================================================
+   NEXT PROGRAM TITLE
+   Adaptive typography supported by showcase.js
+   ===================================================== */
 
 #next-program-title {
 
-    font-size: calc(5.2vw * var(--font-scale));
+    display: block;
+
+    flex: 0 1 auto;
+
+    min-width: 0;
+    min-height: 0;
+
+    max-height: 32vh;
+
+    font-size: calc(4.8vw * var(--font-scale));
 
     font-weight: 700;
 
     line-height: 1.08;
 
-    margin: 2vh 0;
+    margin: 1.5vh 0;
 
-    overflow-wrap: anywhere;
-
-    display: -webkit-box;
-
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
+    color: var(--primary-text);
 
     overflow: hidden;
 
+    overflow-wrap: anywhere;
+
+    word-break: normal;
+
+    white-space: normal;
+
 }
+
+
+/* =====================================================
+   NEXT PROGRAM AIRTIME
+   ===================================================== */
 
 #next-program-airtime {
 
@@ -204,32 +299,61 @@ body {
 
     color: var(--secondary-text);
 
+    line-height: 1.2;
+
+    flex-shrink: 0;
+
 }
+
+
+/* =====================================================
+   COUNTDOWN PANEL
+   ===================================================== */
 
 #countdown-panel {
 
-    margin-top: 5vh;
+    margin-top: 3vh;
+
+    flex-shrink: 0;
+
+}
+
+#countdown-label {
+
+    font-size: calc(1.5vw * var(--font-scale));
+
+    color: var(--secondary-text);
+
+    letter-spacing: 0.15em;
+
+    margin-bottom: 0.5vh;
 
 }
 
 #countdown {
 
-    font-size: calc(8vw * var(--font-scale));
+    font-size: calc(7vw * var(--font-scale));
 
     font-weight: 600;
 
-    line-height: 1.15;
+    line-height: 1.05;
+
+    color: var(--primary-text);
 
     font-variant-numeric: tabular-nums;
+
+    white-space: nowrap;
 
 }
 
 
-/* UPCOMING PROGRAMMING */
+/* =====================================================
+   RIGHT PANEL — UPCOMING PROGRAMMING
+   ===================================================== */
 
 #upcoming-panel {
 
-    flex: 1;
+    flex: 1 1 0;
 
     min-width: 0;
     min-height: 0;
@@ -237,31 +361,49 @@ body {
     display: flex;
     flex-direction: column;
 
+    overflow: hidden;
+
 }
 
 #upcoming-label {
 
-    padding-bottom: 2vh;
+    padding-bottom: 1.5vh;
 
     border-bottom: 1px solid var(--divider);
 
+    flex-shrink: 0;
+
 }
+
+
+/* =====================================================
+   UPCOMING PROGRAM LIST
+   ===================================================== */
 
 #upcoming-programs {
 
-    flex: 1;
+    flex: 1 1 0;
 
+    min-width: 0;
     min-height: 0;
 
     display: flex;
     flex-direction: column;
 
+    overflow: hidden;
+
 }
+
+
+/* =====================================================
+   INDIVIDUAL PROGRAM ROW
+   ===================================================== */
 
 .program-entry {
 
-    flex: 1;
+    flex: 1 1 0;
 
+    min-width: 0;
     min-height: 0;
 
     display: flex;
@@ -273,18 +415,86 @@ body {
 
     padding: 1vh 0;
 
+    overflow: hidden;
+
     transform: scale(1);
+
     opacity: 1;
 
-    transform-origin: center;
+    transform-origin: center center;
 
     transition:
-        transform var(--scale-in-duration)
-            var(--animation-easing),
-        opacity var(--scale-in-duration)
-            ease-in-out;
+
+        transform
+        var(--scale-in-duration)
+        var(--animation-easing),
+
+        opacity
+        var(--scale-in-duration)
+        ease-in-out;
 
 }
+
+
+/* =====================================================
+   UPCOMING PROGRAM AIRTIME
+   ===================================================== */
+
+.program-time {
+
+    font-size: calc(1.5vw * var(--font-scale));
+
+    color: var(--secondary-text);
+
+    font-weight: 400;
+
+    line-height: 1.1;
+
+    margin-bottom: 0.6vh;
+
+    flex-shrink: 0;
+
+    white-space: nowrap;
+
+}
+
+
+/* =====================================================
+   UPCOMING PROGRAM TITLE
+   Adaptive typography supported by showcase.js
+   ===================================================== */
+
+.program-title {
+
+    display: block;
+
+    flex: 0 1 auto;
+
+    min-width: 0;
+    min-height: 0;
+
+    font-size: calc(2.1vw * var(--font-scale));
+
+    font-weight: 600;
+
+    line-height: 1.15;
+
+    color: var(--primary-text);
+
+    overflow: hidden;
+
+    overflow-wrap: anywhere;
+
+    word-break: normal;
+
+    white-space: normal;
+
+}
+
+
+/* =====================================================
+   SCALE-OUT ANIMATION
+   ===================================================== */
 
 .program-entry.exiting {
 
@@ -293,9 +503,17 @@ body {
     opacity: 0;
 
     transition-duration:
+
+        var(--scale-out-duration),
+
         var(--scale-out-duration);
 
 }
+
+
+/* =====================================================
+   SCALE-IN STARTING STATE
+   ===================================================== */
 
 .program-entry.entering {
 
@@ -307,37 +525,10 @@ body {
 
 }
 
-.program-time {
 
-    font-size: calc(1.6vw * var(--font-scale));
-
-    color: var(--secondary-text);
-
-    margin-bottom: 0.8vh;
-
-}
-
-.program-title {
-
-    font-size: calc(2.2vw * var(--font-scale));
-
-    font-weight: 600;
-
-    line-height: 1.2;
-
-    overflow-wrap: anywhere;
-
-    display: -webkit-box;
-
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-
-    overflow: hidden;
-
-}
-
-
-/* FOOTER */
+/* =====================================================
+   FOOTER
+   ===================================================== */
 
 #board-footer {
 
@@ -354,15 +545,38 @@ body {
 
     font-size: calc(1.4vw * var(--font-scale));
 
+    line-height: 1.2;
+
     flex-shrink: 0;
+
+    min-width: 0;
+
+}
+
+#footer-label {
+
+    text-align: left;
+
+}
+
+#timezone-label {
+
+    text-align: right;
 
 }
 
 
-/* VISIBILITY */
+/* =====================================================
+   VISIBILITY UTILITIES
+   ===================================================== */
 
 [hidden] {
 
     display: none !important;
 
 }
+
+
+/* =====================================================
+   END OF PROGRAMMING BOARD STYLESHEET
+   ===================================================== */
