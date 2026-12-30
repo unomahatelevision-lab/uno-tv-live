@@ -1,0 +1,368 @@
+
+/* =====================================================
+   UNO TV V3 — PROGRAMMING BOARD
+   ===================================================== */
+
+:root {
+
+    --background: #0b0b0b;
+    --primary-text: #ffffff;
+    --secondary-text: #aaaaaa;
+    --divider: #d71920;
+
+    --font-family: Arial, Helvetica, sans-serif;
+    --font-scale: 1;
+
+    --board-padding: 3%;
+    --logo-width: 28%;
+
+    --scale-out-duration: 1.2s;
+    --scale-in-duration: 1.2s;
+
+    --minimum-scale: 0.1;
+
+    --animation-easing:
+        cubic-bezier(0.65, 0, 0.35, 1);
+
+}
+
+
+/* RESET */
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+
+    width: 100%;
+    height: 100%;
+
+    margin: 0;
+    padding: 0;
+
+    overflow: hidden;
+
+    background: var(--background);
+    color: var(--primary-text);
+
+    font-family: var(--font-family);
+
+}
+
+
+/* FULL-SCREEN BOARD */
+
+#programming-board {
+
+    position: fixed;
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: var(--board-padding);
+
+    background: var(--background);
+
+    overflow: hidden;
+
+}
+
+
+/* HEADER */
+
+#board-header {
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    height: 10vh;
+
+    padding-bottom: 2vh;
+
+    border-bottom: 1px solid var(--divider);
+
+    flex-shrink: 0;
+
+}
+
+#branding {
+
+    width: var(--logo-width);
+    height: 100%;
+
+    display: flex;
+    align-items: center;
+
+}
+
+#station-logo {
+
+    display: block;
+
+    max-width: 100%;
+    max-height: 100%;
+
+    object-fit: contain;
+    object-position: left center;
+
+}
+
+#logo-placeholder {
+
+    font-size: calc(2vw * var(--font-scale));
+
+    font-weight: 700;
+    letter-spacing: 0.08em;
+
+}
+
+#header-label {
+
+    font-size: calc(1.5vw * var(--font-scale));
+
+    color: var(--secondary-text);
+
+    letter-spacing: 0.12em;
+
+    text-align: right;
+
+}
+
+
+/* MAIN CONTENT */
+
+#board-content {
+
+    display: flex;
+
+    flex: 1;
+
+    min-height: 0;
+
+    gap: 5vw;
+
+    padding: 4vh 0;
+
+}
+
+
+/* NEXT PROGRAM */
+
+#next-program-panel {
+
+    flex: 1.15;
+
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    justify-content: center;
+
+}
+
+.section-label {
+
+    font-size: calc(1.5vw * var(--font-scale));
+
+    color: var(--secondary-text);
+
+    letter-spacing: 0.15em;
+
+    font-weight: 500;
+
+}
+
+#next-program-title {
+
+    font-size: calc(5.2vw * var(--font-scale));
+
+    font-weight: 700;
+
+    line-height: 1.08;
+
+    margin: 2vh 0;
+
+    overflow-wrap: anywhere;
+
+    display: -webkit-box;
+
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+
+    overflow: hidden;
+
+}
+
+#next-program-airtime {
+
+    font-size: calc(2.4vw * var(--font-scale));
+
+    color: var(--secondary-text);
+
+}
+
+#countdown-panel {
+
+    margin-top: 5vh;
+
+}
+
+#countdown {
+
+    font-size: calc(8vw * var(--font-scale));
+
+    font-weight: 600;
+
+    line-height: 1.15;
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+
+/* UPCOMING PROGRAMMING */
+
+#upcoming-panel {
+
+    flex: 1;
+
+    min-width: 0;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
+}
+
+#upcoming-label {
+
+    padding-bottom: 2vh;
+
+    border-bottom: 1px solid var(--divider);
+
+}
+
+#upcoming-programs {
+
+    flex: 1;
+
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
+}
+
+.program-entry {
+
+    flex: 1;
+
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    justify-content: center;
+
+    border-bottom: 1px solid var(--divider);
+
+    padding: 1vh 0;
+
+    transform: scale(1);
+    opacity: 1;
+
+    transform-origin: center;
+
+    transition:
+        transform var(--scale-in-duration)
+            var(--animation-easing),
+        opacity var(--scale-in-duration)
+            ease-in-out;
+
+}
+
+.program-entry.exiting {
+
+    transform: scale(var(--minimum-scale));
+
+    opacity: 0;
+
+    transition-duration:
+        var(--scale-out-duration);
+
+}
+
+.program-entry.entering {
+
+    transform: scale(var(--minimum-scale));
+
+    opacity: 0;
+
+    transition: none;
+
+}
+
+.program-time {
+
+    font-size: calc(1.6vw * var(--font-scale));
+
+    color: var(--secondary-text);
+
+    margin-bottom: 0.8vh;
+
+}
+
+.program-title {
+
+    font-size: calc(2.2vw * var(--font-scale));
+
+    font-weight: 600;
+
+    line-height: 1.2;
+
+    overflow-wrap: anywhere;
+
+    display: -webkit-box;
+
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+
+    overflow: hidden;
+
+}
+
+
+/* FOOTER */
+
+#board-footer {
+
+    display: flex;
+
+    justify-content: space-between;
+    align-items: center;
+
+    padding-top: 2vh;
+
+    border-top: 1px solid var(--divider);
+
+    color: var(--secondary-text);
+
+    font-size: calc(1.4vw * var(--font-scale));
+
+    flex-shrink: 0;
+
+}
+
+
+/* VISIBILITY */
+
+[hidden] {
+
+    display: none !important;
+
+}

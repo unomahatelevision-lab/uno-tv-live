@@ -1,0 +1,64 @@
+{
+  "version": "3.0",
+  "timezone": "America/Chicago",
+  "series": [
+    {
+      "id": "omaha_news",
+      "name": "The Omaha News",
+      "playlistId": "PLjdZxMdWrVWIdmMS1IG8onwElHl4rbeVh",
+      "enabled": true,
+      "selection": "latest_published",
+      "allowRepeats": true,
+      "priority": 100,
+      "standardDurationSeconds": 1710,
+      "airtimes": [
+        "00:00",
+        "03:00",
+        "06:00",
+        "09:00",
+        "12:00",
+        "15:00",
+        "18:00",
+        "21:00"
+      ],
+      "days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ]
+    },
+    {
+      "id": "consider_this",
+      "name": "Consider This",
+      "playlistId": "PLjdZxMdWrVWI3Z0XDvCKxdEpsJCqtbH-3",
+      "enabled": true,
+      "selection": "latest_published",
+      "allowRepeats": true,
+      "priority": 100,
+      "standardDurationSeconds": 1710,
+      "airtimes": [
+        "01:30",
+        "04:30",
+        "07:30",
+        "10:30",
+        "13:30",
+        "16:30",
+        "19:30",
+        "22:30"
+      ],
+      "days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ]
+    }
+  ]
+}

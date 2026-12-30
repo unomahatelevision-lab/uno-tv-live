@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="theme-color"
+        content="#000000"
+    >
+
+    <meta
+        name="description"
+        content="UNO Television automated live programming channel."
+    >
+
+    <title>UNO Television | Live</title>
+
+    <link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body>
+
+    <!-- ==============================================
+         MAIN BROADCAST CONTAINER
+         ============================================== -->
+
+    <main id="broadcast-container">
+
+
+        <!-- YOUTUBE VIDEO PLAYER -->
+
+        <section id="player-container">
+
+            <div id="player"></div>
+
+        </section>
+
+
+        <!-- PROGRAMMING BOARD -->
+
+        <iframe
+            id="continuity-board"
+            src="showcase.html"
+            title="UNO Television Programming Schedule"
+            aria-hidden="true"
+            tabindex="-1"
+        ></iframe>
+
+
+        <!-- STARTUP STATUS -->
+
+        <section
+            id="status-overlay"
+            role="status"
+        >
+
+            <div id="status-content">
+
+                <div id="status-title">
+                    UNO Television
+                </div>
+
+                <div id="status-message">
+                    Connecting to live programming...
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- MANUAL PLAYBACK FALLBACK -->
+
+        <section
+            id="activation-overlay"
+            hidden
+        >
+
+            <div id="activation-content">
+
+                <div id="activation-title">
+                    UNO Television
+                </div>
+
+                <p id="activation-message">
+                    Playback requires activation.
+                </p>
+
+                <button
+                    id="start-playback"
+                    type="button"
+                >
+                    Start Playback
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ==============================================
+         BROADCAST SYSTEM MODULES
+         ============================================== -->
+
+    <script src="programming.js"></script>
+
+    <script src="continuity.js"></script>
+
+    <script src="watchdog.js"></script>
+
+    <script src="player.js"></script>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+</body>
+
+</html>

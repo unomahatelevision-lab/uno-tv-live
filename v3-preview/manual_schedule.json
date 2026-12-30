@@ -1,0 +1,15 @@
+{
+  "version": "3.0",
+  "timezone": "America/Chicago",
+  "settings": {
+    "enabled": true,
+    "allowFlagshipOverrides": true,
+    "allowExternalChannels": false,
+    "requirePublicVideo": true,
+    "requireEmbeddableVideo": true,
+    "allowShorts": false,
+    "allowOverlappingPrograms": false,
+    "allowProgramTruncation": false
+  },
+  "entries": []
+}
