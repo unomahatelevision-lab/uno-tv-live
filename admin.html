@@ -6,8 +6,10 @@
 
     <meta charset="UTF-8">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
     <meta name="robots" content="noindex, nofollow">
 
@@ -86,12 +88,16 @@
         <div id="admin-layout">
 
 
-            <!-- SIDEBAR -->
+            <!-- ======================================
+                 SIDEBAR
+                 ====================================== -->
 
             <aside id="admin-sidebar">
 
-                <nav id="admin-navigation"
-                     aria-label="Dashboard navigation">
+                <nav
+                    id="admin-navigation"
+                    aria-label="Dashboard navigation"
+                >
 
                     <div class="navigation-heading">
                         PROGRAMMING
@@ -161,29 +167,38 @@
                         QUICK LINKS
                     </div>
 
-                    <a href="index.html"
-                       target="_blank"
-                       rel="noopener">
+                    <a
+                        href="index.html"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
                         Watch Channel
                     </a>
 
-                    <a href="guide.html"
-                       target="_blank"
-                       rel="noopener">
+                    <a
+                        href="guide.html"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
                         Programming Guide
                     </a>
 
-                    <a href="showcase.html"
-                       target="_blank"
-                       rel="noopener">
+                    <a
+                        href="showcase.html"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
                         Programming Board
                     </a>
 
                 </div>
 
                 <div id="sidebar-footer">
+
                     UNO TV Broadcast System<br>
+
                     Version 3.1
+
                 </div>
 
             </aside>
@@ -385,6 +400,9 @@
 
                     </div>
 
+
+                    <!-- MANUAL PROGRAM FORM -->
+
                     <div class="panel">
 
                         <form id="manual-program-form">
@@ -418,13 +436,20 @@
 
                                 </div>
 
+                                <small>
+                                    Select a video from the eligible
+                                    UNO Television catalog.
+                                </small>
+
                             </div>
 
 
                             <!-- VIDEO METADATA PREVIEW -->
 
-                            <div id="manual-video-preview"
-                                 hidden>
+                            <div
+                                id="manual-video-preview"
+                                hidden
+                            >
 
                                 <img
                                     id="manual-video-thumbnail"
@@ -443,6 +468,8 @@
 
                             </div>
 
+
+                            <!-- BROADCAST DATE AND TIME -->
 
                             <div class="form-grid">
 
@@ -478,6 +505,8 @@
                             </div>
 
 
+                            <!-- RECURRENCE -->
+
                             <div class="form-field">
 
                                 <label for="manual-repeat">
@@ -506,7 +535,6 @@
 
                             </div>
 
-
                             <div class="form-field">
 
                                 <label for="manual-end-date">
@@ -520,6 +548,8 @@
 
                             </div>
 
+
+                            <!-- PROGRAMMING NOTES -->
 
                             <div class="form-field">
 
@@ -535,7 +565,6 @@
 
                             </div>
 
-
                             <label class="checkbox-label">
 
                                 <input
@@ -550,11 +579,16 @@
                             </label>
 
 
-                            <div id="manual-conflicts"
-                                 class="notice"
-                                 hidden>
-                            </div>
+                            <!-- CONFLICT VALIDATION -->
 
+                            <div
+                                id="manual-conflicts"
+                                class="notice"
+                                hidden
+                            ></div>
+
+
+                            <!-- FORM ACTIONS -->
 
                             <div class="form-actions">
 
@@ -672,6 +706,8 @@
                     </div>
 
 
+                    <!-- LIBRARY TOOLBAR -->
+
                     <div class="toolbar">
 
                         <input
@@ -737,12 +773,20 @@
 
                     </div>
 
-                    <div id="library-results"
-                         class="video-grid">
+
+                    <!-- LIBRARY RESULTS -->
+
+                    <div
+                        id="library-results"
+                        class="video-grid"
+                    >
 
                         Loading video library...
 
                     </div>
+
+
+                    <!-- PAGINATION -->
 
                     <div id="library-pagination">
 
@@ -796,6 +840,7 @@
                             id="reset-appearance"
                             class="button-secondary"
                             type="button"
+                            disabled
                         >
                             Restore Defaults
                         </button>
@@ -803,10 +848,37 @@
                     </div>
 
 
+                    <!-- DEVELOPMENT MODE NOTICE -->
+
+                    <div class="notice">
+
+                        <strong>Appearance Preview Mode</strong>
+
+                        <p style="margin: 8px 0 0;">
+
+                            Changes are displayed immediately
+                            in the preview window.
+
+                            Export your appearance draft to
+                            save a copy of your settings.
+
+                            The live television channel will
+                            remain unchanged until the settings
+                            are published.
+
+                        </p>
+
+                    </div>
+
+
+                    <!-- CUSTOMIZATION LAYOUT -->
+
                     <div id="appearance-layout">
 
 
-                        <!-- APPEARANCE PREVIEW -->
+                        <!-- ==========================
+                             LIVE APPEARANCE PREVIEW
+                             ========================== -->
 
                         <div class="panel">
 
@@ -818,15 +890,30 @@
                                 data-src="showcase.html"
                             ></iframe>
 
+                            <small
+                                style="
+                                    display: block;
+                                    margin-top: 12px;
+                                "
+                            >
+
+                                This preview uses the current
+                                programming schedule and your
+                                draft appearance settings.
+
+                            </small>
+
                         </div>
 
 
-                        <!-- CUSTOMIZATION CONTROLS -->
+                        <!-- ==========================
+                             CUSTOMIZATION CONTROLS
+                             ========================== -->
 
                         <div id="appearance-controls">
 
 
-                            <!-- BRANDING -->
+                            <!-- STATION BRANDING -->
 
                             <div class="panel">
 
@@ -841,6 +928,7 @@
                                     <input
                                         id="appearance-station-name"
                                         type="text"
+                                        value="UNO Television"
                                     >
 
                                 </div>
@@ -854,11 +942,18 @@
                                     <input
                                         id="appearance-logo-file"
                                         type="file"
-                                        accept=".png,.svg,.webp,.jpg,.jpeg"
+                                        accept=".png,.jpg,.jpeg,.webp"
                                     >
 
                                     <small>
+
+                                        Supported formats:
+                                        PNG, JPEG and WebP.
+
+                                        Maximum file size: 2 MB.
+
                                         Transparent PNG recommended.
+
                                     </small>
 
                                 </div>
@@ -875,9 +970,15 @@
                                         min="5"
                                         max="60"
                                         step="1"
+                                        value="28"
                                     >
 
-                                    <output id="logo-width-value"></output>
+                                    <output
+                                        id="logo-width-value"
+                                        for="appearance-logo-width"
+                                    >
+                                        28%
+                                    </output>
 
                                 </div>
 
@@ -985,6 +1086,13 @@
 
                                     </select>
 
+                                    <small>
+
+                                        Font availability may vary
+                                        between display computers.
+
+                                    </small>
+
                                 </div>
 
                                 <div class="form-field">
@@ -1002,14 +1110,27 @@
                                         value="1"
                                     >
 
-                                    <output id="font-scale-value"></output>
+                                    <output
+                                        id="font-scale-value"
+                                        for="appearance-font-scale"
+                                    >
+                                        100%
+                                    </output>
+
+                                    <small>
+
+                                        Long program titles will
+                                        automatically resize to
+                                        fit the available space.
+
+                                    </small>
 
                                 </div>
 
                             </div>
 
 
-                            <!-- ANIMATION -->
+                            <!-- SCHEDULE ANIMATION -->
 
                             <div class="panel">
 
@@ -1042,6 +1163,14 @@
                                         value="15"
                                     >
 
+                                    <small>
+
+                                        How long each group of
+                                        upcoming programs remains
+                                        on screen before rotating.
+
+                                    </small>
+
                                 </div>
 
                                 <div class="form-grid">
@@ -1061,6 +1190,8 @@
                                             value="1.2"
                                         >
 
+                                        <small>Seconds</small>
+
                                     </div>
 
                                     <div class="form-field">
@@ -1077,6 +1208,8 @@
                                             step="0.1"
                                             value="1.2"
                                         >
+
+                                        <small>Seconds</small>
 
                                     </div>
 
@@ -1096,6 +1229,13 @@
                                         step="0.05"
                                         value="0.15"
                                     >
+
+                                    <small>
+
+                                        Delay between the animation
+                                        of individual program rows.
+
+                                    </small>
 
                                 </div>
 
@@ -1119,8 +1259,16 @@
                                         type="number"
                                         min="1"
                                         max="8"
+                                        step="1"
                                         value="4"
                                     >
+
+                                    <small>
+
+                                        Number of upcoming programs
+                                        displayed at one time.
+
+                                    </small>
 
                                 </div>
 
@@ -1135,8 +1283,17 @@
                                         type="number"
                                         min="1"
                                         max="168"
+                                        step="1"
                                         value="24"
                                     >
+
+                                    <small>
+
+                                        How far into the future
+                                        the programming board
+                                        displays scheduled programs.
+
+                                    </small>
 
                                 </div>
 
@@ -1179,16 +1336,35 @@
                             </div>
 
 
-                            <div class="form-actions">
+                            <!-- SAVE APPEARANCE DRAFT -->
 
-                                <button
-                                    id="save-appearance"
-                                    type="button"
-                                    class="button-primary"
-                                    disabled
-                                >
-                                    Save Appearance
-                                </button>
+                            <div class="panel">
+
+                                <h2>Save Appearance</h2>
+
+                                <p>
+
+                                    Export your customized
+                                    appearance settings as an
+                                    appearance.json file.
+
+                                    Exporting does not modify
+                                    the live channel.
+
+                                </p>
+
+                                <div class="form-actions">
+
+                                    <button
+                                        id="save-appearance"
+                                        type="button"
+                                        class="button-primary"
+                                        disabled
+                                    >
+                                        Export Appearance Draft
+                                    </button>
+
+                                </div>
 
                             </div>
 
@@ -1224,43 +1400,82 @@
 
                     </div>
 
+
+                    <!-- BROADCAST SCHEDULE -->
+
                     <div class="panel">
 
                         <h2>Broadcast Schedule</h2>
 
                         <div id="system-schedule-status">
+
                             Loading schedule information...
+
                         </div>
 
                     </div>
+
+
+                    <!-- VIDEO CATALOG -->
 
                     <div class="panel">
 
                         <h2>Video Catalog</h2>
 
                         <div id="system-catalog-status">
+
                             Loading catalog information...
+
                         </div>
 
                     </div>
+
+
+                    <!-- FLAGSHIP PROGRAMMING -->
 
                     <div class="panel">
 
                         <h2>Flagship Programming</h2>
 
                         <div id="system-series-status">
+
                             Loading flagship information...
+
                         </div>
 
                     </div>
+
+
+                    <!-- PUBLISHING CONNECTION -->
 
                     <div class="panel">
 
                         <h2>Publishing Connection</h2>
 
                         <div id="system-publishing-status">
-                            Read-only development mode.
-                            Secure publishing is not connected.
+
+                            <p>
+
+                                Development mode is active.
+
+                            </p>
+
+                            <p>
+
+                                Appearance customization is
+                                available through local previews
+                                and draft exports.
+
+                            </p>
+
+                            <p>
+
+                                Secure publishing and manual
+                                programming changes are not
+                                connected yet.
+
+                            </p>
+
                         </div>
 
                     </div>
@@ -1279,11 +1494,15 @@
         <footer id="admin-footer">
 
             <span>
+
                 UNO Television Programming Management
+
             </span>
 
             <span id="last-refresh-time">
+
                 Last refreshed: --
+
             </span>
 
         </footer>
@@ -1291,7 +1510,9 @@
     </div>
 
 
-    <!-- NOTIFICATION AREA -->
+    <!-- ==============================================
+         NOTIFICATION AREA
+         ============================================== -->
 
     <div
         id="admin-notifications"
@@ -1300,9 +1521,15 @@
     ></div>
 
 
-    <!-- APPLICATION SCRIPTS -->
+    <!-- ==============================================
+         APPLICATION SCRIPTS
+         Load the core dashboard first, followed by
+         the appearance customization module.
+         ============================================== -->
 
     <script src="admin.js" defer></script>
+
+    <script src="admin-appearance.js" defer></script>
 
 </body>
 
