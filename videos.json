@@ -1,7 +1,7 @@
 {
   "channel": "UNO Televison",
   "channelId": "UCrsWRZhRYnsPRdcLRTnygnA",
-  "lastUpdated": "2026-12-30T14:17:34.334516+00:00",
+  "lastUpdated": "2026-12-30T23:35:53.251103+00:00",
   "totalVideos": 1255,
   "videos": [
     {
@@ -25,7 +25,7 @@
       "title": "For Us Kids: A Peony Park Memoir [2014]",
       "publishedAt": "2023-11-07T17:14:09Z",
       "duration": 1531,
-      "views": 1994,
+      "views": 1995,
       "likes": 30
     },
     {
@@ -49,7 +49,7 @@
       "title": "Omaha Since World War II: The Changing Face of the City [2004]",
       "publishedAt": "2023-11-07T17:14:32Z",
       "duration": 7053,
-      "views": 818,
+      "views": 819,
       "likes": 19
     },
     {
@@ -105,7 +105,7 @@
       "title": "UNO Television Commercial",
       "publishedAt": "2024-02-08T14:57:32Z",
       "duration": 61,
-      "views": 478,
+      "views": 479,
       "likes": 3
     },
     {
@@ -121,7 +121,7 @@
       "title": "Leonard & Shirley Goldstein Lecture on Human Rights: Masha Gessen",
       "publishedAt": "2026-06-22T19:09:59Z",
       "duration": 3604,
-      "views": 342,
+      "views": 343,
       "likes": 6
     },
     {
@@ -129,7 +129,7 @@
       "title": "Chuck Hagel Forum in Global Leadership ft. Avril Haines",
       "publishedAt": "2026-04-14T14:34:48Z",
       "duration": 5446,
-      "views": 337,
+      "views": 338,
       "likes": 4
     },
     {
@@ -153,7 +153,7 @@
       "title": "Ruth and Phil Sokolof Lecture Series: Dennis Ross",
       "publishedAt": "2026-06-22T18:59:57Z",
       "duration": 5056,
-      "views": 279,
+      "views": 280,
       "likes": 3
     },
     {
@@ -193,7 +193,7 @@
       "title": "The Omaha News [November 12, 2026]",
       "publishedAt": "2026-11-16T22:58:02Z",
       "duration": 1800,
-      "views": 178,
+      "views": 179,
       "likes": 1
     },
     {
@@ -509,6 +509,14 @@
       "likes": 0
     },
     {
+      "id": "TUoEkvfE6lg",
+      "title": "Age Friendly Omaha: Building a Better Community for Every Generation",
+      "publishedAt": "2026-07-26T05:00:10Z",
+      "duration": 1801,
+      "views": 75,
+      "likes": 0
+    },
+    {
       "id": "MAEbE1cfabc",
       "title": "UNO Air Force ROTC Detachment 470 [PROMO]",
       "publishedAt": "2024-09-11T14:21:58Z",
@@ -523,14 +531,6 @@
       "duration": 1675,
       "views": 74,
       "likes": 3
-    },
-    {
-      "id": "TUoEkvfE6lg",
-      "title": "Age Friendly Omaha: Building a Better Community for Every Generation",
-      "publishedAt": "2026-07-26T05:00:10Z",
-      "duration": 1801,
-      "views": 74,
-      "likes": 0
     },
     {
       "id": "puoBv1SpatU",
@@ -1037,19 +1037,19 @@
       "likes": 0
     },
     {
+      "id": "-XoO1sgFwXU",
+      "title": "Season 1 | Episode #1: ICU Learning English",
+      "publishedAt": "2026-09-01T21:36:16Z",
+      "duration": 1801,
+      "views": 43,
+      "likes": 0
+    },
+    {
       "id": "-fFjO3LdfCA",
       "title": "Greenland’s Growing Importance in U.S., NATO, and Arctic Strategy",
       "publishedAt": "2026-02-15T06:00:00Z",
       "duration": 1711,
       "views": 43,
-      "likes": 0
-    },
-    {
-      "id": "-XoO1sgFwXU",
-      "title": "Season 1 | Episode #1: ICU Learning English",
-      "publishedAt": "2026-09-01T21:36:16Z",
-      "duration": 1801,
-      "views": 42,
       "likes": 0
     },
     {
@@ -1089,6 +1089,14 @@
       "title": "Reaching 105: Marjorie Lee’s Life, Legacy and Lessons",
       "publishedAt": "2026-12-13T19:00:26Z",
       "duration": 1800,
+      "views": 39,
+      "likes": 0
+    },
+    {
+      "id": "VtpaYzl6_mk",
+      "title": "Contact Omaha #1 | Otis Twelve",
+      "publishedAt": "2026-11-23T19:48:16Z",
+      "duration": 1773,
       "views": 39,
       "likes": 0
     },
@@ -1178,14 +1186,6 @@
       "publishedAt": "2025-01-20T06:00:00Z",
       "duration": 1800,
       "views": 37,
-      "likes": 0
-    },
-    {
-      "id": "VtpaYzl6_mk",
-      "title": "Contact Omaha #1 | Otis Twelve",
-      "publishedAt": "2026-11-23T19:48:16Z",
-      "duration": 1773,
-      "views": 36,
       "likes": 0
     },
     {
@@ -1517,6 +1517,14 @@
       "likes": 0
     },
     {
+      "id": "XrkVnJX5nvw",
+      "title": "Brooks Lecture: An Interview with Rabbi Aryeh Azriel [2023]",
+      "publishedAt": "2025-11-12T16:13:04Z",
+      "duration": 1993,
+      "views": 26,
+      "likes": 0
+    },
+    {
       "id": "qH8Vu2yKs1w",
       "title": "The Omaha News [October 9, 2025]",
       "publishedAt": "2025-10-10T15:07:41Z",
@@ -1601,14 +1609,6 @@
       "title": "Wear Black, Give Back LIVE 2026",
       "publishedAt": "2026-10-08T14:50:06Z",
       "duration": 2711,
-      "views": 24,
-      "likes": 0
-    },
-    {
-      "id": "XrkVnJX5nvw",
-      "title": "Brooks Lecture: An Interview with Rabbi Aryeh Azriel [2023]",
-      "publishedAt": "2025-11-12T16:13:04Z",
-      "duration": 1993,
       "views": 24,
       "likes": 0
     },
@@ -2285,6 +2285,14 @@
       "likes": 0
     },
     {
+      "id": "kyySHLcUwYE",
+      "title": "Contact Omaha #6 | Peter Citron",
+      "publishedAt": "2026-12-09T21:53:01Z",
+      "duration": 1766,
+      "views": 12,
+      "likes": 0
+    },
+    {
       "id": "8yOsTQc25Z4",
       "title": "ICU Learning English: Body Parts and Weather Review",
       "publishedAt": "2026-11-06T15:35:47Z",
@@ -2466,14 +2474,6 @@
       "publishedAt": "2025-01-29T15:05:55Z",
       "duration": 118,
       "views": 11,
-      "likes": 0
-    },
-    {
-      "id": "kyySHLcUwYE",
-      "title": "Contact Omaha #6 | Peter Citron",
-      "publishedAt": "2026-12-09T21:53:01Z",
-      "duration": 1766,
-      "views": 10,
       "likes": 0
     },
     {
@@ -4061,14 +4061,6 @@
       "likes": 0
     },
     {
-      "id": "8deMaM4qFYQ",
-      "title": "ICU Learning English: Nouns, Proper Nouns, and Pronouns",
-      "publishedAt": "2026-11-03T20:50:08Z",
-      "duration": 1711,
-      "views": 4,
-      "likes": 0
-    },
-    {
       "id": "BjdZk3LlICA",
       "title": "ICU Learning English: Conjunctions, Contractions, and Adjectives",
       "publishedAt": "2026-11-03T20:43:40Z",
@@ -4477,6 +4469,14 @@
       "likes": 0
     },
     {
+      "id": "rYz1r_0675c",
+      "title": "ICU Learning English: School Vocabulary & Seasonal Terms",
+      "publishedAt": "2026-11-12T18:48:11Z",
+      "duration": 1710,
+      "views": 3,
+      "likes": 0
+    },
+    {
       "id": "o3Kyjcz5nns",
       "title": "ICU Learning English: Winter Weather Vocabulary & Safety Tips",
       "publishedAt": "2026-11-12T18:30:23Z",
@@ -4601,6 +4601,14 @@
       "title": "ICU Learning English: ATM Instructions and Grammar Review",
       "publishedAt": "2026-11-09T16:17:59Z",
       "duration": 1751,
+      "views": 3,
+      "likes": 0
+    },
+    {
+      "id": "8deMaM4qFYQ",
+      "title": "ICU Learning English: Nouns, Proper Nouns, and Pronouns",
+      "publishedAt": "2026-11-03T20:50:08Z",
+      "duration": 1711,
       "views": 3,
       "likes": 0
     },
@@ -5253,14 +5261,6 @@
       "likes": 0
     },
     {
-      "id": "rYz1r_0675c",
-      "title": "ICU Learning English: School Vocabulary & Seasonal Terms",
-      "publishedAt": "2026-11-12T18:48:11Z",
-      "duration": 1710,
-      "views": 2,
-      "likes": 0
-    },
-    {
       "id": "qRXVY_6k2SQ",
       "title": "ICU Learning English: U.S. Citizenship Test Overview",
       "publishedAt": "2026-11-12T18:45:50Z",
@@ -5401,6 +5401,14 @@
       "title": "ICU Learning English: Alphabet, Vowels, and Consonants",
       "publishedAt": "2026-11-09T18:39:13Z",
       "duration": 1741,
+      "views": 2,
+      "likes": 0
+    },
+    {
+      "id": "9Frc7jU346U",
+      "title": "ICU Learning English: Credit History Reports and Grammar Review",
+      "publishedAt": "2026-11-09T18:16:30Z",
+      "duration": 1771,
       "views": 2,
       "likes": 0
     },
@@ -8537,14 +8545,6 @@
       "title": "ICU Learning English: Mortgage Loans and Verb Tenses",
       "publishedAt": "2026-11-09T18:21:12Z",
       "duration": 1770,
-      "views": 0,
-      "likes": 0
-    },
-    {
-      "id": "9Frc7jU346U",
-      "title": "ICU Learning English: Credit History Reports and Grammar Review",
-      "publishedAt": "2026-11-09T18:16:30Z",
-      "duration": 1771,
       "views": 0,
       "likes": 0
     },
