@@ -1,0 +1,21 @@
+
+{
+    "version": "3.1.4",
+    "description": "External YouTube programming catalog for UNO Television",
+    "updatedAt": null,
+    "settings": {
+        "enabled": true,
+        "manualSchedulingOnly": true,
+        "allowAutomaticRotation": false,
+        "requireEmbeddable": true,
+        "requireKnownDuration": true,
+        "allowLiveStreams": false,
+        "allowUpcomingPremieres": false,
+        "allowAgeRestrictedVideos": false,
+        "allowUnlistedVideos": true,
+        "allowPrivateVideos": false,
+        "requireRightsConfirmation": true,
+        "revalidateBeforePublishing": true
+    },
+    "videos": []
+}
