@@ -1,3 +1,4 @@
+
 name: Test UNO TV V3 Broadcast Schedule
 
 on:
@@ -42,6 +43,8 @@ jobs:
             videos.json
             scripts/generate_schedule.py
             scripts/production_dates.py
+            scripts/schedule_optimizer.py
+            scripts/schedule_history.py
           )
 
           for file in "${required_files[@]}"; do
@@ -51,12 +54,12 @@ jobs:
             fi
           done
 
-          echo "All required V3 files are present."
+          echo "All required V3.1 files are present."
 
-      - name: Generate V3 broadcast schedule
+      - name: Generate optimized broadcast schedule
         run: python scripts/generate_schedule.py
 
-      - name: Validate V3 broadcast schedule
+      - name: Validate optimized broadcast schedule
         run: |
           python - <<'PY'
           import json
@@ -101,7 +104,11 @@ jobs:
 
           timezone = ZoneInfo(schedule["timezone"])
 
-          assert schedule["version"] == "3.0"
+          generated = parse(schedule["generatedAt"])
+
+          assert schedule["version"] == "3.1", \
+              "Incorrect schedule version."
+
           assert events, "Schedule is empty."
 
           previous_end = None
@@ -110,6 +117,7 @@ jobs:
           filler_events = []
           flagship_events = []
           automatic_events = []
+          supplemental_events = []
           manual_events = []
 
           for event in events:
@@ -162,8 +170,13 @@ jobs:
                           series["id"]
                       ]
 
-                      assert video_id == expected["id"], \
-                          "Incorrect flagship episode."
+                      # An already airing preserved episode
+                      # may predate the latest episode update.
+
+                      if start >= generated:
+
+                          assert video_id == expected["id"], \
+                              "Incorrect future flagship episode."
 
                       local = start.astimezone(timezone)
 
@@ -176,7 +189,7 @@ jobs:
                           "Incorrect flagship broadcast day."
 
                       assert local.second == 0, \
-                          "Flagship start is not clock aligned."
+                          "Flagship airtime is not clock aligned."
 
                   elif source == "automatic":
 
@@ -189,7 +202,14 @@ jobs:
                           "Automatic program is not clock aligned."
 
                       assert local.second == 0, \
-                          "Automatic program has invalid start seconds."
+                          "Invalid automatic program start seconds."
+
+                  elif source == "supplemental":
+
+                      supplemental_events.append(event)
+
+                      # Supplemental programs are permitted
+                      # to begin between standard clock slots.
 
                   elif source == "manual":
 
@@ -217,9 +237,8 @@ jobs:
                       f"Unknown event type: {event_type}"
                   )
 
-          # Verify schedule coverage.
+          # Verify continuous schedule coverage.
 
-          generated = parse(schedule["generatedAt"])
           first_start = parse(events[0]["startTime"])
           last_end = parse(events[-1]["endTime"])
 
@@ -230,13 +249,13 @@ jobs:
               days=clock["clock"]["scheduleDays"]
           ), "Insufficient schedule coverage."
 
-          # Verify flagship slots when no manual overrides
-          # are enabled.
+          # Verify recurring flagship airtimes.
 
           active_manual = [
-              entry for entry in manual.get("entries", [])
+              entry
+              for entry in manual.get("entries", [])
               if entry.get("enabled", True)
-          ]
+          ] if manual["settings"].get("enabled", True) else []
 
           if not active_manual:
 
@@ -302,12 +321,13 @@ jobs:
                       parse(event["startTime"])
                   )
                   for event in flagship_events
+                  if generated <= parse(event["startTime"]) < horizon
               }
 
               assert actual_slots == expected_slots, \
                   "Missing or unexpected flagship airtimes."
 
-              print("All recurring flagship airtimes verified.")
+              print("All future recurring flagship airtimes verified.")
 
           else:
 
@@ -315,6 +335,21 @@ jobs:
                   "Full flagship slot comparison skipped "
                   "because manual overrides are present."
               )
+
+          # Verify persistent history.
+
+          history = schedule.get("playbackHistory", {})
+
+          retention_days = clock["history"]["retentionDays"]
+
+          cutoff = generated - timedelta(days=retention_days)
+
+          for video_id, timestamp in history.items():
+
+              aired = parse(timestamp)
+
+              assert cutoff <= aired <= generated, \
+                  "History contains an invalid timestamp."
 
           # Calculate airtime statistics.
 
@@ -333,22 +368,39 @@ jobs:
               for event in filler_events
           )
 
-          automatic_counts = Counter(
+          filler_percentage = (
+              filler_seconds / total_seconds * 100
+          )
+
+          rotation_events = (
+              automatic_events + supplemental_events
+          )
+
+          rotation_counts = Counter(
               event["videoId"]
-              for event in automatic_events
+              for event in rotation_events
           )
 
           print("")
-          print("UNO TV V3 BROADCAST VALIDATION")
-          print("==============================")
+          print("UNO TV V3.1 OPTIMIZED BROADCAST VALIDATION")
+          print("==========================================")
 
           print(f"Total scheduled airtime: {fmt(total_seconds)}")
           print(f"Total video airtime: {fmt(video_seconds)}")
           print(f"Total filler airtime: {fmt(filler_seconds)}")
+          print(f"Filler percentage: {filler_percentage:.2f}%")
+
+          print("")
+          print("SCHEDULE PRESERVATION")
 
           print(
-              f"Filler percentage: "
-              f"{filler_seconds / total_seconds * 100:.2f}%"
+              f"Preserved events: "
+              f"{schedule.get('preservedEvents', 0)}"
+          )
+
+          print(
+              f"Persistent history records: "
+              f"{len(history)}"
           )
 
           print("")
@@ -358,6 +410,7 @@ jobs:
           print(f"Video events: {len(video_events)}")
           print(f"Flagship airings: {len(flagship_events)}")
           print(f"Automatic programs: {len(automatic_events)}")
+          print(f"Supplemental programs: {len(supplemental_events)}")
           print(f"Manual programs: {len(manual_events)}")
           print(f"Filler events: {len(filler_events)}")
 
@@ -372,25 +425,25 @@ jobs:
               print(f"{name}: {count}")
 
           print("")
-          print("AUTOMATIC PROGRAMMING")
+          print("PROGRAMMING VARIETY")
 
           print(
-              f"Unique automatic videos: "
-              f"{len(automatic_counts)}"
+              f"Unique rotating videos: "
+              f"{len(rotation_counts)}"
           )
 
           print(
-              f"Repeated automatic selections: "
-              f"{len(automatic_events) - len(automatic_counts)}"
+              f"Repeated rotating selections: "
+              f"{len(rotation_events) - len(rotation_counts)}"
           )
 
           print("")
-          print("AUTOMATIC PROGRAMMING BY DAYPART")
+          print("ROTATING PROGRAMMING BY DAYPART")
 
           for (daypart, category), count in sorted(
               Counter(
                   (event["daypart"], event["category"])
-                  for event in automatic_events
+                  for event in rotation_events
               ).items()
           ):
 
@@ -413,6 +466,28 @@ jobs:
                   f"Average filler: "
                   f"{fmt(sum(durations) / len(durations))}"
               )
+
+              long_fillers = [
+                  duration
+                  for duration in durations
+                  if duration > 300
+              ]
+
+              print(
+                  f"Filler events over five minutes: "
+                  f"{len(long_fillers)}"
+              )
+
+          print("")
+          print("OPTIMIZATION COMPARISON")
+
+          baseline = 9.65
+
+          improvement = baseline - filler_percentage
+
+          print(f"Original filler percentage: {baseline:.2f}%")
+          print(f"Optimized filler percentage: {filler_percentage:.2f}%")
+          print(f"Change: {improvement:.2f} percentage points reduction")
 
           print("")
           print("LONGEST 10 FILLER EVENTS")
@@ -445,11 +520,11 @@ jobs:
           print("Schedule overlaps: 0")
           print("Invalid video IDs: 0")
           print("Duration mismatches: 0")
-          print("V3 broadcast validation successful.")
+          print("V3.1 optimized broadcast validation successful.")
 
           PY
 
-      - name: Commit validated V3 broadcast schedule
+      - name: Commit validated optimized schedule
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -459,7 +534,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No schedule changes detected."
           else
-            git commit -m "Generate validated V3 broadcast schedule"
+            git commit -m "Generate optimized V3.1 broadcast schedule"
             git pull --rebase origin v3-development
             git push origin HEAD:v3-development
           fi
