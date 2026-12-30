@@ -17,7 +17,7 @@
 
     <title>UNO Television | Programming Management</title>
 
-    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="admin.css?v=3.1.2">
 
 </head>
 
@@ -347,9 +347,13 @@
                                 <tr>
 
                                     <th>Airtime</th>
+
                                     <th>Program</th>
+
                                     <th>Runtime</th>
+
                                     <th>Source</th>
+
                                     <th>Actions</th>
 
                                 </tr>
@@ -361,7 +365,9 @@
                                 <tr>
 
                                     <td colspan="5">
+
                                         Loading programming...
+
                                     </td>
 
                                 </tr>
@@ -412,6 +418,9 @@
                                 type="hidden"
                             >
 
+
+                            <!-- YOUTUBE VIDEO URL -->
+
                             <div class="form-field">
 
                                 <label for="manual-youtube-url">
@@ -437,8 +446,10 @@
                                 </div>
 
                                 <small>
+
                                     Select a video from the eligible
                                     UNO Television catalog.
+
                                 </small>
 
                             </div>
@@ -505,7 +516,7 @@
                             </div>
 
 
-                            <!-- RECURRENCE -->
+                            <!-- REPEAT FREQUENCY -->
 
                             <div class="form-field">
 
@@ -534,6 +545,9 @@
                                 </select>
 
                             </div>
+
+
+                            <!-- RECURRENCE END DATE -->
 
                             <div class="form-field">
 
@@ -564,6 +578,9 @@
                                 ></textarea>
 
                             </div>
+
+
+                            <!-- PROGRAM PROTECTION -->
 
                             <label class="checkbox-label">
 
@@ -840,7 +857,6 @@
                             id="reset-appearance"
                             class="button-secondary"
                             type="button"
-                            disabled
                         >
                             Restore Defaults
                         </button>
@@ -848,7 +864,7 @@
                     </div>
 
 
-                    <!-- DEVELOPMENT MODE NOTICE -->
+                    <!-- PREVIEW MODE NOTICE -->
 
                     <div class="notice">
 
@@ -856,15 +872,15 @@
 
                         <p style="margin: 8px 0 0;">
 
-                            Changes are displayed immediately
-                            in the preview window.
+                            Adjust the controls below to customize
+                            your programming board.
+
+                            Changes appear in the live preview
+                            without modifying the published
+                            television channel.
 
                             Export your appearance draft to
                             save a copy of your settings.
-
-                            The live television channel will
-                            remain unchanged until the settings
-                            are published.
 
                         </p>
 
@@ -877,7 +893,7 @@
 
 
                         <!-- ==========================
-                             LIVE APPEARANCE PREVIEW
+                             LIVE PREVIEW
                              ========================== -->
 
                         <div class="panel">
@@ -887,7 +903,7 @@
                             <iframe
                                 id="appearance-preview"
                                 title="Programming board appearance preview"
-                                data-src="showcase.html"
+                                data-src="showcase.html?v=3.1.2"
                             ></iframe>
 
                             <small
@@ -907,7 +923,11 @@
 
 
                         <!-- ==========================
-                             CUSTOMIZATION CONTROLS
+                             APPEARANCE CONTROLS
+
+                             All controls in this section
+                             are managed independently by
+                             admin-appearance.js.
                              ========================== -->
 
                         <div id="appearance-controls">
@@ -1118,6 +1138,9 @@
                                     </output>
 
                                     <small>
+
+                                        Adjust the overall size of
+                                        the programming board text.
 
                                         Long program titles will
                                         automatically resize to
@@ -1359,7 +1382,6 @@
                                         id="save-appearance"
                                         type="button"
                                         class="button-primary"
-                                        disabled
                                     >
                                         Export Appearance Draft
                                     </button>
@@ -1522,14 +1544,35 @@
 
 
     <!-- ==============================================
-         APPLICATION SCRIPTS
-         Load the core dashboard first, followed by
-         the appearance customization module.
+         JAVASCRIPT REQUIREMENT
          ============================================== -->
 
-    <script src="admin.js" defer></script>
+    <noscript>
 
-    <script src="admin-appearance.js" defer></script>
+        <div class="notice error">
+
+            JavaScript is required to use the
+            UNO Television Programming Management Dashboard.
+
+        </div>
+
+    </noscript>
+
+
+    <!-- ==============================================
+         APPLICATION SCRIPTS
+
+         Load the core dashboard first.
+
+         Load appearance customization independently.
+
+         Version parameters help prevent outdated
+         cached scripts from being reused.
+         ============================================== -->
+
+    <script src="admin.js?v=3.1.2" defer></script>
+
+    <script src="admin-appearance.js?v=3.1.2" defer></script>
 
 </body>
 
