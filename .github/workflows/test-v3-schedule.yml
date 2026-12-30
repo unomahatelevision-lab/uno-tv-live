@@ -1,0 +1,465 @@
+name: Test UNO TV V3 Broadcast Schedule
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: uno-tv-v3-schedule
+  cancel-in-progress: false
+
+jobs:
+  generate-broadcast-schedule:
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+
+      - name: Checkout V3 development branch
+        uses: actions/checkout@v4
+        with:
+          ref: v3-development
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Verify required configuration files
+        run: |
+          required_files=(
+            config.json
+            broadcast_clock.json
+            series.json
+            latest_episodes.json
+            manual_schedule.json
+            appearance.json
+            production_dates.json
+            videos.json
+            scripts/generate_schedule.py
+            scripts/production_dates.py
+          )
+
+          for file in "${required_files[@]}"; do
+            if [ ! -f "$file" ]; then
+              echo "Missing required file: $file"
+              exit 1
+            fi
+          done
+
+          echo "All required V3 files are present."
+
+      - name: Generate V3 broadcast schedule
+        run: python scripts/generate_schedule.py
+
+      - name: Validate V3 broadcast schedule
+        run: |
+          python - <<'PY'
+          import json
+
+          from collections import Counter
+          from datetime import datetime, timedelta
+          from zoneinfo import ZoneInfo
+
+          def load(filename):
+              with open(filename, encoding="utf-8") as f:
+                  return json.load(f)
+
+          def parse(value):
+              return datetime.fromisoformat(
+                  value.replace("Z", "+00:00")
+              )
+
+          def fmt(seconds):
+              hours, remainder = divmod(int(seconds), 3600)
+              minutes, seconds = divmod(remainder, 60)
+
+              return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
+
+          schedule = load("schedule.json")
+          catalog = load("videos.json")
+          series_config = load("series.json")
+          latest = load("latest_episodes.json")
+          clock = load("broadcast_clock.json")
+          manual = load("manual_schedule.json")
+
+          events = schedule["programs"]
+
+          catalog_by_id = {
+              video["id"]: video
+              for video in catalog["videos"]
+          }
+
+          series_by_name = {
+              series["name"]: series
+              for series in series_config["series"]
+          }
+
+          timezone = ZoneInfo(schedule["timezone"])
+
+          assert schedule["version"] == "3.0"
+          assert events, "Schedule is empty."
+
+          previous_end = None
+
+          video_events = []
+          filler_events = []
+          flagship_events = []
+          automatic_events = []
+          manual_events = []
+
+          for event in events:
+
+              start = parse(event["startTime"])
+              end = parse(event["endTime"])
+
+              duration = int(
+                  (end - start).total_seconds()
+              )
+
+              assert end > start, \
+                  "Invalid event duration."
+
+              assert duration == event["duration"], \
+                  "Event duration mismatch."
+
+              if previous_end is not None:
+
+                  assert start == previous_end, \
+                      "Schedule gap or overlap detected."
+
+              previous_end = end
+
+              event_type = event["eventType"]
+              source = event["source"]
+
+              if event_type == "video":
+
+                  video_id = event.get("videoId")
+
+                  assert video_id in catalog_by_id, \
+                      f"Invalid video ID: {video_id}"
+
+                  assert duration == int(
+                      catalog_by_id[video_id]["duration"]
+                  ), "Video runtime mismatch."
+
+                  video_events.append(event)
+
+                  if source == "flagship":
+
+                      flagship_events.append(event)
+
+                      series = series_by_name[
+                          event["seriesName"]
+                      ]
+
+                      expected = latest["episodes"][
+                          series["id"]
+                      ]
+
+                      assert video_id == expected["id"], \
+                          "Incorrect flagship episode."
+
+                      local = start.astimezone(timezone)
+
+                      assert local.strftime("%H:%M") in \
+                          series["airtimes"], \
+                          "Incorrect flagship airtime."
+
+                      assert local.strftime("%A") in \
+                          series["days"], \
+                          "Incorrect flagship broadcast day."
+
+                      assert local.second == 0, \
+                          "Flagship start is not clock aligned."
+
+                  elif source == "automatic":
+
+                      automatic_events.append(event)
+
+                      local = start.astimezone(timezone)
+
+                      assert local.minute % \
+                          clock["clock"]["slotMinutes"] == 0, \
+                          "Automatic program is not clock aligned."
+
+                      assert local.second == 0, \
+                          "Automatic program has invalid start seconds."
+
+                  elif source == "manual":
+
+                      manual_events.append(event)
+
+                  else:
+
+                      raise RuntimeError(
+                          f"Unknown video source: {source}"
+                      )
+
+              elif event_type == "filler":
+
+                  assert event.get("videoId") is None, \
+                      "Filler must not contain a video ID."
+
+                  assert source == "continuity", \
+                      "Invalid filler source."
+
+                  filler_events.append(event)
+
+              else:
+
+                  raise RuntimeError(
+                      f"Unknown event type: {event_type}"
+                  )
+
+          # Verify schedule coverage.
+
+          generated = parse(schedule["generatedAt"])
+          first_start = parse(events[0]["startTime"])
+          last_end = parse(events[-1]["endTime"])
+
+          assert first_start <= generated, \
+              "Schedule does not cover generation time."
+
+          assert last_end >= generated + timedelta(
+              days=clock["clock"]["scheduleDays"]
+          ), "Insufficient schedule coverage."
+
+          # Verify flagship slots when no manual overrides
+          # are enabled.
+
+          active_manual = [
+              entry for entry in manual.get("entries", [])
+              if entry.get("enabled", True)
+          ]
+
+          if not active_manual:
+
+              expected_slots = set()
+
+              slot_seconds = (
+                  clock["clock"]["slotMinutes"] * 60
+              )
+
+              timestamp = int(generated.timestamp())
+
+              aligned = (
+                  (timestamp + slot_seconds - 1)
+                  // slot_seconds
+              ) * slot_seconds
+
+              cursor = datetime.fromtimestamp(
+                  aligned,
+                  tz=generated.tzinfo
+              )
+
+              horizon_timestamp = int(
+                  (
+                      generated + timedelta(
+                          days=clock["clock"]["scheduleDays"]
+                      )
+                  ).timestamp()
+              )
+
+              horizon_aligned = (
+                  (horizon_timestamp + slot_seconds - 1)
+                  // slot_seconds
+              ) * slot_seconds
+
+              horizon = datetime.fromtimestamp(
+                  horizon_aligned,
+                  tz=generated.tzinfo
+              )
+
+              while cursor < horizon:
+
+                  local = cursor.astimezone(timezone)
+
+                  for series in series_config["series"]:
+
+                      if not series.get("enabled", True):
+                          continue
+
+                      if local.strftime("%A") not in series["days"]:
+                          continue
+
+                      if local.strftime("%H:%M") in series["airtimes"]:
+
+                          expected_slots.add(
+                              (series["name"], cursor)
+                          )
+
+                  cursor += timedelta(seconds=slot_seconds)
+
+              actual_slots = {
+                  (
+                      event["seriesName"],
+                      parse(event["startTime"])
+                  )
+                  for event in flagship_events
+              }
+
+              assert actual_slots == expected_slots, \
+                  "Missing or unexpected flagship airtimes."
+
+              print("All recurring flagship airtimes verified.")
+
+          else:
+
+              print(
+                  "Full flagship slot comparison skipped "
+                  "because manual overrides are present."
+              )
+
+          # Calculate airtime statistics.
+
+          total_seconds = sum(
+              event["duration"]
+              for event in events
+          )
+
+          video_seconds = sum(
+              event["duration"]
+              for event in video_events
+          )
+
+          filler_seconds = sum(
+              event["duration"]
+              for event in filler_events
+          )
+
+          automatic_counts = Counter(
+              event["videoId"]
+              for event in automatic_events
+          )
+
+          print("")
+          print("UNO TV V3 BROADCAST VALIDATION")
+          print("==============================")
+
+          print(f"Total scheduled airtime: {fmt(total_seconds)}")
+          print(f"Total video airtime: {fmt(video_seconds)}")
+          print(f"Total filler airtime: {fmt(filler_seconds)}")
+
+          print(
+              f"Filler percentage: "
+              f"{filler_seconds / total_seconds * 100:.2f}%"
+          )
+
+          print("")
+          print("EVENT DISTRIBUTION")
+
+          print(f"Total events: {len(events)}")
+          print(f"Video events: {len(video_events)}")
+          print(f"Flagship airings: {len(flagship_events)}")
+          print(f"Automatic programs: {len(automatic_events)}")
+          print(f"Manual programs: {len(manual_events)}")
+          print(f"Filler events: {len(filler_events)}")
+
+          print("")
+          print("FLAGSHIP AIRINGS")
+
+          for name, count in Counter(
+              event["seriesName"]
+              for event in flagship_events
+          ).items():
+
+              print(f"{name}: {count}")
+
+          print("")
+          print("AUTOMATIC PROGRAMMING")
+
+          print(
+              f"Unique automatic videos: "
+              f"{len(automatic_counts)}"
+          )
+
+          print(
+              f"Repeated automatic selections: "
+              f"{len(automatic_events) - len(automatic_counts)}"
+          )
+
+          print("")
+          print("AUTOMATIC PROGRAMMING BY DAYPART")
+
+          for (daypart, category), count in sorted(
+              Counter(
+                  (event["daypart"], event["category"])
+                  for event in automatic_events
+              ).items()
+          ):
+
+              print(f"{daypart} / {category}: {count}")
+
+          print("")
+          print("PROGRAMMING BOARD STATISTICS")
+
+          if filler_events:
+
+              durations = [
+                  event["duration"]
+                  for event in filler_events
+              ]
+
+              print(f"Shortest filler: {fmt(min(durations))}")
+              print(f"Longest filler: {fmt(max(durations))}")
+
+              print(
+                  f"Average filler: "
+                  f"{fmt(sum(durations) / len(durations))}"
+              )
+
+          print("")
+          print("LONGEST 10 FILLER EVENTS")
+
+          for event in sorted(
+              filler_events,
+              key=lambda item: item["duration"],
+              reverse=True
+          )[:10]:
+
+              print(
+                  f'{event["localStartTime"]} | '
+                  f'{fmt(event["duration"])}'
+              )
+
+          print("")
+          print("FIRST 30 SCHEDULED EVENTS")
+
+          for event in events[:30]:
+
+              print(
+                  f'{event["localStartTime"]} | '
+                  f'{event["source"]} | '
+                  f'{fmt(event["duration"])} | '
+                  f'{event["title"]}'
+              )
+
+          print("")
+          print("Schedule gaps: 0")
+          print("Schedule overlaps: 0")
+          print("Invalid video IDs: 0")
+          print("Duration mismatches: 0")
+          print("V3 broadcast validation successful.")
+
+          PY
+
+      - name: Commit validated V3 broadcast schedule
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add schedule.json
+
+          if git diff --cached --quiet; then
+            echo "No schedule changes detected."
+          else
+            git commit -m "Generate validated V3 broadcast schedule"
+            git pull --rebase origin v3-development
+            git push origin HEAD:v3-development
+          fi
