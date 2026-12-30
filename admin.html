@@ -1,0 +1,1309 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <meta name="theme-color" content="#151515">
+
+    <title>UNO Television | Programming Management</title>
+
+    <link rel="stylesheet" href="admin.css">
+
+</head>
+
+<body>
+
+    <div id="admin-app">
+
+        <!-- ==========================================
+             APPLICATION HEADER
+             ========================================== -->
+
+        <header id="admin-header">
+
+            <div id="admin-branding">
+
+                <img
+                    id="admin-logo"
+                    alt="UNO Television"
+                    hidden
+                >
+
+                <div id="admin-station-name">
+                    UNO TELEVISION
+                </div>
+
+                <div id="admin-subtitle">
+                    Programming Management
+                </div>
+
+            </div>
+
+            <div id="header-actions">
+
+                <span id="environment-label">
+                    DEVELOPMENT
+                </span>
+
+                <span id="connection-status">
+                    Connecting...
+                </span>
+
+                <button
+                    id="refresh-data"
+                    type="button"
+                    class="button-secondary"
+                >
+                    Refresh
+                </button>
+
+                <button
+                    id="publish-changes"
+                    type="button"
+                    class="button-primary"
+                    disabled
+                >
+                    Publish Changes
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- ==========================================
+             APPLICATION LAYOUT
+             ========================================== -->
+
+        <div id="admin-layout">
+
+
+            <!-- SIDEBAR -->
+
+            <aside id="admin-sidebar">
+
+                <nav id="admin-navigation"
+                     aria-label="Dashboard navigation">
+
+                    <div class="navigation-heading">
+                        PROGRAMMING
+                    </div>
+
+                    <button
+                        class="nav-button active"
+                        data-page="schedule"
+                        aria-current="page"
+                        type="button"
+                    >
+                        Schedule
+                    </button>
+
+                    <button
+                        class="nav-button"
+                        data-page="add-program"
+                        type="button"
+                    >
+                        Add Program
+                    </button>
+
+                    <button
+                        class="nav-button"
+                        data-page="recurring"
+                        type="button"
+                    >
+                        Recurring Programs
+                    </button>
+
+                    <button
+                        class="nav-button"
+                        data-page="library"
+                        type="button"
+                    >
+                        Video Library
+                    </button>
+
+                    <div class="navigation-heading">
+                        CHANNEL SETTINGS
+                    </div>
+
+                    <button
+                        class="nav-button"
+                        data-page="appearance"
+                        type="button"
+                    >
+                        Customization
+                    </button>
+
+                    <button
+                        class="nav-button"
+                        data-page="system"
+                        type="button"
+                    >
+                        System Status
+                    </button>
+
+                </nav>
+
+
+                <!-- QUICK LINKS -->
+
+                <div id="sidebar-links">
+
+                    <div class="navigation-heading">
+                        QUICK LINKS
+                    </div>
+
+                    <a href="index.html"
+                       target="_blank"
+                       rel="noopener">
+                        Watch Channel
+                    </a>
+
+                    <a href="guide.html"
+                       target="_blank"
+                       rel="noopener">
+                        Programming Guide
+                    </a>
+
+                    <a href="showcase.html"
+                       target="_blank"
+                       rel="noopener">
+                        Programming Board
+                    </a>
+
+                </div>
+
+                <div id="sidebar-footer">
+                    UNO TV Broadcast System<br>
+                    Version 3.1
+                </div>
+
+            </aside>
+
+
+            <!-- ======================================
+                 MAIN CONTENT
+                 ====================================== -->
+
+            <main id="admin-content">
+
+
+                <!-- ==================================
+                     SCHEDULE PAGE
+                     ================================== -->
+
+                <section
+                    id="page-schedule"
+                    class="admin-page"
+                >
+
+                    <div class="page-heading">
+
+                        <div>
+
+                            <h1>Programming Schedule</h1>
+
+                            <p>
+                                View and manage upcoming
+                                UNO Television programming.
+                            </p>
+
+                        </div>
+
+                        <button
+                            id="schedule-add-program"
+                            class="button-primary"
+                            type="button"
+                        >
+                            + Add Program
+                        </button>
+
+                    </div>
+
+
+                    <!-- SCHEDULE SUMMARY -->
+
+                    <div class="summary-grid">
+
+                        <div class="summary-card">
+
+                            <span>Scheduled Programs</span>
+
+                            <strong id="summary-programs">
+                                --
+                            </strong>
+
+                        </div>
+
+                        <div class="summary-card">
+
+                            <span>Flagship Airings</span>
+
+                            <strong id="summary-flagships">
+                                --
+                            </strong>
+
+                        </div>
+
+                        <div class="summary-card">
+
+                            <span>Manual Programs</span>
+
+                            <strong id="summary-manual">
+                                --
+                            </strong>
+
+                        </div>
+
+                        <div class="summary-card">
+
+                            <span>Filler Airtime</span>
+
+                            <strong id="summary-filler">
+                                --
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- SCHEDULE TOOLBAR -->
+
+                    <div class="toolbar">
+
+                        <button
+                            id="schedule-previous-day"
+                            type="button"
+                        >
+                            Previous Day
+                        </button>
+
+                        <input
+                            id="schedule-date"
+                            type="date"
+                            aria-label="Schedule date"
+                        >
+
+                        <button
+                            id="schedule-next-day"
+                            type="button"
+                        >
+                            Next Day
+                        </button>
+
+                        <button
+                            id="schedule-today"
+                            type="button"
+                        >
+                            Today
+                        </button>
+
+                        <label class="checkbox-label">
+
+                            <input
+                                id="show-filler-events"
+                                type="checkbox"
+                            >
+
+                            Show programming board events
+
+                        </label>
+
+                    </div>
+
+
+                    <!-- SCHEDULE TABLE -->
+
+                    <div class="table-container">
+
+                        <table id="schedule-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Airtime</th>
+                                    <th>Program</th>
+                                    <th>Runtime</th>
+                                    <th>Source</th>
+                                    <th>Actions</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="schedule-table-body">
+
+                                <tr>
+
+                                    <td colspan="5">
+                                        Loading programming...
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ==================================
+                     ADD PROGRAM PAGE
+                     ================================== -->
+
+                <section
+                    id="page-add-program"
+                    class="admin-page"
+                    hidden
+                >
+
+                    <div class="page-heading">
+
+                        <div>
+
+                            <h1>Add or Replace Program</h1>
+
+                            <p>
+                                Schedule a specific YouTube
+                                production for broadcast.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="panel">
+
+                        <form id="manual-program-form">
+
+                            <input
+                                id="manual-entry-id"
+                                type="hidden"
+                            >
+
+                            <div class="form-field">
+
+                                <label for="manual-youtube-url">
+                                    YouTube Video URL
+                                </label>
+
+                                <div class="input-group">
+
+                                    <input
+                                        id="manual-youtube-url"
+                                        type="url"
+                                        placeholder="https://www.youtube.com/watch?v=..."
+                                        required
+                                    >
+
+                                    <button
+                                        id="lookup-video"
+                                        type="button"
+                                    >
+                                        Find Video
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- VIDEO METADATA PREVIEW -->
+
+                            <div id="manual-video-preview"
+                                 hidden>
+
+                                <img
+                                    id="manual-video-thumbnail"
+                                    alt="Selected program thumbnail"
+                                >
+
+                                <div>
+
+                                    <h3 id="manual-video-title"></h3>
+
+                                    <p id="manual-video-duration"></p>
+
+                                    <p id="manual-video-published"></p>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="form-grid">
+
+                                <div class="form-field">
+
+                                    <label for="manual-start-date">
+                                        Broadcast Date
+                                    </label>
+
+                                    <input
+                                        id="manual-start-date"
+                                        type="date"
+                                        required
+                                    >
+
+                                </div>
+
+                                <div class="form-field">
+
+                                    <label for="manual-start-time">
+                                        Start Time (Central)
+                                    </label>
+
+                                    <input
+                                        id="manual-start-time"
+                                        type="time"
+                                        step="60"
+                                        required
+                                    >
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="form-field">
+
+                                <label for="manual-repeat">
+                                    Repeat Frequency
+                                </label>
+
+                                <select id="manual-repeat">
+
+                                    <option value="once">
+                                        One-time broadcast
+                                    </option>
+
+                                    <option value="daily">
+                                        Every day
+                                    </option>
+
+                                    <option value="weekly">
+                                        Every week
+                                    </option>
+
+                                    <option value="three">
+                                        Every three hours
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="form-field">
+
+                                <label for="manual-end-date">
+                                    Recurrence End Date (Optional)
+                                </label>
+
+                                <input
+                                    id="manual-end-date"
+                                    type="date"
+                                >
+
+                            </div>
+
+
+                            <div class="form-field">
+
+                                <label for="manual-notes">
+                                    Programming Notes
+                                </label>
+
+                                <textarea
+                                    id="manual-notes"
+                                    rows="3"
+                                    placeholder="Special event, documentary presentation, etc."
+                                ></textarea>
+
+                            </div>
+
+
+                            <label class="checkbox-label">
+
+                                <input
+                                    id="manual-locked"
+                                    type="checkbox"
+                                    checked
+                                >
+
+                                Protect this program from
+                                automatic scheduling
+
+                            </label>
+
+
+                            <div id="manual-conflicts"
+                                 class="notice"
+                                 hidden>
+                            </div>
+
+
+                            <div class="form-actions">
+
+                                <button
+                                    id="preview-manual-program"
+                                    type="button"
+                                    class="button-secondary"
+                                >
+                                    Preview Schedule Change
+                                </button>
+
+                                <button
+                                    id="save-manual-program"
+                                    type="submit"
+                                    class="button-primary"
+                                    disabled
+                                >
+                                    Save Program
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+
+                    <!-- EXISTING MANUAL PROGRAMS -->
+
+                    <div class="panel">
+
+                        <h2>Manual Programming Overrides</h2>
+
+                        <div id="manual-program-list">
+
+                            No manual programming loaded.
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ==================================
+                     RECURRING PROGRAMS PAGE
+                     ================================== -->
+
+                <section
+                    id="page-recurring"
+                    class="admin-page"
+                    hidden
+                >
+
+                    <div class="page-heading">
+
+                        <div>
+
+                            <h1>Recurring Programs</h1>
+
+                            <p>
+                                Manage permanent programming
+                                and flagship series.
+                            </p>
+
+                        </div>
+
+                        <button
+                            id="add-recurring-series"
+                            type="button"
+                            class="button-primary"
+                            disabled
+                        >
+                            + Add Series
+                        </button>
+
+                    </div>
+
+                    <div id="recurring-series-list">
+
+                        Loading recurring programming...
+
+                    </div>
+
+                </section>
+
+
+                <!-- ==================================
+                     VIDEO LIBRARY PAGE
+                     ================================== -->
+
+                <section
+                    id="page-library"
+                    class="admin-page"
+                    hidden
+                >
+
+                    <div class="page-heading">
+
+                        <div>
+
+                            <h1>Video Library</h1>
+
+                            <p>
+                                Search eligible UNO Television
+                                productions.
+                            </p>
+
+                        </div>
+
+                        <span id="library-video-count">
+                            --
+                        </span>
+
+                    </div>
+
+
+                    <div class="toolbar">
+
+                        <input
+                            id="library-search"
+                            type="search"
+                            placeholder="Search titles, series or years..."
+                            aria-label="Search video library"
+                        >
+
+                        <select
+                            id="library-duration-filter"
+                            aria-label="Filter by duration"
+                        >
+
+                            <option value="all">
+                                All runtimes
+                            </option>
+
+                            <option value="short">
+                                Under 10 minutes
+                            </option>
+
+                            <option value="medium">
+                                10–25 minutes
+                            </option>
+
+                            <option value="half-hour">
+                                25–30 minutes
+                            </option>
+
+                            <option value="extended">
+                                Over 30 minutes
+                            </option>
+
+                        </select>
+
+                        <select
+                            id="library-sort"
+                            aria-label="Sort video library"
+                        >
+
+                            <option value="newest">
+                                Newest first
+                            </option>
+
+                            <option value="oldest">
+                                Oldest first
+                            </option>
+
+                            <option value="popular">
+                                Most viewed
+                            </option>
+
+                            <option value="title">
+                                Title A–Z
+                            </option>
+
+                            <option value="duration">
+                                Runtime
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div id="library-results"
+                         class="video-grid">
+
+                        Loading video library...
+
+                    </div>
+
+                    <div id="library-pagination">
+
+                        <button
+                            id="library-previous"
+                            type="button"
+                        >
+                            Previous
+                        </button>
+
+                        <span id="library-page-number">
+                            Page 1
+                        </span>
+
+                        <button
+                            id="library-next"
+                            type="button"
+                        >
+                            Next
+                        </button>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ==================================
+                     CUSTOMIZATION PAGE
+                     ================================== -->
+
+                <section
+                    id="page-appearance"
+                    class="admin-page"
+                    hidden
+                >
+
+                    <div class="page-heading">
+
+                        <div>
+
+                            <h1>Channel Customization</h1>
+
+                            <p>
+                                Customize the appearance of
+                                your programming board.
+                            </p>
+
+                        </div>
+
+                        <button
+                            id="reset-appearance"
+                            class="button-secondary"
+                            type="button"
+                        >
+                            Restore Defaults
+                        </button>
+
+                    </div>
+
+
+                    <div id="appearance-layout">
+
+
+                        <!-- APPEARANCE PREVIEW -->
+
+                        <div class="panel">
+
+                            <h2>Live Preview</h2>
+
+                            <iframe
+                                id="appearance-preview"
+                                title="Programming board appearance preview"
+                                data-src="showcase.html"
+                            ></iframe>
+
+                        </div>
+
+
+                        <!-- CUSTOMIZATION CONTROLS -->
+
+                        <div id="appearance-controls">
+
+
+                            <!-- BRANDING -->
+
+                            <div class="panel">
+
+                                <h2>Station Branding</h2>
+
+                                <div class="form-field">
+
+                                    <label for="appearance-station-name">
+                                        Station Name
+                                    </label>
+
+                                    <input
+                                        id="appearance-station-name"
+                                        type="text"
+                                    >
+
+                                </div>
+
+                                <div class="form-field">
+
+                                    <label for="appearance-logo-file">
+                                        Station Logo
+                                    </label>
+
+                                    <input
+                                        id="appearance-logo-file"
+                                        type="file"
+                                        accept=".png,.svg,.webp,.jpg,.jpeg"
+                                    >
+
+                                    <small>
+                                        Transparent PNG recommended.
+                                    </small>
+
+                                </div>
+
+                                <div class="form-field">
+
+                                    <label for="appearance-logo-width">
+                                        Logo Width
+                                    </label>
+
+                                    <input
+                                        id="appearance-logo-width"
+                                        type="range"
+                                        min="5"
+                                        max="60"
+                                        step="1"
+                                    >
+
+                                    <output id="logo-width-value"></output>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- COLORS -->
+
+                            <div class="panel">
+
+                                <h2>Colors</h2>
+
+                                <div class="color-field">
+
+                                    <label for="appearance-background">
+                                        Background
+                                    </label>
+
+                                    <input
+                                        id="appearance-background"
+                                        type="color"
+                                        value="#0b0b0b"
+                                    >
+
+                                </div>
+
+                                <div class="color-field">
+
+                                    <label for="appearance-primary-text">
+                                        Primary Text
+                                    </label>
+
+                                    <input
+                                        id="appearance-primary-text"
+                                        type="color"
+                                        value="#ffffff"
+                                    >
+
+                                </div>
+
+                                <div class="color-field">
+
+                                    <label for="appearance-secondary-text">
+                                        Secondary Text
+                                    </label>
+
+                                    <input
+                                        id="appearance-secondary-text"
+                                        type="color"
+                                        value="#aaaaaa"
+                                    >
+
+                                </div>
+
+                                <div class="color-field">
+
+                                    <label for="appearance-divider">
+                                        Divider Lines
+                                    </label>
+
+                                    <input
+                                        id="appearance-divider"
+                                        type="color"
+                                        value="#d71920"
+                                    >
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- TYPOGRAPHY -->
+
+                            <div class="panel">
+
+                                <h2>Typography</h2>
+
+                                <div class="form-field">
+
+                                    <label for="appearance-font">
+                                        Font Family
+                                    </label>
+
+                                    <select id="appearance-font">
+
+                                        <option value="Arial, Helvetica, sans-serif">
+                                            Arial
+                                        </option>
+
+                                        <option value="Helvetica, Arial, sans-serif">
+                                            Helvetica
+                                        </option>
+
+                                        <option value="Verdana, sans-serif">
+                                            Verdana
+                                        </option>
+
+                                        <option value="Georgia, serif">
+                                            Georgia
+                                        </option>
+
+                                        <option value="Tahoma, sans-serif">
+                                            Tahoma
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+                                <div class="form-field">
+
+                                    <label for="appearance-font-scale">
+                                        Overall Font Scale
+                                    </label>
+
+                                    <input
+                                        id="appearance-font-scale"
+                                        type="range"
+                                        min="0.5"
+                                        max="1.5"
+                                        step="0.05"
+                                        value="1"
+                                    >
+
+                                    <output id="font-scale-value"></output>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- ANIMATION -->
+
+                            <div class="panel">
+
+                                <h2>Schedule Animation</h2>
+
+                                <label class="checkbox-label">
+
+                                    <input
+                                        id="appearance-animation-enabled"
+                                        type="checkbox"
+                                        checked
+                                    >
+
+                                    Enable schedule animations
+
+                                </label>
+
+                                <div class="form-field">
+
+                                    <label for="appearance-hold">
+                                        Schedule Hold Time (Seconds)
+                                    </label>
+
+                                    <input
+                                        id="appearance-hold"
+                                        type="number"
+                                        min="1"
+                                        max="120"
+                                        step="1"
+                                        value="15"
+                                    >
+
+                                </div>
+
+                                <div class="form-grid">
+
+                                    <div class="form-field">
+
+                                        <label for="appearance-scale-out">
+                                            Scale-Out Duration
+                                        </label>
+
+                                        <input
+                                            id="appearance-scale-out"
+                                            type="number"
+                                            min="0"
+                                            max="5"
+                                            step="0.1"
+                                            value="1.2"
+                                        >
+
+                                    </div>
+
+                                    <div class="form-field">
+
+                                        <label for="appearance-scale-in">
+                                            Scale-In Duration
+                                        </label>
+
+                                        <input
+                                            id="appearance-scale-in"
+                                            type="number"
+                                            min="0"
+                                            max="5"
+                                            step="0.1"
+                                            value="1.2"
+                                        >
+
+                                    </div>
+
+                                </div>
+
+                                <div class="form-field">
+
+                                    <label for="appearance-stagger">
+                                        Animation Stagger (Seconds)
+                                    </label>
+
+                                    <input
+                                        id="appearance-stagger"
+                                        type="number"
+                                        min="0"
+                                        max="2"
+                                        step="0.05"
+                                        value="0.15"
+                                    >
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- BOARD LAYOUT -->
+
+                            <div class="panel">
+
+                                <h2>Board Layout</h2>
+
+                                <div class="form-field">
+
+                                    <label for="appearance-programs-per-page">
+                                        Upcoming Programs Per Page
+                                    </label>
+
+                                    <input
+                                        id="appearance-programs-per-page"
+                                        type="number"
+                                        min="1"
+                                        max="8"
+                                        value="4"
+                                    >
+
+                                </div>
+
+                                <div class="form-field">
+
+                                    <label for="appearance-upcoming-hours">
+                                        Upcoming Schedule Hours
+                                    </label>
+
+                                    <input
+                                        id="appearance-upcoming-hours"
+                                        type="number"
+                                        min="1"
+                                        max="168"
+                                        value="24"
+                                    >
+
+                                </div>
+
+                                <label class="checkbox-label">
+
+                                    <input
+                                        id="appearance-show-header"
+                                        type="checkbox"
+                                        checked
+                                    >
+
+                                    Show Header
+
+                                </label>
+
+                                <label class="checkbox-label">
+
+                                    <input
+                                        id="appearance-show-footer"
+                                        type="checkbox"
+                                        checked
+                                    >
+
+                                    Show Footer
+
+                                </label>
+
+                                <label class="checkbox-label">
+
+                                    <input
+                                        id="appearance-show-countdown"
+                                        type="checkbox"
+                                        checked
+                                    >
+
+                                    Show Countdown
+
+                                </label>
+
+                            </div>
+
+
+                            <div class="form-actions">
+
+                                <button
+                                    id="save-appearance"
+                                    type="button"
+                                    class="button-primary"
+                                    disabled
+                                >
+                                    Save Appearance
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ==================================
+                     SYSTEM STATUS PAGE
+                     ================================== -->
+
+                <section
+                    id="page-system"
+                    class="admin-page"
+                    hidden
+                >
+
+                    <div class="page-heading">
+
+                        <div>
+
+                            <h1>System Status</h1>
+
+                            <p>
+                                Monitor scheduling data and
+                                broadcast configuration.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="panel">
+
+                        <h2>Broadcast Schedule</h2>
+
+                        <div id="system-schedule-status">
+                            Loading schedule information...
+                        </div>
+
+                    </div>
+
+                    <div class="panel">
+
+                        <h2>Video Catalog</h2>
+
+                        <div id="system-catalog-status">
+                            Loading catalog information...
+                        </div>
+
+                    </div>
+
+                    <div class="panel">
+
+                        <h2>Flagship Programming</h2>
+
+                        <div id="system-series-status">
+                            Loading flagship information...
+                        </div>
+
+                    </div>
+
+                    <div class="panel">
+
+                        <h2>Publishing Connection</h2>
+
+                        <div id="system-publishing-status">
+                            Read-only development mode.
+                            Secure publishing is not connected.
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </main>
+
+        </div>
+
+
+        <!-- ==========================================
+             APPLICATION FOOTER
+             ========================================== -->
+
+        <footer id="admin-footer">
+
+            <span>
+                UNO Television Programming Management
+            </span>
+
+            <span id="last-refresh-time">
+                Last refreshed: --
+            </span>
+
+        </footer>
+
+    </div>
+
+
+    <!-- NOTIFICATION AREA -->
+
+    <div
+        id="admin-notifications"
+        role="status"
+        aria-live="polite"
+    ></div>
+
+
+    <!-- APPLICATION SCRIPTS -->
+
+    <script src="admin.js" defer></script>
+
+</body>
+
+</html>
