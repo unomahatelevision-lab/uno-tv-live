@@ -1,5 +1,5 @@
 {
-  "version": "3.0",
+  "version": "3.1",
   "timezone": "America/Chicago",
 
   "clock": {
@@ -19,6 +19,9 @@
     "eventType": "filler",
     "title": "Programming Schedule",
     "minimumDurationSeconds": 0,
+    "preferredDurationSeconds": 90,
+    "targetMaximumDurationSeconds": 180,
+    "supplementalProgrammingThresholdSeconds": 300,
     "dynamicDuration": true,
     "showOnEarlyCompletion": true,
     "showOnPlaybackFailure": true,
@@ -35,13 +38,47 @@
     "preferFullLengthPrograms": true,
     "preferredDurationSeconds": 1710,
     "allowMultipleProgramsPerSlot": true,
-    "allowFallbackProgramming": true
+    "allowFallbackProgramming": true,
+
+    "durationOptimization": {
+      "enabled": true,
+      "preferredMinimumSeconds": 1620,
+      "preferredMaximumSeconds": 1800,
+      "maximumPreferredFillerSeconds": 180,
+      "penalizeExcessiveFiller": true,
+      "allowExtendedPrograms": true,
+      "allowSupplementalPrograms": true,
+      "minimumSupplementalDurationSeconds": 60,
+      "maximumSupplementalProgramsPerGap": 4
+    },
+
+    "weights": {
+      "daytime": {
+        "recency": 0.50,
+        "popularity": 0.15,
+        "durationFit": 0.35
+      },
+      "historical": {
+        "recency": 0.15,
+        "popularity": 0.50,
+        "durationFit": 0.35
+      }
+    }
+  },
+
+  "history": {
+    "enabled": true,
+    "retentionDays": 7,
+    "preserveAcrossRefreshes": true,
+    "excludeFlagshipRepeats": true,
+    "preferLeastRecentlyAired": true
   },
 
   "priorities": {
     "manual": 1000,
     "flagship": 100,
     "automatic": 10,
+    "supplemental": 5,
     "filler": 0
   },
 
