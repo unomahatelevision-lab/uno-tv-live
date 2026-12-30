@@ -1,469 +1,283 @@
+
 // ======================================================
-// UNO TV V2 — LINEAR TELEVISION PLAYBACK CONTROLLER
+// UNO TELEVISION
+// VERSION 3.0 — AUTOMATED BROADCAST PLAYBACK
+// ======================================================
+
+const BROADCAST_SETTINGS = {
+
+    scheduleUrl: "schedule.json",
+
+    scheduleRefreshMilliseconds: 60000,
+
+    clockCheckMilliseconds: 500,
+
+    startupTimeoutMilliseconds: 20000,
+
+    bufferingTimeoutMilliseconds: 20000,
+
+    recoveryCooldownMilliseconds: 10000,
+
+    maximumRecoveryAttempts: 3,
+
+    volume: 100
+
+};
+
+
+// ======================================================
+// BROADCAST STATE
 // ======================================================
 
 let player = null;
-let engine = null;
-let config = null;
-let currentProgram = null;
 
 let playerReady = false;
-let autoplayBlocked = false;
-let scheduleRefreshTimer = null;
-let synchronizationTimer = null;
-let autoplayRetryTimer = null;
-let lastTuneAt = 0;
-let refreshingSchedule = false;
 
-const failedPrograms = new Set();
+let broadcastSchedule = null;
 
-const statusElement = document.getElementById("status");
+let broadcastEvents = [];
+
+let currentEvent = null;
+
+let currentEventKey = null;
+
+let continuity = null;
+
+let clockTimer = null;
+
+let refreshTimer = null;
+
+let scheduleRefreshing = false;
+
+let playbackRequestedAt = 0;
+
+let bufferingStartedAt = 0;
+
+let lastRecoveryAt = 0;
+
+let recoveryAttempts = 0;
+
+let playbackStarted = false;
+
+let playbackFinished = false;
+
+let playbackFailed = false;
+
+let activationRequired = false;
+
+let lastPlayerState = null;
+
+let lastProgressTime = 0;
+
+let lastVideoPosition = -1;
+
+let expectedVideoId = null;
+
+let youtubeApiInitialized = false;
+
+let broadcastInitialized = false;
 
 
 // ======================================================
-// STATUS DISPLAY
+// DOM UTILITIES
 // ======================================================
 
-function setStatus(message = "") {
+function broadcastElement(id) {
 
-    statusElement.textContent = message;
-    statusElement.hidden = !message;
+    return document.getElementById(id);
+
+}
+
+
+function setStatus(message) {
+
+    broadcastElement("status-message").textContent =
+        message;
+
+    broadcastElement("status-overlay").hidden =
+        false;
+
+}
+
+
+function hideStatus() {
+
+    broadcastElement("status-overlay").hidden =
+        true;
+
+}
+
+
+function hideActivation() {
+
+    broadcastElement("activation-overlay").hidden =
+        true;
+
+}
+
+
+function showActivation() {
+
+    activationRequired = true;
+
+    hideStatus();
+
+    broadcastElement("activation-overlay").hidden =
+        false;
 
 }
 
 
 // ======================================================
-// JSON DATA RETRIEVAL
+// LOGGING
 // ======================================================
 
-async function fetchJSON(filename) {
+function broadcastLog(...messages) {
 
-    const response = await fetch(
-        `${filename}?t=${Date.now()}`,
-        { cache: "no-store" }
-    );
+    console.log("[UNO TV BROADCAST]", ...messages);
 
-    if (!response.ok) {
-        throw new Error(
-            `Unable to load ${filename}: ${response.status}`
-        );
+}
+
+
+// ======================================================
+// SCHEDULE RETRIEVAL
+// ======================================================
+
+async function refreshBroadcastSchedule() {
+
+    if (scheduleRefreshing) {
+
+        return;
+
     }
 
-    return response.json();
-
-}
-
-
-// ======================================================
-// BROADCAST INITIALIZATION
-// ======================================================
-
-async function initializeBroadcast() {
+    scheduleRefreshing = true;
 
     try {
 
-        setStatus("Connecting to UNO Television...");
+        const response = await fetch(
 
-        const [settings, schedule] = await Promise.all([
-            fetchJSON("config.json"),
-            fetchJSON("schedule.json")
-        ]);
+            `${BROADCAST_SETTINGS.scheduleUrl}?t=${Date.now()}`,
 
-        config = settings;
+            {
+                cache: "no-store"
+            }
 
-        engine = new ProgrammingEngine(
-            config,
-            schedule
         );
 
-        console.log("[UNO TV] Broadcast initialized.");
+        if (!response.ok) {
 
-        console.log(
-            `[UNO TV] Schedule coverage: ${
-                engine.getRemainingScheduleHours().toFixed(1)
-            } hours`
-        );
-
-        createPlayer();
-
-    } catch (error) {
-
-        console.error(
-            "[UNO TV] Initialization failed.",
-            error
-        );
-
-        setStatus("Connecting to broadcast...");
-
-        setTimeout(
-            initializeBroadcast,
-            30000
-        );
-
-    }
-
-}
-
-
-// ======================================================
-// YOUTUBE PLAYER CREATION
-// ======================================================
-
-function createPlayer() {
-
-    player = new YT.Player("player", {
-
-        width: "100%",
-        height: "100%",
-
-        playerVars: {
-
-            autoplay: 1,
-
-            controls: config.playback.controls ? 1 : 0,
-
-            playsinline: 1,
-
-            rel: 0,
-
-            fs: 0,
-
-            iv_load_policy: 3,
-
-            origin: window.location.origin
-
-        },
-
-        events: {
-
-            onReady: onPlayerReady,
-
-            onStateChange: onPlayerStateChange,
-
-            onError: onPlayerError,
-
-            onAutoplayBlocked: onAutoplayBlocked
+            throw new Error(
+                `Schedule request failed: ${response.status}`
+            );
 
         }
 
-    });
+        const schedule = await response.json();
 
-}
+        if (!Array.isArray(schedule.programs)) {
 
+            throw new Error(
+                "Invalid broadcast schedule."
+            );
 
-// ======================================================
-// AUDIO CONFIGURATION
-// ======================================================
+        }
 
-function configureAudio() {
+        if (
+            broadcastSchedule &&
+            broadcastSchedule.generatedAt ===
+                schedule.generatedAt
+        ) {
 
-    if (!playerReady || !player) {
-        return;
-    }
+            return;
 
-    player.setVolume(
-        config.playback.volume
-    );
+        }
 
-    if (config.playback.muted) {
+        const events = schedule.programs
 
-        player.mute();
+            .map(event => ({
 
-    } else {
+                ...event,
 
-        player.unMute();
+                startTimestamp:
+                    Date.parse(event.startTime),
 
-    }
+                endTimestamp:
+                    Date.parse(event.endTime)
 
-}
+            }))
 
+            .filter(event =>
 
-// ======================================================
-// PLAYER READY
-// ======================================================
+                Number.isFinite(event.startTimestamp) &&
 
-function onPlayerReady(event) {
+                Number.isFinite(event.endTimestamp) &&
 
-    playerReady = true;
+                event.endTimestamp > event.startTimestamp &&
 
-    configureAudio();
+                (
+                    event.eventType === "filler" ||
 
-    console.log(
-        "[UNO TV] Television player ready."
-    );
+                    (
+                        event.eventType === "video" &&
+                        event.videoId
+                    )
+                )
 
-    // Tune into the currently scheduled program.
-
-    tuneToCurrentProgram(true);
-
-    // Maintain synchronization with the broadcast clock.
-
-    startSynchronization();
-
-    // Automatically retrieve updated schedules.
-
-    startScheduleRefresh();
-
-    // Activate automatic playback health monitoring.
-
-    startWatchdog();
-
-}
-
-
-// ======================================================
-// UNIQUE SCHEDULED PROGRAM IDENTIFIER
-// ======================================================
-
-function getProgramKey(program) {
-
-    if (!program) {
-        return null;
-    }
-
-    return `${program.videoId}:${program.startTime}`;
-
-}
-
-
-// ======================================================
-// TUNE INTO CURRENTLY SCHEDULED PROGRAM
-// ======================================================
-
-function tuneToCurrentProgram(force = false) {
-
-    if (!playerReady || !engine) {
-        return;
-    }
-
-    const now = Date.now();
-
-    const scheduledProgram =
-        engine.getCurrentProgram(now);
-
-    if (!scheduledProgram) {
-
-        setStatus(
-            "Waiting for updated programming..."
-        );
-
-        refreshSchedule();
-
-        return;
-
-    }
-
-    const scheduledKey =
-        getProgramKey(scheduledProgram);
-
-    if (failedPrograms.has(scheduledKey)) {
-
-        setStatus(
-            "Temporarily unavailable. Broadcast will resume."
-        );
-
-        return;
-
-    }
-
-    const currentKey =
-        getProgramKey(currentProgram);
-
-    if (
-        !force &&
-        scheduledKey === currentKey
-    ) {
-        return;
-    }
-
-    // Cancel any outstanding autoplay retry
-    // associated with the previous program.
-
-    if (autoplayRetryTimer) {
-
-        clearTimeout(autoplayRetryTimer);
-
-        autoplayRetryTimer = null;
-
-    }
-
-    currentProgram = scheduledProgram;
-
-    lastTuneAt = Date.now();
-
-    autoplayBlocked = false;
-
-    const playbackPosition =
-        config.playback.joinProgramInProgress
-
-            ? engine.getPlaybackPosition(
-                currentProgram,
-                now
             )
 
-            : 0;
+            .sort((a, b) =>
 
-    console.log(
-        `[UNO TV] Tuning to: ${currentProgram.title}`
-    );
+                a.startTimestamp - b.startTimestamp
 
-    console.log(
-        `[UNO TV] Playback position: ${
-            Math.round(playbackPosition)
-        } seconds`
-    );
+            );
 
-    setStatus("");
+        if (!events.length) {
 
-    configureAudio();
+            throw new Error(
+                "No valid broadcast events found."
+            );
 
-    player.loadVideoById({
+        }
 
-        videoId: currentProgram.videoId,
+        broadcastSchedule = schedule;
 
-        startSeconds: playbackPosition
+        broadcastEvents = events;
 
-    });
+        broadcastLog(
 
-}
+            "Schedule loaded:",
 
+            events.length,
 
-// ======================================================
-// CLOCK-BASED SYNCHRONIZATION
-// ======================================================
+            "events"
 
-function startSynchronization() {
-
-    if (synchronizationTimer) {
-
-        clearInterval(
-            synchronizationTimer
         );
 
-    }
-
-    synchronizationTimer = setInterval(
-        synchronizePlayback,
-        5000
-    );
-
-    console.log(
-        "[UNO TV] Clock synchronization enabled."
-    );
-
-}
-
-
-function synchronizePlayback() {
-
-    if (
-        !playerReady ||
-        !player ||
-        !engine ||
-        !navigator.onLine
-    ) {
-        return;
-    }
-
-    const scheduledProgram =
-        engine.getCurrentProgram();
-
-    if (!scheduledProgram) {
-
-        refreshSchedule();
-
-        return;
-
-    }
-
-    // Change programs when the broadcast schedule advances.
-
-    if (
-        getProgramKey(scheduledProgram) !==
-        getProgramKey(currentProgram)
-    ) {
-
-        tuneToCurrentProgram();
-
-        return;
-
-    }
-
-    if (
-        !config.playback.synchronizeToSchedule ||
-        autoplayBlocked ||
-        failedPrograms.has(
-            getProgramKey(currentProgram)
-        )
-    ) {
-        return;
-    }
-
-    try {
-
-        const state =
-            player.getPlayerState();
-
-        if (
-            state !== YT.PlayerState.PLAYING
-        ) {
-            return;
-        }
-
-        // Allow playback to stabilize after tuning.
-
-        if (
-            Date.now() - lastTuneAt < 15000
-        ) {
-            return;
-        }
-
-        const videoData = player.getVideoData();
-
-        if (
-            videoData.video_id !==
-            currentProgram.videoId
-        ) {
-            return;
-        }
-
-        const expectedPosition =
-            engine.getPlaybackPosition(
-                currentProgram
-            );
-
-        const actualPosition =
-            player.getCurrentTime();
-
-        const difference = Math.abs(
-            expectedPosition - actualPosition
-        );
-
-        const tolerance =
-            config.playback
-                .synchronizationToleranceSeconds;
-
-        if (difference > tolerance) {
-
-            console.log(
-                `[UNO TV] Correcting playback drift: ${
-                    Math.round(difference)
-                } seconds`
-            );
-
-            player.seekTo(
-                expectedPosition,
-                true
-            );
-
-        }
+        checkBroadcastClock();
 
     } catch (error) {
 
         console.warn(
-            "[UNO TV] Synchronization error.",
+
+            "[UNO TV BROADCAST] Schedule refresh failed.",
+
             error
+
         );
+
+        // Retain the last valid schedule during
+        // temporary internet interruptions.
+
+        if (!broadcastEvents.length) {
+
+            showContinuity("schedule_unavailable");
+
+        }
+
+    } finally {
+
+        scheduleRefreshing = false;
 
     }
 
@@ -471,56 +285,739 @@ function synchronizePlayback() {
 
 
 // ======================================================
-// PLAYER STATE MONITORING
+// FIND CURRENT BROADCAST EVENT
 // ======================================================
 
-function onPlayerStateChange(event) {
+function findCurrentBroadcastEvent(now = Date.now()) {
 
-    switch (event.data) {
+    return broadcastEvents.find(event =>
 
-        case YT.PlayerState.PLAYING:
+        event.startTimestamp <= now &&
 
-            autoplayBlocked = false;
+        now < event.endTimestamp
 
-            setStatus("");
+    ) || null;
 
-            configureAudio();
+}
 
-            if (autoplayRetryTimer) {
 
-                clearTimeout(
-                    autoplayRetryTimer
-                );
+function getBroadcastEventKey(event) {
 
-                autoplayRetryTimer = null;
+    if (!event) {
+
+        return null;
+
+    }
+
+    return [
+
+        event.eventType,
+
+        event.videoId || "continuity",
+
+        event.startTime,
+
+        event.endTime
+
+    ].join(":");
+
+}
+
+
+// ======================================================
+// SAFE YOUTUBE PLAYER COMMANDS
+// ======================================================
+
+function safePlayerCommand(callback) {
+
+    if (!playerReady || !player) {
+
+        return;
+
+    }
+
+    try {
+
+        return callback(player);
+
+    } catch (error) {
+
+        console.warn(
+
+            "[UNO TV BROADCAST] Player command failed.",
+
+            error
+
+        );
+
+    }
+
+}
+
+
+function stopCurrentVideo() {
+
+    safePlayerCommand(p => {
+
+        p.stopVideo();
+
+    });
+
+}
+
+
+function pauseCurrentVideo() {
+
+    safePlayerCommand(p => {
+
+        p.pauseVideo();
+
+    });
+
+}
+
+
+// ======================================================
+// PROGRAMMING BOARD
+// ======================================================
+
+function showContinuity(reason) {
+
+    if (!continuity) {
+
+        return;
+
+    }
+
+    hideStatus();
+
+    hideActivation();
+
+    continuity.show(reason);
+
+}
+
+
+function hideContinuity() {
+
+    if (continuity) {
+
+        continuity.hide();
+
+    }
+
+}
+
+
+// ======================================================
+// RESET EVENT PLAYBACK STATE
+// ======================================================
+
+function resetPlaybackState() {
+
+    playbackRequestedAt = 0;
+
+    bufferingStartedAt = 0;
+
+    lastRecoveryAt = 0;
+
+    recoveryAttempts = 0;
+
+    playbackStarted = false;
+
+    playbackFinished = false;
+
+    playbackFailed = false;
+
+    activationRequired = false;
+
+    lastPlayerState = null;
+
+    lastProgressTime = Date.now();
+
+    lastVideoPosition = -1;
+
+    expectedVideoId = null;
+
+}
+
+
+// ======================================================
+// CALCULATE LIVE PROGRAM POSITION
+// ======================================================
+
+function calculateProgramOffset(event) {
+
+    const elapsedSeconds = Math.max(
+
+        0,
+
+        (Date.now() - event.startTimestamp) / 1000
+
+    );
+
+    return Math.min(
+
+        elapsedSeconds,
+
+        Math.max(0, event.duration - 1)
+
+    );
+
+}
+
+
+// ======================================================
+// START SCHEDULED YOUTUBE VIDEO
+// ======================================================
+
+function startScheduledVideo(event) {
+
+    if (!event || event.eventType !== "video") {
+
+        return;
+
+    }
+
+    if (!playerReady) {
+
+        showContinuity("waiting_for_player");
+
+        return;
+
+    }
+
+    if (Date.now() >= event.endTimestamp) {
+
+        checkBroadcastClock();
+
+        return;
+
+    }
+
+    expectedVideoId = event.videoId;
+
+    playbackRequestedAt = Date.now();
+
+    playbackStarted = false;
+
+    playbackFinished = false;
+
+    playbackFailed = false;
+
+    bufferingStartedAt = 0;
+
+    lastProgressTime = Date.now();
+
+    lastVideoPosition = -1;
+
+    const offset = calculateProgramOffset(event);
+
+    showContinuity("loading_next_program");
+
+    broadcastLog(
+
+        "Starting program:",
+
+        event.title,
+
+        "Offset:",
+
+        Math.floor(offset),
+
+        "seconds"
+
+    );
+
+    safePlayerCommand(p => {
+
+        p.unMute();
+
+        p.setVolume(
+            BROADCAST_SETTINGS.volume
+        );
+
+        p.loadVideoById({
+
+            videoId: event.videoId,
+
+            startSeconds: offset
+
+        });
+
+        p.playVideo();
+
+    });
+
+}
+
+
+// ======================================================
+// TRANSITION TO NEW BROADCAST EVENT
+// ======================================================
+
+function transitionToEvent(event) {
+
+    currentEvent = event;
+
+    currentEventKey = getBroadcastEventKey(event);
+
+    resetPlaybackState();
+
+    hideActivation();
+
+    if (!event) {
+
+        stopCurrentVideo();
+
+        showContinuity("schedule_gap");
+
+        return;
+
+    }
+
+    broadcastLog(
+
+        "Broadcast event:",
+
+        event.eventType,
+
+        event.title
+
+    );
+
+    if (event.eventType === "filler") {
+
+        stopCurrentVideo();
+
+        showContinuity("scheduled_filler");
+
+        return;
+
+    }
+
+    if (event.eventType === "video") {
+
+        startScheduledVideo(event);
+
+    }
+
+}
+
+
+// ======================================================
+// VERIFY EXPECTED VIDEO
+// ======================================================
+
+function isExpectedVideo() {
+
+    if (!playerReady || !expectedVideoId) {
+
+        return false;
+
+    }
+
+    try {
+
+        const data = player.getVideoData();
+
+        return data.video_id === expectedVideoId;
+
+    } catch {
+
+        return false;
+
+    }
+
+}
+
+
+// ======================================================
+// PLAYBACK RECOVERY
+// ======================================================
+
+function recoverCurrentProgram(reason) {
+
+    if (
+
+        !currentEvent ||
+
+        currentEvent.eventType !== "video" ||
+
+        playbackFinished ||
+
+        playbackFailed ||
+
+        activationRequired
+
+    ) {
+
+        return;
+
+    }
+
+    const now = Date.now();
+
+    if (now >= currentEvent.endTimestamp) {
+
+        checkBroadcastClock();
+
+        return;
+
+    }
+
+    if (
+
+        now - lastRecoveryAt <
+
+        BROADCAST_SETTINGS.recoveryCooldownMilliseconds
+
+    ) {
+
+        return;
+
+    }
+
+    if (
+
+        recoveryAttempts >=
+
+        BROADCAST_SETTINGS.maximumRecoveryAttempts
+
+    ) {
+
+        playbackFailed = true;
+
+        stopCurrentVideo();
+
+        showContinuity("recovery_attempts_exhausted");
+
+        return;
+
+    }
+
+    recoveryAttempts++;
+
+    lastRecoveryAt = now;
+
+    broadcastLog(
+
+        "Playback recovery:",
+
+        reason,
+
+        "Attempt:",
+
+        recoveryAttempts
+
+    );
+
+    startScheduledVideo(currentEvent);
+
+}
+
+
+// ======================================================
+// PLAYBACK HEALTH MONITORING
+// ======================================================
+
+function monitorPlaybackHealth() {
+
+    if (
+
+        !playerReady ||
+
+        !currentEvent ||
+
+        currentEvent.eventType !== "video" ||
+
+        playbackFinished ||
+
+        playbackFailed ||
+
+        activationRequired
+
+    ) {
+
+        return;
+
+    }
+
+    const now = Date.now();
+
+    if (
+
+        !playbackStarted &&
+
+        playbackRequestedAt > 0 &&
+
+        now - playbackRequestedAt >
+
+            BROADCAST_SETTINGS.startupTimeoutMilliseconds
+
+    ) {
+
+        recoverCurrentProgram("startup_timeout");
+
+        return;
+
+    }
+
+    if (
+
+        bufferingStartedAt > 0 &&
+
+        now - bufferingStartedAt >
+
+            BROADCAST_SETTINGS.bufferingTimeoutMilliseconds
+
+    ) {
+
+        recoverCurrentProgram("buffering_timeout");
+
+        return;
+
+    }
+
+    if (
+
+        playbackStarted &&
+
+        lastPlayerState === YT.PlayerState.PLAYING
+
+    ) {
+
+        const position = safePlayerCommand(
+
+            p => p.getCurrentTime()
+
+        );
+
+        if (Number.isFinite(position)) {
+
+            if (
+
+                Math.abs(position - lastVideoPosition) >
+
+                0.1
+
+            ) {
+
+                lastVideoPosition = position;
+
+                lastProgressTime = now;
 
             }
 
-            console.log(
-                "[UNO TV] Broadcast playing."
-            );
+            if (
 
-            break;
+                now - lastProgressTime >
+
+                BROADCAST_SETTINGS.bufferingTimeoutMilliseconds
+
+            ) {
+
+                recoverCurrentProgram("playback_stalled");
+
+            }
+
+        }
+
+    }
+
+}
 
 
-        case YT.PlayerState.ENDED:
+// ======================================================
+// MASTER BROADCAST CLOCK
+// ======================================================
 
-            console.log(
-                "[UNO TV] Program completed."
-            );
+function checkBroadcastClock() {
 
-            // Tune into the next program when its
-            // scheduled start time arrives.
+    if (!broadcastInitialized) {
 
-            synchronizePlayback();
+        return;
+
+    }
+
+    const now = Date.now();
+
+    const event = findCurrentBroadcastEvent(now);
+
+    const key = getBroadcastEventKey(event);
+
+    if (key !== currentEventKey) {
+
+        transitionToEvent(event);
+
+        return;
+
+    }
+
+    if (!event) {
+
+        showContinuity("schedule_gap");
+
+        return;
+
+    }
+
+    if (event.eventType === "filler") {
+
+        showContinuity("scheduled_filler");
+
+        return;
+
+    }
+
+    if (playbackFinished) {
+
+        showContinuity("program_completed_early");
+
+        return;
+
+    }
+
+    if (playbackFailed) {
+
+        showContinuity("program_unavailable");
+
+        return;
+
+    }
+
+    if (activationRequired) {
+
+        return;
+
+    }
+
+    if (
+
+        playerReady &&
+
+        !playbackStarted &&
+
+        playbackRequestedAt === 0
+
+    ) {
+
+        startScheduledVideo(event);
+
+        return;
+
+    }
+
+    monitorPlaybackHealth();
+
+}
+
+
+// ======================================================
+// YOUTUBE PLAYER READY
+// ======================================================
+
+function onBroadcastPlayerReady() {
+
+    playerReady = true;
+
+    broadcastLog("YouTube player ready.");
+
+    safePlayerCommand(p => {
+
+        p.unMute();
+
+        p.setVolume(
+            BROADCAST_SETTINGS.volume
+        );
+
+    });
+
+    checkBroadcastClock();
+
+}
+
+
+// ======================================================
+// YOUTUBE PLAYER STATE CHANGES
+// ======================================================
+
+function onBroadcastPlayerStateChange(event) {
+
+    if (
+
+        !currentEvent ||
+
+        currentEvent.eventType !== "video" ||
+
+        playbackFailed ||
+
+        playbackFinished ||
+
+        Date.now() >= currentEvent.endTimestamp
+
+    ) {
+
+        return;
+
+    }
+
+    const state = event.data;
+
+    if (!isExpectedVideo()) {
+
+        return;
+
+    }
+
+    lastPlayerState = state;
+
+    switch (state) {
+
+        case YT.PlayerState.PLAYING:
+
+            playbackStarted = true;
+
+            activationRequired = false;
+
+            bufferingStartedAt = 0;
+
+            lastProgressTime = Date.now();
+
+            hideActivation();
+
+            hideStatus();
+
+            hideContinuity();
+
+            broadcastLog("Program playing.");
 
             break;
 
 
         case YT.PlayerState.BUFFERING:
 
-            console.log(
-                "[UNO TV] Buffering..."
+            if (!bufferingStartedAt) {
+
+                bufferingStartedAt = Date.now();
+
+            }
+
+            break;
+
+
+        case YT.PlayerState.ENDED:
+
+            playbackFinished = true;
+
+            bufferingStartedAt = 0;
+
+            showContinuity("program_completed_early");
+
+            broadcastLog(
+
+                "Program completed. Waiting for next airtime."
+
             );
 
             break;
@@ -528,9 +1025,23 @@ function onPlayerStateChange(event) {
 
         case YT.PlayerState.PAUSED:
 
-            console.log(
-                "[UNO TV] Playback paused."
-            );
+            if (
+
+                playbackStarted &&
+
+                !playbackFinished &&
+
+                !activationRequired
+
+            ) {
+
+                safePlayerCommand(
+
+                    p => p.playVideo()
+
+                );
+
+            }
 
             break;
 
@@ -540,226 +1051,216 @@ function onPlayerStateChange(event) {
 
 
 // ======================================================
-// PLAYBACK ERROR HANDLING
+// YOUTUBE PLAYBACK ERRORS
 // ======================================================
 
-function onPlayerError(event) {
-
-    console.error(
-        "[UNO TV] YouTube playback error:",
-        event.data
-    );
-
-    if (currentProgram) {
-
-        failedPrograms.add(
-            getProgramKey(currentProgram)
-        );
-
-    }
-
-    setStatus(
-        "Program temporarily unavailable."
-    );
-
-    // Preserve the shared television schedule.
-    // The next scheduled program will load
-    // automatically at its start time.
-
-}
-
-
-// ======================================================
-// AUTOPLAY RESTRICTION HANDLING
-// ======================================================
-
-function onAutoplayBlocked() {
-
-    autoplayBlocked = true;
-
-    console.warn(
-        "[UNO TV] Automatic playback blocked."
-    );
-
-    setStatus(
-        "Connecting to live broadcast..."
-    );
-
-    scheduleAutoplayRetry();
-
-}
-
-
-function scheduleAutoplayRetry() {
-
-    if (autoplayRetryTimer) {
-        return;
-    }
-
-    autoplayRetryTimer = setTimeout(() => {
-
-        autoplayRetryTimer = null;
-
-        if (
-            !playerReady ||
-            !autoplayBlocked
-        ) {
-            return;
-        }
-
-        if (!navigator.onLine) {
-
-            scheduleAutoplayRetry();
-
-            return;
-
-        }
-
-        console.log(
-            "[UNO TV] Retrying automatic playback."
-        );
-
-        configureAudio();
-
-        player.playVideo();
-
-        if (autoplayBlocked) {
-
-            scheduleAutoplayRetry();
-
-        }
-
-    }, 15000);
-
-}
-
-
-// ======================================================
-// AUTOMATIC SCHEDULE REFRESH
-// ======================================================
-
-function startScheduleRefresh() {
-
-    if (scheduleRefreshTimer) {
-
-        clearInterval(
-            scheduleRefreshTimer
-        );
-
-    }
-
-    scheduleRefreshTimer = setInterval(
-
-        refreshSchedule,
-
-        config.playback.scheduleRefreshMinutes *
-            60000
-
-    );
-
-    console.log(
-        "[UNO TV] Automatic schedule refresh enabled."
-    );
-
-}
-
-
-async function refreshSchedule() {
+function onBroadcastPlayerError(event) {
 
     if (
-        refreshingSchedule ||
-        !engine
+
+        !currentEvent ||
+
+        currentEvent.eventType !== "video" ||
+
+        !expectedVideoId
+
     ) {
+
         return;
-    }
-
-    refreshingSchedule = true;
-
-    try {
-
-        const schedule = await fetchJSON(
-            "schedule.json"
-        );
-
-        engine.updateSchedule(schedule);
-
-        // Remove failed program records that are
-        // no longer present in the active schedule.
-
-        const validProgramKeys = new Set(
-            engine.programs.map(
-                program => getProgramKey(program)
-            )
-        );
-
-        for (const key of failedPrograms) {
-
-            if (!validProgramKeys.has(key)) {
-
-                failedPrograms.delete(key);
-
-            }
-
-        }
-
-        console.log(
-            "[UNO TV] Programming schedule refreshed."
-        );
-
-        if (playerReady) {
-
-            tuneToCurrentProgram();
-
-        }
-
-    } catch (error) {
-
-        console.warn(
-            "[UNO TV] Schedule refresh failed.",
-            error
-        );
-
-    } finally {
-
-        refreshingSchedule = false;
 
     }
+
+    broadcastLog(
+
+        "YouTube playback error:",
+
+        event.data
+
+    );
+
+    const permanentErrors = [
+
+        2,
+
+        100,
+
+        101,
+
+        150,
+
+        153
+
+    ];
+
+    if (permanentErrors.includes(event.data)) {
+
+        playbackFailed = true;
+
+        stopCurrentVideo();
+
+        showContinuity("video_unavailable");
+
+        return;
+
+    }
+
+    recoverCurrentProgram("youtube_error");
 
 }
 
 
 // ======================================================
-// INTERNET CONNECTION RECOVERY
+// AUTOPLAY BLOCKED
 // ======================================================
 
-window.addEventListener("offline", () => {
+function onBroadcastAutoplayBlocked() {
 
-    console.warn(
-        "[UNO TV] Internet connection lost."
-    );
+    if (
 
-    setStatus(
-        "Waiting for internet connection..."
-    );
+        !currentEvent ||
 
-});
+        currentEvent.eventType !== "video"
 
+    ) {
+
+        return;
+
+    }
+
+    broadcastLog("Browser blocked automatic playback.");
+
+    showActivation();
+
+}
+
+
+// ======================================================
+// MANUAL ACTIVATION FALLBACK
+// ======================================================
+
+function activateBroadcastPlayback() {
+
+    if (!playerReady) {
+
+        return;
+
+    }
+
+    const event = findCurrentBroadcastEvent();
+
+    if (!event || event.eventType !== "video") {
+
+        hideActivation();
+
+        checkBroadcastClock();
+
+        return;
+
+    }
+
+    activationRequired = false;
+
+    playbackFailed = false;
+
+    playbackFinished = false;
+
+    recoveryAttempts = 0;
+
+    currentEvent = event;
+
+    currentEventKey = getBroadcastEventKey(event);
+
+    hideActivation();
+
+    startScheduledVideo(event);
+
+}
+
+
+// ======================================================
+// YOUTUBE IFRAME API INITIALIZATION
+// ======================================================
+
+function onYouTubeIframeAPIReady() {
+
+    if (youtubeApiInitialized) {
+
+        return;
+
+    }
+
+    youtubeApiInitialized = true;
+
+    player = new YT.Player("player", {
+
+        width: "100%",
+
+        height: "100%",
+
+        playerVars: {
+
+            autoplay: 1,
+
+            controls: 0,
+
+            playsinline: 1,
+
+            rel: 0,
+
+            fs: 0,
+
+            enablejsapi: 1,
+
+            origin: window.location.origin
+
+        },
+
+        events: {
+
+            onReady:
+                onBroadcastPlayerReady,
+
+            onStateChange:
+                onBroadcastPlayerStateChange,
+
+            onError:
+                onBroadcastPlayerError,
+
+            onAutoplayBlocked:
+                onBroadcastAutoplayBlocked
+
+        }
+
+    });
+
+}
+
+
+// ======================================================
+// INTERNET RECOVERY
+// ======================================================
 
 window.addEventListener("online", async () => {
 
-    console.log(
-        "[UNO TV] Internet connection restored."
-    );
+    broadcastLog("Internet connection restored.");
 
-    await refreshSchedule();
+    await refreshBroadcastSchedule();
 
-    if (playerReady) {
+    if (
 
-        tuneToCurrentProgram(true);
+        currentEvent &&
 
-    } else {
+        currentEvent.eventType === "video" &&
 
-        window.location.reload();
+        playbackFailed
+
+    ) {
+
+        playbackFailed = false;
+
+        recoveryAttempts = 0;
+
+        startScheduledVideo(currentEvent);
 
     }
 
@@ -767,11 +1268,99 @@ window.addEventListener("online", async () => {
 
 
 // ======================================================
-// YOUTUBE API INITIALIZATION CALLBACK
+// VISIBILITY RECOVERY
 // ======================================================
 
-window.onYouTubeIframeAPIReady = function () {
+document.addEventListener("visibilitychange", () => {
+
+    if (document.visibilityState === "visible") {
+
+        refreshBroadcastSchedule();
+
+        checkBroadcastClock();
+
+    }
+
+});
+
+
+// ======================================================
+// INITIALIZE BROADCAST
+// ======================================================
+
+async function initializeBroadcast() {
+
+    if (broadcastInitialized) {
+
+        return;
+
+    }
+
+    broadcastInitialized = true;
+
+    continuity = new ContinuityController({
+
+        boardUrl: "showcase.html",
+
+        playerContainerId: "player-container"
+
+    });
+
+    continuity.initialize();
+
+    broadcastElement("start-playback")
+
+        .addEventListener(
+
+            "click",
+
+            activateBroadcastPlayback
+
+        );
+
+    showContinuity("broadcast_startup");
+
+    clockTimer = setInterval(
+
+        checkBroadcastClock,
+
+        BROADCAST_SETTINGS.clockCheckMilliseconds
+
+    );
+
+    refreshTimer = setInterval(
+
+        refreshBroadcastSchedule,
+
+        BROADCAST_SETTINGS.scheduleRefreshMilliseconds
+
+    );
+
+    await refreshBroadcastSchedule();
+
+    checkBroadcastClock();
+
+    broadcastLog("Broadcast system initialized.");
+
+}
+
+
+// ======================================================
+// START BROADCAST SYSTEM
+// ======================================================
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+
+        "DOMContentLoaded",
+
+        initializeBroadcast
+
+    );
+
+} else {
 
     initializeBroadcast();
 
-};
+}
