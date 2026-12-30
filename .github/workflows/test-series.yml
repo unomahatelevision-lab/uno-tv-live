@@ -1,0 +1,146 @@
+name: Test UNO TV V3 Series Discovery
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: uno-tv-v3-series
+  cancel-in-progress: false
+
+jobs:
+  discover-series:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+
+      - name: Checkout V3 development branch
+        uses: actions/checkout@v4
+        with:
+          ref: v3-development
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade yt-dlp
+
+      - name: Identify YouTube Shorts
+        continue-on-error: true
+        run: python scripts/update_shorts.py
+
+      - name: Refresh YouTube video catalog
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python scripts/update_videos.py
+
+      - name: Discover latest flagship episodes
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python scripts/update_series.py
+
+      - name: Validate flagship episodes
+        run: |
+          python - <<'PY'
+          import json
+          import math
+          from datetime import datetime
+
+          with open("latest_episodes.json", encoding="utf-8") as f:
+              data = json.load(f)
+
+          with open("videos.json", encoding="utf-8") as f:
+              catalog = json.load(f)
+
+          episodes = data["episodes"]
+
+          valid_ids = {
+              video["id"]
+              for video in catalog["videos"]
+          }
+
+          expected_series = [
+              "omaha_news",
+              "consider_this"
+          ]
+
+          def format_duration(seconds):
+              hours, remainder = divmod(seconds, 3600)
+              minutes, seconds = divmod(remainder, 60)
+
+              if hours:
+                  return f"{hours}:{minutes:02d}:{seconds:02d}"
+
+              return f"{minutes:02d}:{seconds:02d}"
+
+          print("UNO TV V3 FLAGSHIP VALIDATION")
+          print("=============================")
+
+          for series_id in expected_series:
+
+              assert series_id in episodes, \
+                  f"Missing flagship series: {series_id}"
+
+              episode = episodes[series_id]
+
+              assert episode["id"] in valid_ids, \
+                  "Episode is not in the eligible catalog."
+
+              assert episode["duration"] > 0, \
+                  "Invalid episode duration."
+
+              datetime.fromisoformat(
+                  episode["publishedAt"].replace("Z", "+00:00")
+              )
+
+              duration = episode["duration"]
+
+              blocks = math.ceil(duration / 1800)
+
+              reserved = blocks * 1800
+
+              filler = reserved - duration
+
+              print("")
+              print(f"Series: {episode['seriesName']}")
+              print(f"Episode: {episode['title']}")
+              print(f"Published: {episode['publishedAt']}")
+              print(f"Video ID: {episode['id']}")
+              print(f"Runtime: {format_duration(duration)}")
+              print(f"Reserved airtime: {format_duration(reserved)}")
+              print(f"Programming board: {format_duration(filler)}")
+              print(f"Half-hour blocks required: {blocks}")
+              print(f"YouTube URL: {episode['youtubeUrl']}")
+
+              if blocks > 1:
+                  print(
+                      "NOTICE: Extended runtime requires "
+                      "additional programming blocks."
+                  )
+
+          print("")
+          print("Both flagship series validated successfully.")
+          PY
+
+      - name: Commit V3 discovery results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add videos.json
+          git add excluded_videos.json
+          git add latest_episodes.json
+
+          if git diff --cached --quiet; then
+            echo "No changes detected."
+          else
+            git commit -m "Update V3 flagship episode discovery"
+            git pull --rebase origin v3-development
+            git push origin HEAD:v3-development
+          fi
