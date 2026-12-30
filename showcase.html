@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#0b0b0b">
+
+    <title>UNO Television | Programming Schedule</title>
+
+    <link rel="stylesheet" href="showcase.css">
+
+</head>
+
+<body>
+
+    <main id="programming-board">
+
+        <!-- HEADER -->
+
+        <header id="board-header">
+
+            <div id="branding">
+
+                <img
+                    id="station-logo"
+                    alt="UNO Television"
+                    hidden
+                >
+
+                <div id="logo-placeholder">
+                    UNO TELEVISION
+                </div>
+
+            </div>
+
+            <div id="header-label">
+                PROGRAMMING SCHEDULE
+            </div>
+
+        </header>
+
+
+        <!-- MAIN CONTENT -->
+
+        <section id="board-content">
+
+
+            <!-- NEXT PROGRAM -->
+
+            <section id="next-program-panel">
+
+                <div
+                    id="next-program-label"
+                    class="section-label"
+                >
+                    COMING UP NEXT
+                </div>
+
+                <div id="next-program-title">
+                    Loading programming...
+                </div>
+
+                <div id="next-program-airtime"></div>
+
+                <div id="countdown-panel">
+
+                    <div
+                        id="countdown-label"
+                        class="section-label"
+                    >
+                        BEGINS IN
+                    </div>
+
+                    <div id="countdown">
+                        --:--
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- UPCOMING PROGRAMMING -->
+
+            <section id="upcoming-panel">
+
+                <div
+                    id="upcoming-label"
+                    class="section-label"
+                >
+                    UPCOMING PROGRAMS
+                </div>
+
+                <div id="upcoming-programs"></div>
+
+            </section>
+
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <footer id="board-footer">
+
+            <div id="footer-label">
+                UNO Television
+            </div>
+
+            <div id="timezone-label">
+                All times Central
+            </div>
+
+        </footer>
+
+    </main>
+
+    <script src="programming.js"></script>
+    <script src="showcase.js"></script>
+
+</body>
+
+</html>
