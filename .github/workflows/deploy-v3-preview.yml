@@ -1,0 +1,87 @@
+
+name: Deploy UNO TV V3 Preview
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: uno-tv-v3-preview
+  cancel-in-progress: false
+
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+
+      - name: Checkout V3 development
+        uses: actions/checkout@v4
+        with:
+          ref: v3-development
+          path: development
+
+      - name: Checkout production branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          path: production
+
+      - name: Prepare V3 preview directory
+        run: |
+          mkdir -p production/v3-preview
+
+          rsync -av --delete \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='scripts' \
+            --exclude='__pycache__' \
+            --exclude='v3-preview' \
+            --exclude='.env*' \
+            --exclude='*.pem' \
+            --exclude='*.key' \
+            development/ production/v3-preview/
+
+      - name: Verify preview files
+        run: |
+          required_files=(
+            index.html
+            styles.css
+            player.js
+            continuity.js
+            watchdog.js
+            showcase.html
+            showcase.css
+            showcase.js
+            appearance.json
+            schedule.json
+          )
+
+          for file in "${required_files[@]}"; do
+            if [ ! -f "production/v3-preview/$file" ]; then
+              echo "Missing preview file: $file"
+              exit 1
+            fi
+          done
+
+          echo "All required preview files are present."
+
+      - name: Publish preview directory
+        working-directory: production
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add v3-preview/
+
+          if git diff --cached --quiet; then
+            echo "No preview changes detected."
+          else
+            git commit -m "Publish UNO TV V3 development preview"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
