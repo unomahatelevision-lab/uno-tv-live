@@ -1,13 +1,15 @@
 
 // ======================================================
 // UNO TELEVISION
-// VERSION 3.1 — PROGRAMMING MANAGEMENT DASHBOARD
-// WITH INDEPENDENT APPEARANCE CUSTOMIZATION
+// VERSION 3.1.3 — PROGRAMMING MANAGEMENT DASHBOARD
+//
+// Independent appearance and manual scheduling modules.
 // ======================================================
 
 (() => {
 
     "use strict";
+
 
     // ==================================================
     // CONFIGURATION
@@ -57,8 +59,6 @@
         selectedDate: "",
 
         libraryPage: 0,
-
-        selectedVideo: null,
 
         loading: false,
 
@@ -157,6 +157,14 @@
 
     function dateKey(value = Date.now()) {
 
+        const date = new Date(value);
+
+        if (!Number.isFinite(date.getTime())) {
+
+            return "";
+
+        }
+
         const parts = new Intl.DateTimeFormat(
 
             "en-US",
@@ -173,7 +181,7 @@
 
             }
 
-        ).formatToParts(new Date(value));
+        ).formatToParts(date);
 
         const get = type =>
 
@@ -225,7 +233,44 @@
     }
 
 
+    function formatInputTime(value) {
+
+        const date = new Date(value);
+
+        if (!Number.isFinite(date.getTime())) {
+
+            return "12:00";
+
+        }
+
+        return new Intl.DateTimeFormat(
+
+            "en-GB",
+
+            {
+
+                timeZone: SETTINGS.timezone,
+
+                hour: "2-digit",
+
+                minute: "2-digit",
+
+                hourCycle: "h23"
+
+            }
+
+        ).format(date);
+
+    }
+
+
     function formatDate(value) {
+
+        if (!value) {
+
+            return "--";
+
+        }
 
         const date = new Date(value);
 
@@ -263,6 +308,12 @@
             `${value || dateKey()}T12:00:00Z`
 
         );
+
+        if (!Number.isFinite(date.getTime())) {
+
+            return dateKey();
+
+        }
 
         date.setUTCDate(
 
@@ -421,7 +472,9 @@
 
             manual: "Manual",
 
-            continuity: "Programming Board"
+            continuity: "Programming Board",
+
+            filler: "Programming Board"
 
         })[source] || "Unknown";
 
@@ -514,11 +567,15 @@
 
             ? state.catalog.videos.filter(
 
-                video => /^[A-Za-z0-9_-]{11}$/.test(
+                video =>
 
-                    video.id || ""
+                    video &&
 
-                )
+                    /^[A-Za-z0-9_-]{11}$/.test(
+
+                        video.id || ""
+
+                    )
 
             )
 
@@ -548,6 +605,8 @@
 
 
         state.events = programs
+
+            .filter(event => event && typeof event === "object")
 
             .map(event => ({
 
@@ -731,18 +790,24 @@
 
             renderRecurring();
 
-            renderManualList();
-
             renderSystemStatus();
 
             renderBranding();
 
 
             // IMPORTANT:
-            // Do not populate or reset appearance controls.
             //
-            // admin-appearance.js owns all appearance
-            // controls and local draft settings.
+            // Do not render the manual programming list.
+            //
+            // admin-schedule.js owns manual programming
+            // drafts, editing and conflict validation.
+            //
+            // Do not populate appearance controls.
+            //
+            // admin-appearance.js owns appearance drafts.
+            //
+            // Automatic dashboard refreshes must never
+            // overwrite either module's local changes.
 
 
             if (manualRefresh) {
@@ -882,6 +947,13 @@
         }
 
 
+        if (page === "recurring") {
+
+            renderRecurring();
+
+        }
+
+
         if (page === "system") {
 
             renderSystemStatus();
@@ -959,6 +1031,7 @@
 
         );
 
+
         setText(
 
             "summary-flagships",
@@ -966,6 +1039,7 @@
             state.schedule ? flagships.length : "--"
 
         );
+
 
         setText(
 
@@ -1138,7 +1212,15 @@
 
                     event.title ||
 
-                    "Scheduled Program"
+                    (
+
+                        event.eventType === "filler"
+
+                            ? "Programming Board"
+
+                            : "Scheduled Program"
+
+                    )
 
                 )
 
@@ -1195,12 +1277,33 @@
 
                 "",
 
-                formatDuration(event.duration)
+                formatDuration(
+
+                    event.duration ??
+
+                    (
+
+                        event.endTimestamp -
+
+                        event.startTimestamp
+
+                    ) / 1000
+
+                )
 
             );
 
 
             const source = element("td");
+
+
+            const sourceType =
+
+                event.eventType === "filler"
+
+                    ? "continuity"
+
+                    : event.source;
 
 
             source.appendChild(
@@ -1209,9 +1312,9 @@
 
                     "span",
 
-                    `source-badge ${event.source}`,
+                    `source-badge ${sourceType}`,
 
-                    sourceLabel(event.source)
+                    sourceLabel(sourceType)
 
                 )
 
@@ -1221,11 +1324,19 @@
             const actions = element("td");
 
 
+            // ------------------------------------------
+            // FUTURE AUTOMATIC PROGRAMMING
+            // ------------------------------------------
+
             if (
 
                 event.eventType === "video" &&
 
-                event.startTimestamp > now
+                event.startTimestamp > now &&
+
+                ["automatic", "supplemental"]
+
+                    .includes(event.source)
 
             ) {
 
@@ -1246,6 +1357,80 @@
                     "click",
 
                     () => prepareReplacement(event)
+
+                );
+
+                actions.appendChild(button);
+
+
+            // ------------------------------------------
+            // PROTECTED FLAGSHIP PROGRAMMING
+            // ------------------------------------------
+
+            } else if (
+
+                event.source === "flagship"
+
+            ) {
+
+                actions.appendChild(
+
+                    element(
+
+                        "span",
+
+                        "status-muted",
+
+                        "Protected"
+
+                    )
+
+                );
+
+
+            // ------------------------------------------
+            // EXISTING MANUAL PROGRAMMING
+            // ------------------------------------------
+
+            } else if (
+
+                event.source === "manual" &&
+
+                event.startTimestamp > now
+
+            ) {
+
+                const button = element(
+
+                    "button",
+
+                    "button-small",
+
+                    "Manage"
+
+                );
+
+                button.type = "button";
+
+                button.addEventListener(
+
+                    "click",
+
+                    () => {
+
+                        showPage("add-program");
+
+                        $("manual-program-list")
+
+                            .scrollIntoView({
+
+                                behavior: "smooth",
+
+                                block: "start"
+
+                            });
+
+                    }
 
                 );
 
@@ -1301,8 +1486,47 @@
 
 
     // ==================================================
-    // MANUAL PROGRAM PREPARATION
+    // MANUAL PROGRAM FORM PREPARATION
     // ==================================================
+    //
+    // The core dashboard may prepare the form when
+    // selecting a program from the schedule or library.
+    //
+    // All validation, saving, editing and draft
+    // management belong to admin-schedule.js.
+    //
+    // ==================================================
+
+    function invalidateManualSelection() {
+
+        const saveButton = $("save-manual-program");
+
+        if (saveButton) {
+
+            saveButton.disabled = true;
+
+        }
+
+        const urlField = $("manual-youtube-url");
+
+        if (urlField) {
+
+            urlField.dispatchEvent(
+
+                new Event(
+
+                    "input",
+
+                    { bubbles: true }
+
+                )
+
+            );
+
+        }
+
+    }
+
 
     function resetManualForm() {
 
@@ -1324,18 +1548,63 @@
 
         $("manual-locked").checked = true;
 
-        state.selectedVideo = null;
-
         $("manual-video-preview").hidden = true;
 
         $("manual-conflicts").hidden = true;
 
+        $("manual-conflicts").className = "notice";
+
+
+        // Invalidate any previously validated draft.
+
+        invalidateManualSelection();
+
     }
 
+
+    // ==================================================
+    // PREPARE PROGRAM REPLACEMENT
+    // ==================================================
 
     function prepareReplacement(event) {
 
         resetManualForm();
+
+
+        if (event.startTimestamp <= Date.now()) {
+
+            notify(
+
+                "This program has already started.",
+
+                "warning"
+
+            );
+
+            return;
+
+        }
+
+
+        if (
+
+            !["automatic", "supplemental"]
+
+                .includes(event.source)
+
+        ) {
+
+            notify(
+
+                "This program is protected from direct replacement.",
+
+                "warning"
+
+            );
+
+            return;
+
+        }
 
 
         $("manual-start-date").value =
@@ -1345,27 +1614,7 @@
 
         $("manual-start-time").value =
 
-            new Intl.DateTimeFormat(
-
-                "en-GB",
-
-                {
-
-                    timeZone: SETTINGS.timezone,
-
-                    hour: "2-digit",
-
-                    minute: "2-digit",
-
-                    hourCycle: "h23"
-
-                }
-
-            ).format(
-
-                new Date(event.startTimestamp)
-
-            );
+            formatInputTime(event.startTimestamp);
 
 
         const notice = $("manual-conflicts");
@@ -1378,7 +1627,9 @@
 
             `Replacing: ${event.title}. ` +
 
-            "Enter the new YouTube video URL.";
+            "Enter the new YouTube video URL, " +
+
+            "then preview the scheduling change.";
 
 
         showPage("add-program");
@@ -1387,317 +1638,35 @@
 
 
     // ==================================================
-    // VIDEO METADATA PREVIEW
+    // PREPARE PROGRAM FROM VIDEO LIBRARY
     // ==================================================
 
-    function displaySelectedVideo(video) {
+    function prepareLibraryProgram(video) {
 
-        state.selectedVideo = video;
-
-
-        $("manual-video-thumbnail").src =
-
-            thumbnailUrl(video.id);
-
-
-        setText(
-
-            "manual-video-title",
-
-            video.title
-
-        );
-
-
-        setText(
-
-            "manual-video-duration",
-
-            `Runtime: ${formatDuration(video.duration)}`
-
-        );
-
-
-        setText(
-
-            "manual-video-published",
-
-            `Published: ${formatDate(video.publishedAt)}`
-
-        );
-
-
-        $("manual-video-preview").hidden = false;
+        resetManualForm();
 
 
         $("manual-youtube-url").value =
 
             videoUrl(video.id);
 
-    }
 
+        // Notify the scheduling module that the
+        // selected video has changed.
 
-    function lookupManualVideo(showNotification = true) {
+        invalidateManualSelection();
 
-        const id = getVideoId(
 
-            $("manual-youtube-url").value
+        showPage("add-program");
 
-        );
 
+        // Delegate metadata lookup to admin-schedule.js.
 
-        state.selectedVideo = null;
+        const lookupButton = $("lookup-video");
 
-        $("manual-video-preview").hidden = true;
+        if (lookupButton && !lookupButton.disabled) {
 
-        $("manual-conflicts").hidden = true;
-
-
-        if (!id) {
-
-            notify(
-
-                "Enter a valid YouTube video URL.",
-
-                "warning"
-
-            );
-
-            return false;
-
-        }
-
-
-        const video = state.videosById.get(id);
-
-
-        if (!video) {
-
-            notify(
-
-                "This video is not in the eligible UNO TV catalog.",
-
-                "warning"
-
-            );
-
-            return false;
-
-        }
-
-
-        displaySelectedVideo(video);
-
-
-        if (showNotification) {
-
-            notify(
-
-                "Video found.",
-
-                "success"
-
-            );
-
-        }
-
-
-        return true;
-
-    }
-
-
-    // ==================================================
-    // MANUAL PROGRAM PREVIEW
-    // ==================================================
-
-    function previewManualProgram() {
-
-        if (!lookupManualVideo(false)) {
-
-            return;
-
-        }
-
-
-        const date = $("manual-start-date").value;
-
-        const time = $("manual-start-time").value;
-
-
-        if (!date || !time) {
-
-            notify(
-
-                "Select a broadcast date and time.",
-
-                "warning"
-
-            );
-
-            return;
-
-        }
-
-
-        const notice = $("manual-conflicts");
-
-        notice.hidden = false;
-
-        notice.className = "notice";
-
-
-        notice.textContent =
-
-            `${state.selectedVideo.title} — ` +
-
-            `${date} at ${time} Central Time. ` +
-
-            `Runtime: ${formatDuration(
-
-                state.selectedVideo.duration
-
-            )}. ` +
-
-            "This is a draft preview. Conflict validation " +
-
-            "and secure publishing are not connected yet.";
-
-    }
-
-
-    // ==================================================
-    // EXISTING MANUAL PROGRAMS
-    // ==================================================
-
-    function renderManualList() {
-
-        const container = $("manual-program-list");
-
-        container.replaceChildren();
-
-
-        const entries = Array.isArray(
-
-            state.manual?.entries
-
-        )
-
-            ? state.manual.entries
-
-            : [];
-
-
-        if (!entries.length) {
-
-            emptyState(
-
-                container,
-
-                state.manual
-
-                    ? "No manual programming overrides."
-
-                    : "Manual programming data unavailable."
-
-            );
-
-            return;
-
-        }
-
-
-        for (const entry of entries) {
-
-            const video = state.videosById.get(
-
-                getVideoId(entry.youtubeUrl)
-
-            );
-
-
-            const card = element(
-
-                "div",
-
-                "manual-program-card"
-
-            );
-
-
-            card.append(
-
-                element(
-
-                    "h3",
-
-                    "",
-
-                    video?.title ||
-
-                    entry.youtubeUrl ||
-
-                    "Manual Program"
-
-                ),
-
-                element(
-
-                    "p",
-
-                    "",
-
-                    `${entry.startDate} · ${entry.startTime} CT`
-
-                ),
-
-                element(
-
-                    "p",
-
-                    "",
-
-                    `Repeat: ${entry.repeat || "once"}`
-
-                ),
-
-                element(
-
-                    "span",
-
-                    "source-badge manual",
-
-                    entry.enabled === false
-
-                        ? "Disabled"
-
-                        : "Enabled"
-
-                )
-
-            );
-
-
-            if (entry.notes) {
-
-                card.appendChild(
-
-                    element(
-
-                        "p",
-
-                        "",
-
-                        entry.notes
-
-                    )
-
-                );
-
-            }
-
-
-            container.appendChild(card);
+            lookupButton.click();
 
         }
 
@@ -1734,6 +1703,8 @@
                 video.title,
 
                 video.description,
+
+                video.seriesName,
 
                 video.productionDate,
 
@@ -1804,6 +1775,19 @@
             Date.parse(video.publishedAt) || 0;
 
 
+        const views = video =>
+
+            Number(
+
+                video.views ??
+
+                video.viewCount ??
+
+                0
+
+            ) || 0;
+
+
         videos.sort((a, b) => {
 
             switch (sort) {
@@ -1815,9 +1799,7 @@
 
                 case "popular":
 
-                    return Number(b.views || 0) -
-
-                           Number(a.views || 0);
+                    return views(b) - views(a);
 
 
                 case "title":
@@ -1921,9 +1903,20 @@
 
             "video-card-title",
 
-            video.title
+            video.title || "Untitled Program"
 
         );
+
+
+        const viewCount = Number(
+
+            video.views ??
+
+            video.viewCount ??
+
+            0
+
+        ) || 0;
 
 
         const metadata = element(
@@ -1934,7 +1927,7 @@
 
             `${formatDate(video.publishedAt)} · ` +
 
-            `${Number(video.views || 0).toLocaleString()} views`
+            `${viewCount.toLocaleString()} views`
 
         );
 
@@ -1993,11 +1986,7 @@
 
         schedule.addEventListener("click", () => {
 
-            resetManualForm();
-
-            displaySelectedVideo(video);
-
-            showPage("add-program");
+            prepareLibraryProgram(video);
 
         });
 
@@ -2224,7 +2213,7 @@
 
                     "",
 
-                    item.name
+                    item.name || item.id
 
                 ),
 
@@ -2299,6 +2288,15 @@
             }
 
 
+            const configuredAirtimes =
+
+                Array.isArray(item.airtimes)
+
+                    ? item.airtimes
+
+                    : [];
+
+
             card.appendChild(
 
                 element(
@@ -2307,7 +2305,7 @@
 
                     "",
 
-                    `${item.airtimes?.length || 0} ` +
+                    `${configuredAirtimes.length} ` +
 
                     "scheduled daily airings on enabled days."
 
@@ -2325,7 +2323,7 @@
             );
 
 
-            for (const time of item.airtimes || []) {
+            for (const time of configuredAirtimes) {
 
                 airtimes.appendChild(
 
@@ -2345,6 +2343,25 @@
 
 
             card.appendChild(airtimes);
+
+
+            if (Array.isArray(item.days)) {
+
+                const days = element(
+
+                    "p",
+
+                    "",
+
+                    `Broadcast days: ${item.days.join(", ")}`
+
+                );
+
+                days.style.marginTop = "12px";
+
+                card.appendChild(days);
+
+            }
 
 
             if (item.playlistId) {
@@ -2408,11 +2425,13 @@
         }
 
 
-        const name =
+        const name = String(
 
             branding.stationName ||
 
-            "UNO Television";
+            "UNO Television"
+
+        );
 
 
         setText(
@@ -2521,24 +2540,17 @@
     // APPEARANCE PREVIEW
     // ==================================================
     //
-    // IMPORTANT:
-    //
     // admin-appearance.js independently manages:
     //
     // - Background and text colors
-    // - Font family
-    // - Font scale
-    // - Logo upload
-    // - Logo width
+    // - Font family and scale
+    // - Logo upload and sizing
     // - Animation settings
     // - Layout controls
     // - Restore defaults
     // - Export appearance draft
     //
     // This function ONLY loads the preview iframe.
-    //
-    // Do not disable or populate appearance controls
-    // from this file.
     //
     // ==================================================
 
@@ -2724,9 +2736,26 @@
 
             "Currently scheduled",
 
-            current?.title || "--"
+            current?.title ||
+
+            (
+
+                current?.eventType === "filler"
+
+                    ? "Programming Board"
+
+                    : "--"
+
+            )
 
         );
+
+
+        const scheduleEnd =
+
+            state.schedule?.scheduleEnd ||
+
+            state.events.at(-1)?.endTime;
 
 
         statusRow(
@@ -2735,15 +2764,15 @@
 
             "Schedule ends",
 
-            state.schedule?.scheduleEnd
+            scheduleEnd
 
                 ? `${formatDate(
 
-                    state.schedule.scheduleEnd
+                    scheduleEnd
 
                 )} ${formatTime(
 
-                    state.schedule.scheduleEnd
+                    scheduleEnd
 
                 )} CT`
 
@@ -2773,15 +2802,34 @@
 
             "Persistent history records",
 
-            String(
+            state.schedule?.playbackHistory
 
-                Object.keys(
+                ? String(
 
-                    state.schedule?.playbackHistory || {}
+                    Object.keys(
 
-                ).length
+                        state.schedule.playbackHistory
 
-            )
+                    ).length
+
+                )
+
+                : "Not reported"
+
+        );
+
+
+        statusRow(
+
+            schedule,
+
+            "Published manual overrides",
+
+            Array.isArray(state.manual?.entries)
+
+                ? String(state.manual.entries.length)
+
+                : "Unavailable"
 
         );
 
@@ -2818,7 +2866,18 @@
         );
 
 
-        for (const item of state.series?.series || []) {
+        const configuredSeries = Array.isArray(
+
+            state.series?.series
+
+        )
+
+            ? state.series.series
+
+            : [];
+
+
+        for (const item of configuredSeries) {
 
             const episode =
 
@@ -2829,11 +2888,24 @@
 
                 series,
 
-                item.name,
+                item.name || item.id,
 
                 episode?.title ||
 
                 "Unavailable"
+
+            );
+
+        }
+
+
+        if (!configuredSeries.length) {
+
+            emptyState(
+
+                series,
+
+                "Flagship programming data unavailable."
 
             );
 
@@ -2872,6 +2944,73 @@
             "status-muted"
 
         );
+
+
+        // ----------------------------------------------
+        // PUBLISHING STATUS
+        // ----------------------------------------------
+
+        const publishing = $("system-publishing-status");
+
+        if (publishing) {
+
+            publishing.replaceChildren();
+
+
+            statusRow(
+
+                publishing,
+
+                "Appearance editing",
+
+                "Local draft mode",
+
+                "status-muted"
+
+            );
+
+
+            statusRow(
+
+                publishing,
+
+                "Manual programming",
+
+                "Local draft mode",
+
+                "status-muted"
+
+            );
+
+
+            statusRow(
+
+                publishing,
+
+                "Secure publishing",
+
+                "Not connected",
+
+                "status-warning"
+
+            );
+
+
+            publishing.appendChild(
+
+                element(
+
+                    "p",
+
+                    "",
+
+                    "Exported drafts do not modify the live channel."
+
+                )
+
+            );
+
+        }
 
     }
 
@@ -2984,7 +3123,7 @@
 
 
         // ----------------------------------------------
-        // MANUAL PROGRAMMING
+        // ADD PROGRAM NAVIGATION
         // ----------------------------------------------
 
         bind(
@@ -3004,68 +3143,27 @@
         );
 
 
-        bind(
-
-            "lookup-video",
-
-            "click",
-
-            () => lookupManualVideo(true)
-
-        );
-
-
-        bind(
-
-            "manual-youtube-url",
-
-            "input",
-
-            () => {
-
-                state.selectedVideo = null;
-
-                $("manual-video-preview").hidden = true;
-
-                $("manual-conflicts").hidden = true;
-
-            }
-
-        );
-
-
-        bind(
-
-            "preview-manual-program",
-
-            "click",
-
-            previewManualProgram
-
-        );
-
-
-        bind(
-
-            "manual-program-form",
-
-            "submit",
-
-            event => {
-
-                event.preventDefault();
-
-                notify(
-
-                    "Secure publishing is not connected yet.",
-
-                    "warning"
-
-                );
-
-            }
-
-        );
+        // ----------------------------------------------
+        // MANUAL PROGRAMMING MODULE
+        // ----------------------------------------------
+        //
+        // admin-schedule.js independently handles:
+        //
+        // - YouTube URL input
+        // - Video metadata lookup
+        // - Program preview
+        // - Conflict detection
+        // - Save Program Draft
+        // - Edit manual program
+        // - Enable / disable manual program
+        // - Remove manual program
+        // - Export Schedule Draft
+        // - Discard Draft
+        //
+        // Do not register duplicate event listeners
+        // or render the manual programming list here.
+        //
+        // ----------------------------------------------
 
 
         // ----------------------------------------------
@@ -3140,26 +3238,13 @@
 
 
         // ----------------------------------------------
-        // APPEARANCE CUSTOMIZATION
+        // APPEARANCE CUSTOMIZATION MODULE
         // ----------------------------------------------
         //
-        // All customization controls are managed by
+        // All appearance controls are managed by
         // admin-appearance.js.
         //
-        // The previous code that disabled every
-        // appearance input has been removed.
-        //
-        // Do not disable:
-        //
-        // appearance-background
-        // appearance-primary-text
-        // appearance-secondary-text
-        // appearance-divider
-        // appearance-font
-        // appearance-font-scale
-        // appearance-logo-file
-        // reset-appearance
-        // save-appearance
+        // Do not disable, reset or populate them here.
         //
         // ----------------------------------------------
 
@@ -3170,9 +3255,15 @@
 
         $("publish-changes").disabled = true;
 
-        $("save-manual-program").disabled = true;
-
         $("add-recurring-series").disabled = true;
+
+
+        // IMPORTANT:
+        //
+        // Do not permanently disable save-manual-program.
+        //
+        // admin-schedule.js enables it after successful
+        // scheduling conflict validation.
 
 
         // ----------------------------------------------
@@ -3304,6 +3395,13 @@
         console.log(
 
             "[UNO TV ADMIN] Appearance controls are managed independently."
+
+        );
+
+
+        console.log(
+
+            "[UNO TV ADMIN] Manual programming is managed independently."
 
         );
 
