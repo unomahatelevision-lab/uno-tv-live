@@ -12,17 +12,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+
   deploy-preview:
+
     runs-on: ubuntu-latest
+
     timeout-minutes: 10
 
     steps:
+
+      # ================================================
+      # CHECKOUT DEVELOPMENT BRANCH
+      # ================================================
 
       - name: Checkout V3 development
         uses: actions/checkout@v4
         with:
           ref: v3-development
           path: development
+          persist-credentials: false
+
+
+      # ================================================
+      # CHECKOUT PRODUCTION BRANCH
+      # ================================================
 
       - name: Checkout production branch
         uses: actions/checkout@v4
@@ -30,6 +43,26 @@ jobs:
           ref: main
           fetch-depth: 0
           path: production
+
+
+      # ================================================
+      # CONFIGURE VALIDATION ENVIRONMENT
+      # ================================================
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+
+      # ================================================
+      # PREPARE V3 PREVIEW DIRECTORY
+      # ================================================
 
       - name: Prepare V3 preview directory
         run: |
@@ -44,44 +77,362 @@ jobs:
             --exclude='.env*' \
             --exclude='*.pem' \
             --exclude='*.key' \
+            --exclude='*.p12' \
+            --exclude='*.pfx' \
+            --exclude='.dev.vars*' \
+            --exclude='node_modules' \
+            --exclude='.venv' \
+            --exclude='venv' \
+            --exclude='.DS_Store' \
             development/ production/v3-preview/
+
+          echo "V3 preview directory prepared."
+
+
+      # ================================================
+      # VERIFY REQUIRED WEBSITE FILES
+      # ================================================
 
       - name: Verify preview files
         run: |
           required_files=(
+
+            # Broadcast player
             index.html
             styles.css
             player.js
+            programming.js
             continuity.js
             watchdog.js
+
+            # Public programming guide
+            guide.html
+            guide.css
+            guide.js
+
+            # Animated programming board
             showcase.html
             showcase.css
             showcase.js
+
+            # Administrative dashboard
+            admin.html
+            admin.css
+            admin.js
+            admin-appearance.js
+            admin-schedule.js
+
+            # Administrative API and authentication
+            admin-api.js
+            admin-auth.js
+
+            # Channel configuration
+            config.json
             appearance.json
+            broadcast_clock.json
+
+            # Programming configuration
+            series.json
+            latest_episodes.json
+            manual_schedule.json
+
+            # Video catalogs
+            videos.json
+            external_videos.json
+            excluded_videos.json
+            production_dates.json
+
+            # Generated programming schedule
             schedule.json
           )
 
+          missing=0
+
+          echo "UNO TV V3 PREVIEW FILE VALIDATION"
+          echo "================================"
+
           for file in "${required_files[@]}"; do
+
             if [ ! -f "production/v3-preview/$file" ]; then
-              echo "Missing preview file: $file"
-              exit 1
+
+              echo "MISSING: $file"
+              missing=$((missing + 1))
+
+            elif [ ! -s "production/v3-preview/$file" ]; then
+
+              echo "EMPTY: $file"
+              missing=$((missing + 1))
+
+            else
+
+              echo "OK: $file"
+
             fi
+
           done
 
+          if [ "$missing" -gt 0 ]; then
+
+            echo ""
+            echo "Validation failed: $missing missing or empty files."
+            exit 1
+
+          fi
+
+          echo ""
           echo "All required preview files are present."
+
+
+      # ================================================
+      # VALIDATE JSON CONFIGURATION
+      # ================================================
+
+      - name: Validate JSON configuration
+        working-directory: production/v3-preview
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          print("UNO TV JSON VALIDATION")
+          print("======================")
+
+          files = sorted(Path(".").glob("*.json"))
+
+          errors = []
+
+          for file in files:
+
+              try:
+
+                  with file.open(encoding="utf-8") as handle:
+                      json.load(handle)
+
+                  print(f"OK: {file.name}")
+
+              except Exception as error:
+
+                  errors.append(file.name)
+
+                  print(f"ERROR: {file.name}: {error}")
+
+          if errors:
+
+              raise SystemExit(
+                  f"JSON validation failed for {len(errors)} file(s)."
+              )
+
+          print("")
+          print(f"Successfully validated {len(files)} JSON files.")
+          PY
+
+
+      # ================================================
+      # VALIDATE JAVASCRIPT SYNTAX
+      # ================================================
+
+      - name: Validate JavaScript syntax
+        working-directory: production/v3-preview
+        run: |
+          echo "UNO TV JAVASCRIPT VALIDATION"
+          echo "============================"
+
+          shopt -s nullglob
+
+          files=(*.js)
+
+          for file in "${files[@]}"; do
+
+            echo "Checking: $file"
+
+            node --check "$file"
+
+          done
+
+          echo ""
+          echo "JavaScript syntax validation completed."
+
+
+      # ================================================
+      # VERIFY ADMINISTRATIVE MODULE REFERENCES
+      # ================================================
+
+      - name: Verify administrative module references
+        working-directory: production/v3-preview
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlsplit
+
+          class ScriptParser(HTMLParser):
+
+              def __init__(self):
+                  super().__init__()
+                  self.scripts = []
+
+              def handle_starttag(self, tag, attrs):
+
+                  if tag != "script":
+                      return
+
+                  attributes = dict(attrs)
+
+                  source = attributes.get("src")
+
+                  if source:
+                      self.scripts.append(
+                          urlsplit(source).path
+                      )
+
+          parser = ScriptParser()
+
+          parser.feed(
+              Path("admin.html").read_text(
+                  encoding="utf-8"
+              )
+          )
+
+          required = [
+              "admin.js",
+              "admin-api.js",
+              "admin-auth.js",
+              "admin-appearance.js",
+              "admin-schedule.js"
+          ]
+
+          print("ADMINISTRATIVE MODULE VALIDATION")
+          print("================================")
+
+          for module in required:
+
+              if module not in parser.scripts:
+
+                  raise SystemExit(
+                      f"Missing script reference: {module}"
+                  )
+
+              print(f"OK: {module}")
+
+          if parser.scripts.index("admin-api.js") > \
+             parser.scripts.index("admin-auth.js"):
+
+              raise SystemExit(
+                  "admin-api.js must load before admin-auth.js."
+              )
+
+          if parser.scripts.index("admin-api.js") > \
+             parser.scripts.index("admin-schedule.js"):
+
+              raise SystemExit(
+                  "admin-api.js must load before admin-schedule.js."
+              )
+
+          print("")
+          print("Administrative module references validated.")
+          PY
+
+
+      # ================================================
+      # VERIFY EXTERNAL VIDEO CATALOG
+      # ================================================
+
+      - name: Verify external video catalog
+        working-directory: production/v3-preview
+        run: |
+          python - <<'PY'
+          import json
+
+          with open(
+              "external_videos.json",
+              encoding="utf-8"
+          ) as handle:
+
+              catalog = json.load(handle)
+
+          settings = catalog.get("settings", {})
+
+          if settings.get("manualSchedulingOnly") is not True:
+
+              raise SystemExit(
+                  "External videos must remain manual-only."
+              )
+
+          if settings.get("allowAutomaticRotation") is not False:
+
+              raise SystemExit(
+                  "External automatic rotation must be disabled."
+              )
+
+          if not isinstance(catalog.get("videos"), list):
+
+              raise SystemExit(
+                  "Invalid external video catalog."
+              )
+
+          print("EXTERNAL VIDEO CATALOG VALIDATION")
+          print("=================================")
+          print("Manual scheduling only: ENABLED")
+          print("Automatic rotation: DISABLED")
+          print(f"External videos: {len(catalog['videos'])}")
+          print("External catalog validation passed.")
+          PY
+
+
+      # ================================================
+      # PUBLISH PREVIEW DIRECTORY
+      # ================================================
 
       - name: Publish preview directory
         working-directory: production
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add v3-preview/
 
           if git diff --cached --quiet; then
+
             echo "No preview changes detected."
+
           else
+
             git commit -m "Publish UNO TV V3 development preview"
+
             git pull --rebase origin main
+
             git push origin HEAD:main
+
+            echo "V3 preview successfully published to main."
+
           fi
+
+
+      # ================================================
+      # DEPLOYMENT SUMMARY
+      # ================================================
+
+      - name: Write deployment summary
+        run: |
+          {
+            echo "## UNO Television V3 Preview"
+            echo ""
+            echo "All preview validation steps passed."
+            echo ""
+            echo "- Required website files verified"
+            echo "- JSON syntax validated"
+            echo "- JavaScript syntax validated"
+            echo "- Administrative modules verified"
+            echo "- External video catalog verified"
+            echo ""
+            echo "### Preview links"
+            echo ""
+            echo "- [Administrative Dashboard](https://unomahatelevision-lab.github.io/uno-tv-live/v3-preview/admin.html)"
+            echo "- [Live Channel](https://unomahatelevision-lab.github.io/uno-tv-live/v3-preview/index.html)"
+            echo "- [Programming Guide](https://unomahatelevision-lab.github.io/uno-tv-live/v3-preview/guide.html)"
+            echo "- [Programming Board](https://unomahatelevision-lab.github.io/uno-tv-live/v3-preview/showcase.html)"
+            echo ""
+            echo "GitHub Pages deployment must complete before changes become publicly available."
+          } >> "$GITHUB_STEP_SUMMARY"
