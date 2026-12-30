@@ -17,7 +17,7 @@
 
     <title>UNO Television | Programming Management</title>
 
-    <link rel="stylesheet" href="admin.css?v=3.1.2">
+    <link rel="stylesheet" href="admin.css?v=3.1.3">
 
 </head>
 
@@ -197,7 +197,7 @@
 
                     UNO TV Broadcast System<br>
 
-                    Version 3.1
+                    Version 3.1.3
 
                 </div>
 
@@ -336,6 +336,22 @@
                     </div>
 
 
+                    <!-- SCHEDULE INFORMATION -->
+
+                    <div class="notice">
+
+                        All broadcast times are displayed
+                        in Central Time.
+
+                        Future automatic programs can be
+                        replaced using the Replace button.
+
+                        Flagship programming is protected
+                        from direct replacement.
+
+                    </div>
+
+
                     <!-- SCHEDULE TABLE -->
 
                     <div class="table-container">
@@ -365,9 +381,7 @@
                                 <tr>
 
                                     <td colspan="5">
-
                                         Loading programming...
-
                                     </td>
 
                                 </tr>
@@ -407,6 +421,33 @@
                     </div>
 
 
+                    <!-- MANUAL PROGRAMMING NOTICE -->
+
+                    <div class="notice">
+
+                        <strong>Manual Programming Draft Mode</strong>
+
+                        <p style="margin: 8px 0 0;">
+
+                            Select a video, assign a broadcast
+                            date and time, and preview the
+                            scheduling change.
+
+                            Programs must pass conflict
+                            validation before they can be
+                            saved to your local draft.
+
+                            Draft changes do not modify the
+                            published television schedule.
+
+                            Export your draft before closing
+                            or refreshing this page.
+
+                        </p>
+
+                    </div>
+
+
                     <!-- MANUAL PROGRAM FORM -->
 
                     <div class="panel">
@@ -433,6 +474,7 @@
                                         id="manual-youtube-url"
                                         type="url"
                                         placeholder="https://www.youtube.com/watch?v=..."
+                                        autocomplete="off"
                                         required
                                     >
 
@@ -447,8 +489,10 @@
 
                                 <small>
 
-                                    Select a video from the eligible
-                                    UNO Television catalog.
+                                    Paste a YouTube video link
+                                    from the eligible UNO Television
+                                    catalog, or select a program
+                                    directly from the Video Library.
 
                                 </small>
 
@@ -511,6 +555,10 @@
                                         required
                                     >
 
+                                    <small>
+                                        All times are Central.
+                                    </small>
+
                                 </div>
 
                             </div>
@@ -544,6 +592,15 @@
 
                                 </select>
 
+                                <small>
+
+                                    Recurring broadcasts will
+                                    be checked for scheduling
+                                    conflicts within the
+                                    validation window.
+
+                                </small>
+
                             </div>
 
 
@@ -559,6 +616,16 @@
                                     id="manual-end-date"
                                     type="date"
                                 >
+
+                                <small>
+
+                                    Leave blank for an ongoing
+                                    recurring broadcast.
+
+                                    This setting is ignored for
+                                    one-time broadcasts.
+
+                                </small>
 
                             </div>
 
@@ -576,6 +643,13 @@
                                     rows="3"
                                     placeholder="Special event, documentary presentation, etc."
                                 ></textarea>
+
+                                <small>
+
+                                    Optional administrative notes
+                                    for this programming entry.
+
+                                </small>
 
                             </div>
 
@@ -595,12 +669,21 @@
 
                             </label>
 
+                            <small>
+
+                                Manual programming protection
+                                is required in this version.
+
+                            </small>
+
 
                             <!-- CONFLICT VALIDATION -->
 
                             <div
                                 id="manual-conflicts"
                                 class="notice"
+                                role="status"
+                                aria-live="polite"
                                 hidden
                             ></div>
 
@@ -623,7 +706,7 @@
                                     class="button-primary"
                                     disabled
                                 >
-                                    Save Program
+                                    Save Program Draft
                                 </button>
 
                             </div>
@@ -633,15 +716,33 @@
                     </div>
 
 
-                    <!-- EXISTING MANUAL PROGRAMS -->
+                    <!-- ==================================
+                         EXISTING MANUAL PROGRAMS
+
+                         Managed by admin-schedule.js.
+                         The module generates the export,
+                         discard, edit, enable, disable
+                         and remove controls.
+                         ================================== -->
 
                     <div class="panel">
 
                         <h2>Manual Programming Overrides</h2>
 
+                        <p>
+
+                            Manage existing manual programs
+                            and unpublished programming drafts.
+
+                        </p>
+
                         <div id="manual-program-list">
 
-                            No manual programming loaded.
+                            <div class="loading-state">
+
+                                Loading manual programming...
+
+                            </div>
 
                         </div>
 
@@ -683,6 +784,24 @@
                         </button>
 
                     </div>
+
+
+                    <!-- FLAGSHIP PROGRAMMING NOTICE -->
+
+                    <div class="notice">
+
+                        Flagship programming automatically
+                        selects the latest eligible published
+                        episode according to the configured
+                        recurring broadcast schedule.
+
+                        Recurring series editing will be
+                        enabled in a future development step.
+
+                    </div>
+
+
+                    <!-- RECURRING SERIES LIST -->
 
                     <div id="recurring-series-list">
 
@@ -903,7 +1022,7 @@
                             <iframe
                                 id="appearance-preview"
                                 title="Programming board appearance preview"
-                                data-src="showcase.html?v=3.1.2"
+                                data-src="showcase.html?v=3.1.3"
                             ></iframe>
 
                             <small
@@ -1484,16 +1603,22 @@
 
                             <p>
 
-                                Appearance customization is
-                                available through local previews
-                                and draft exports.
+                                Appearance customization and
+                                manual programming management
+                                are available in local draft mode.
 
                             </p>
 
                             <p>
 
-                                Secure publishing and manual
-                                programming changes are not
+                                Exported drafts do not modify
+                                the published television channel.
+
+                            </p>
+
+                            <p>
+
+                                Secure publishing is not
                                 connected yet.
 
                             </p>
@@ -1518,6 +1643,7 @@
             <span>
 
                 UNO Television Programming Management
+                | Version 3.1.3
 
             </span>
 
@@ -1562,17 +1688,27 @@
     <!-- ==============================================
          APPLICATION SCRIPTS
 
-         Load the core dashboard first.
+         admin.js:
+         Core navigation, schedule display, video library,
+         recurring series and system status.
 
-         Load appearance customization independently.
+         admin-appearance.js:
+         Appearance customization, logo preview,
+         typography, animation and appearance drafts.
 
-         Version parameters help prevent outdated
-         cached scripts from being reused.
+         admin-schedule.js:
+         Manual programming, conflict validation,
+         editing and schedule drafts.
+
+         Version parameters prevent reuse of older
+         cached script URLs.
          ============================================== -->
 
-    <script src="admin.js?v=3.1.2" defer></script>
+    <script src="admin.js?v=3.1.3" defer></script>
 
-    <script src="admin-appearance.js?v=3.1.2" defer></script>
+    <script src="admin-appearance.js?v=3.1.3" defer></script>
+
+    <script src="admin-schedule.js?v=3.1.3" defer></script>
 
 </body>
 
