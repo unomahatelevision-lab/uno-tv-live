@@ -1,10 +1,12 @@
 import json
 import math
 import random
+import re
 
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlparse, parse_qs
 from zoneinfo import ZoneInfo
 
 from production_dates import enrich_catalog
@@ -17,15 +19,19 @@ from production_dates import enrich_catalog
 ROOT = Path(__file__).resolve().parents[1]
 
 CONFIG_FILE = ROOT / "config.json"
+CLOCK_FILE = ROOT / "broadcast_clock.json"
+SERIES_FILE = ROOT / "series.json"
+EPISODES_FILE = ROOT / "latest_episodes.json"
+MANUAL_FILE = ROOT / "manual_schedule.json"
 CATALOG_FILE = ROOT / "videos.json"
 SCHEDULE_FILE = ROOT / "schedule.json"
 
-SCHEDULE_VERSION = "2.1"
-PRESERVE_HOURS = 24
+VERSION = "3.0"
+UTC = timezone.utc
 
 
 # ======================================================
-# JSON UTILITIES
+# JSON AND DATE UTILITIES
 # ======================================================
 
 def load_json(path):
@@ -48,28 +54,96 @@ def save_json(path, data):
 def parse_datetime(value):
     return datetime.fromisoformat(
         value.replace("Z", "+00:00")
-    ).astimezone(timezone.utc)
+    ).astimezone(UTC)
+
+
+def align_clock(timestamp, slot_seconds):
+    seconds = int(timestamp.timestamp())
+
+    aligned = (
+        (seconds + slot_seconds - 1)
+        // slot_seconds
+    ) * slot_seconds
+
+    return datetime.fromtimestamp(aligned, UTC)
+
+
+def format_duration(seconds):
+    hours, remainder = divmod(int(seconds), 3600)
+    minutes, seconds = divmod(remainder, 60)
+
+    if hours:
+        return f"{hours}:{minutes:02d}:{seconds:02d}"
+
+    return f"{minutes:02d}:{seconds:02d}"
 
 
 # ======================================================
-# PRODUCTION DATE CLASSIFICATION
+# YOUTUBE VIDEO ID EXTRACTION
 # ======================================================
 
-def get_video_age(video, scheduled_time):
+def extract_video_id(value):
+    value = value.strip()
+
+    if re.fullmatch(r"[A-Za-z0-9_-]{11}", value):
+        return value
+
+    parsed = urlparse(value)
+    host = (parsed.hostname or "").lower()
+
+    if host == "youtu.be":
+        candidate = parsed.path.strip("/").split("/")[0]
+
+    elif host in {
+        "youtube.com",
+        "www.youtube.com",
+        "m.youtube.com"
+    }:
+        candidate = parse_qs(
+            parsed.query
+        ).get("v", [""])[0]
+
+        if not candidate:
+            parts = parsed.path.strip("/").split("/")
+
+            if (
+                len(parts) >= 2
+                and parts[0] in {"embed", "live"}
+            ):
+                candidate = parts[1]
+
+    else:
+        return None
+
+    if re.fullmatch(r"[A-Za-z0-9_-]{11}", candidate):
+        return candidate
+
+    return None
+
+
+# ======================================================
+# PROGRAMMING AGE CLASSIFICATION
+# ======================================================
+
+def get_video_age(video, timestamp):
     production_date = parse_datetime(
-        video["productionDate"]
+        video.get(
+            "productionDate",
+            video["publishedAt"]
+        )
     )
 
     return max(
         0,
-        (scheduled_time - production_date).days
+        (timestamp - production_date).days
     )
 
 
-def get_age_category(video, scheduled_time, config):
-    age = get_video_age(video, scheduled_time)
+def get_age_category(video, timestamp, config):
+    age = get_video_age(video, timestamp)
 
     for category in config["programming"]["ageCategories"]:
+
         minimum = category["minAgeDays"]
         maximum = category["maxAgeDays"]
 
@@ -82,7 +156,7 @@ def get_age_category(video, scheduled_time, config):
 
 
 # ======================================================
-# TIME-OF-DAY PROGRAMMING
+# DAYPART CLASSIFICATION
 # ======================================================
 
 def time_to_minutes(value):
@@ -91,568 +165,924 @@ def time_to_minutes(value):
     return hours * 60 + minutes
 
 
-def get_daypart(scheduled_time, config):
-    local_timezone = ZoneInfo(config["timezone"])
-
-    local_time = scheduled_time.astimezone(
-        local_timezone
+def get_daypart(timestamp, config):
+    local = timestamp.astimezone(
+        ZoneInfo(config["timezone"])
     )
 
-    minutes = local_time.hour * 60 + local_time.minute
+    minutes = local.hour * 60 + local.minute
 
     for daypart in config["programming"]["dayparts"]:
+
         start = time_to_minutes(daypart["start"])
         end = time_to_minutes(daypart["end"])
 
         if start <= minutes < end:
             return daypart
 
-    raise RuntimeError("No programming block found.")
+    raise RuntimeError("No matching daypart.")
 
 
 # ======================================================
-# POPULARITY AND RECENCY SCORING
+# PROGRAM WEIGHTING
 # ======================================================
 
-def calculate_video_weight(
+def calculate_weight(
     video,
-    scheduled_time,
-    config,
+    timestamp,
     maximum_views,
     daypart
 ):
-    weights = config["programming"]["selectionWeights"]
-
     popularity = (
-        math.log1p(max(0, video.get("views", 0))) /
-        math.log1p(max(1, maximum_views))
+        math.log1p(max(0, video.get("views", 0)))
+        / math.log1p(max(1, maximum_views))
     )
 
-    age = get_video_age(video, scheduled_time)
+    age = get_video_age(video, timestamp)
 
     recency = 1 / (1 + age / 30)
 
     if daypart["id"] == "daytime":
-        score = (
-            popularity * weights["popularity"] +
-            recency * weights["recency"]
-        )
+        score = popularity * 0.30 + recency * 0.70
     else:
-        score = (
-            popularity * 0.70 +
-            recency * 0.30
-        )
+        score = popularity * 0.70 + recency * 0.30
 
     return max(0.01, score)
 
 
 # ======================================================
-# PROGRAM SELECTION
+# EVENT CREATION
 # ======================================================
 
-def select_video(
-    videos,
-    scheduled_time,
-    history,
+def create_video_event(
+    video,
+    start,
+    source,
     config,
-    maximum_views
+    series_name=None,
+    manual_id=None
 ):
-    daypart = get_daypart(scheduled_time, config)
+    duration = int(video["duration"])
 
-    repeat_days = config["schedule"]["repeatPreventionDays"]
+    end = start + timedelta(seconds=duration)
 
-    cutoff = scheduled_time - timedelta(days=repeat_days)
+    local_timezone = ZoneInfo(config["timezone"])
 
-    recent_ids = {
-        video_id
-        for video_id, played_at in history.items()
-        if played_at > cutoff
+    daypart = get_daypart(start, config)
+
+    return {
+        "eventType": "video",
+        "source": source,
+
+        "videoId": video["id"],
+        "title": video["title"],
+
+        "seriesName": series_name,
+        "manualId": manual_id,
+
+        "publishedAt": video["publishedAt"],
+
+        "productionDate": video.get(
+            "productionDate",
+            video["publishedAt"]
+        ),
+
+        "productionDateSource": video.get(
+            "productionDateSource",
+            "youtube_publication"
+        ),
+
+        "productionDatePrecision": video.get(
+            "productionDatePrecision",
+            "day"
+        ),
+
+        "duration": duration,
+        "views": video.get("views", 0),
+
+        "category": get_age_category(
+            video,
+            start,
+            config
+        ),
+
+        "daypart": daypart["id"],
+        "daypartName": daypart["name"],
+
+        "startTime": start.isoformat(),
+        "endTime": end.isoformat(),
+
+        "localStartTime": start.astimezone(
+            local_timezone
+        ).isoformat(),
+
+        "localEndTime": end.astimezone(
+            local_timezone
+        ).isoformat(),
+
+        "thumbnail": (
+            "https://i.ytimg.com/vi/"
+            f"{video['id']}/hqdefault.jpg"
+        )
     }
 
-    available = [
-        video for video in videos
-        if video["id"] not in recent_ids
-    ]
 
-    def build_categories(pool):
-        categories = {}
+def create_filler_event(start, end, config):
+    local_timezone = ZoneInfo(config["timezone"])
 
-        for video in pool:
-            category = get_age_category(
-                video,
-                scheduled_time,
-                config
+    duration = int(
+        (end - start).total_seconds()
+    )
+
+    return {
+        "eventType": "filler",
+        "source": "continuity",
+
+        "videoId": None,
+        "title": "Programming Schedule",
+
+        "duration": duration,
+
+        "startTime": start.isoformat(),
+        "endTime": end.isoformat(),
+
+        "localStartTime": start.astimezone(
+            local_timezone
+        ).isoformat(),
+
+        "localEndTime": end.astimezone(
+            local_timezone
+        ).isoformat()
+    }
+
+
+# ======================================================
+# FLAGSHIP PROGRAMMING
+# ======================================================
+
+def build_flagship_events(
+    start,
+    end,
+    series_config,
+    episodes,
+    catalog_by_id,
+    config,
+    slot_seconds
+):
+    local_timezone = ZoneInfo(config["timezone"])
+
+    events = []
+
+    cursor = align_clock(start, slot_seconds)
+
+    # Iterate in UTC to handle daylight saving
+    # time transitions without invalid local times.
+
+    while cursor < end:
+
+        local = cursor.astimezone(local_timezone)
+
+        airtime = local.strftime("%H:%M")
+        weekday = local.strftime("%A")
+
+        for series in series_config["series"]:
+
+            if not series.get("enabled", True):
+                continue
+
+            if weekday not in series.get("days", []):
+                continue
+
+            if airtime not in series.get("airtimes", []):
+                continue
+
+            episode = episodes.get(series["id"])
+
+            if not episode:
+                raise RuntimeError(
+                    f"Missing episode: {series['name']}"
+                )
+
+            video = catalog_by_id.get(episode["id"])
+
+            if not video:
+                raise RuntimeError(
+                    f"Flagship video unavailable: "
+                    f"{series['name']}"
+                )
+
+            events.append(
+                create_video_event(
+                    video,
+                    cursor,
+                    "flagship",
+                    config,
+                    series_name=series["name"]
+                )
             )
 
-            weight = daypart["weights"].get(category, 0)
+        cursor += timedelta(seconds=slot_seconds)
 
-            if weight > 0:
-                categories.setdefault(
-                    category, []
-                ).append(video)
+    return events
 
-        return categories
 
-    categories = build_categories(available)
+# ======================================================
+# MANUAL PROGRAMMING
+# ======================================================
 
-    repeated_selection = False
+def build_manual_events(
+    start,
+    end,
+    manual_config,
+    catalog_by_id,
+    config
+):
+    if not manual_config["settings"].get(
+        "enabled", True
+    ):
+        return []
 
-    # Prefer repeating appropriate programming
-    # before selecting an inappropriate age category.
+    local_timezone = ZoneInfo(config["timezone"])
 
-    if not categories:
+    events = []
 
-        last_video_id = (
-            max(history, key=history.get)
-            if history else None
+    for entry in manual_config.get("entries", []):
+
+        if not entry.get("enabled", True):
+            continue
+
+        video_id = extract_video_id(
+            entry.get("youtubeUrl", "")
         )
 
-        repeat_pool = [
-            video for video in videos
-            if video["id"] != last_video_id
-        ]
-
-        categories = build_categories(repeat_pool)
-
-        repeated_selection = bool(categories)
-
-    if categories:
-
-        category_ids = list(categories.keys())
-
-        category_weights = [
-            daypart["weights"][category]
-            for category in category_ids
-        ]
-
-        selected_category = random.choices(
-            category_ids,
-            weights=category_weights,
-            k=1
-        )[0]
-
-        candidates = categories[selected_category]
-
-    elif config["schedule"]["allowFallbackProgramming"]:
-
-        candidates = available or videos
-
-        selected_category = None
-
-    else:
-        raise RuntimeError(
-            "No eligible programming available."
-        )
-
-    video_weights = []
-
-    for video in candidates:
-
-        weight = calculate_video_weight(
-            video,
-            scheduled_time,
-            config,
-            maximum_views,
-            daypart
-        )
-
-        # When repeats are necessary, favor programs
-        # that have gone longer without airing.
-
-        if repeated_selection and video["id"] in history:
-
-            elapsed_days = max(
-                0,
-                (
-                    scheduled_time -
-                    history[video["id"]]
-                ).total_seconds() / 86400
+        if not video_id:
+            raise RuntimeError(
+                f"Invalid YouTube URL: {entry['id']}"
             )
 
-            weight *= max(0.01, elapsed_days)
+        video = catalog_by_id.get(video_id)
 
-        video_weights.append(weight)
+        if not video:
+            raise RuntimeError(
+                f"Manual video is not in the "
+                f"eligible catalog: {video_id}"
+            )
 
-    selected = random.choices(
-        candidates,
-        weights=video_weights,
-        k=1
-    )[0]
+        first = datetime.fromisoformat(
+            f"{entry['startDate']}T{entry['startTime']}"
+        ).replace(tzinfo=local_timezone)
 
+        repeat = entry.get("repeat", "once")
+
+        intervals = {
+            "daily": timedelta(days=1),
+            "weekly": timedelta(days=7),
+            "three": timedelta(hours=3)
+        }
+
+        if repeat not in {"once", *intervals}:
+            raise RuntimeError(
+                f"Unsupported recurrence: {repeat}"
+            )
+
+        final_date = entry.get("endDate")
+
+        occurrence = first
+
+        while occurrence.astimezone(UTC) < end:
+
+            if (
+                final_date
+                and occurrence.date().isoformat() > final_date
+            ):
+                break
+
+            timestamp = occurrence.astimezone(UTC)
+
+            # Reject nonexistent local times during
+            # the spring daylight saving transition.
+
+            roundtrip = timestamp.astimezone(local_timezone)
+
+            valid_local_time = (
+                roundtrip.replace(tzinfo=None)
+                == occurrence.replace(tzinfo=None)
+            )
+
+            if timestamp >= start and valid_local_time:
+
+                events.append(
+                    create_video_event(
+                        video,
+                        timestamp,
+                        "manual",
+                        config,
+                        manual_id=entry["id"]
+                    )
+                )
+
+            if repeat == "once":
+                break
+
+            occurrence += intervals[repeat]
+
+    return events
+
+
+# ======================================================
+# CONFLICT DETECTION
+# ======================================================
+
+def overlaps(first, second):
     return (
-        selected,
-        daypart,
-        selected_category or get_age_category(
-            selected,
-            scheduled_time,
-            config
-        )
+        parse_datetime(first["startTime"])
+        < parse_datetime(second["endTime"])
+
+        and
+
+        parse_datetime(second["startTime"])
+        < parse_datetime(first["endTime"])
+    )
+
+
+def resolve_fixed_events(
+    flagship_events,
+    manual_events,
+    manual_config
+):
+    accepted = []
+
+    for event in sorted(
+        manual_events,
+        key=lambda item: item["startTime"]
+    ):
+        if any(
+            overlaps(event, existing)
+            for existing in accepted
+        ):
+            raise RuntimeError(
+                f"Overlapping manual programming: "
+                f"{event['title']}"
+            )
+
+        accepted.append(event)
+
+    for event in sorted(
+        flagship_events,
+        key=lambda item: item["startTime"]
+    ):
+        conflicts = [
+            existing
+            for existing in accepted
+            if overlaps(event, existing)
+        ]
+
+        if conflicts:
+
+            if (
+                manual_config["settings"].get(
+                    "allowFlagshipOverrides", False
+                )
+
+                and all(
+                    item["source"] == "manual"
+                    for item in conflicts
+                )
+            ):
+                print(
+                    f"Flagship overridden: "
+                    f"{event['seriesName']} "
+                    f"at {event['localStartTime']}"
+                )
+
+                continue
+
+            raise RuntimeError(
+                f"Protected airtime conflict: "
+                f"{event['title']}"
+            )
+
+        accepted.append(event)
+
+    return sorted(
+        accepted,
+        key=lambda item: item["startTime"]
     )
 
 
 # ======================================================
-# EXISTING SCHEDULE PRESERVATION
+# AUTOMATIC PROGRAM SELECTION
 # ======================================================
 
-def load_existing_schedule(now, config, valid_ids):
+def select_automatic_video(
+    videos,
+    timestamp,
+    available_seconds,
+    history,
+    config,
+    clock_config,
+    maximum_views
+):
+    daypart = get_daypart(timestamp, config)
 
-    if not SCHEDULE_FILE.exists():
-        return [], {}
+    repeat_days = clock_config["selection"][
+        "repeatPreventionDays"
+    ]
 
-    try:
-        existing = load_json(SCHEDULE_FILE)
+    cutoff = timestamp - timedelta(days=repeat_days)
 
-        # Regenerate schedules created before
-        # production-date recognition was introduced.
+    fitting = [
+        video
+        for video in videos
+        if 0 < int(video["duration"]) <= available_seconds
+    ]
 
-        if existing.get("version") != SCHEDULE_VERSION:
-            print("Older schedule detected. Regenerating.")
-            return [], {}
+    if not fitting:
+        return None
 
-        preserved = []
-        history = {}
+    preferred = [
+        video
+        for video in fitting
+        if daypart["weights"].get(
+            get_age_category(video, timestamp, config),
+            0
+        ) > 0
+    ]
 
-        repeat_cutoff = now - timedelta(
-            days=config["schedule"]["repeatPreventionDays"]
+    if not preferred:
+
+        if not clock_config["selection"].get(
+            "allowFallbackProgramming", True
+        ):
+            return None
+
+        preferred = fitting
+
+    fresh = [
+        video
+        for video in preferred
+        if (
+            video["id"] not in history
+            or history[video["id"]] <= cutoff
+        )
+    ]
+
+    candidates = fresh or preferred
+
+    last_video_id = (
+        max(history, key=history.get)
+        if history else None
+    )
+
+    alternatives = [
+        video
+        for video in candidates
+        if video["id"] != last_video_id
+    ]
+
+    if alternatives:
+        candidates = alternatives
+
+    categories = {}
+
+    for video in candidates:
+
+        category = get_age_category(
+            video,
+            timestamp,
+            config
         )
 
-        preserve_until = now + timedelta(
-            hours=PRESERVE_HOURS
+        categories.setdefault(
+            category,
+            []
+        ).append(video)
+
+    category_ids = list(categories)
+
+    category_weights = [
+        max(1, daypart["weights"].get(category, 0))
+        for category in category_ids
+    ]
+
+    chosen_category = random.choices(
+        category_ids,
+        weights=category_weights,
+        k=1
+    )[0]
+
+    candidates = categories[chosen_category]
+
+    weights = []
+
+    for video in candidates:
+
+        weight = calculate_weight(
+            video,
+            timestamp,
+            maximum_views,
+            daypart
         )
 
-        for video_id, timestamp in existing.get(
-            "playbackHistory", {}
-        ).items():
+        # Prefer full-length programs over
+        # very short productions.
 
-            played_at = parse_datetime(timestamp)
+        if clock_config["selection"].get(
+            "preferFullLengthPrograms", True
+        ):
+            preferred_duration = clock_config[
+                "selection"
+            ]["preferredDurationSeconds"]
 
-            if repeat_cutoff <= played_at <= now:
-                history[video_id] = played_at
-
-        for program in existing.get("programs", []):
-
-            start = parse_datetime(program["startTime"])
-            end = parse_datetime(program["endTime"])
-
-            video_id = program["videoId"]
-
-            if repeat_cutoff <= start <= now:
-                history[video_id] = start
-
-            if (
-                config["schedule"]["preservePublishedSchedule"]
-                and end > now
-                and start < preserve_until
-                and video_id in valid_ids
-            ):
-                preserved.append(program)
-
-        preserved.sort(
-            key=lambda program: parse_datetime(
-                program["startTime"]
+            runtime_factor = min(
+                1.0,
+                int(video["duration"])
+                / preferred_duration
             )
-        )
 
-        continuous = []
-        expected = now
+            weight *= max(0.05, runtime_factor)
 
-        for program in preserved:
+        if not fresh and video["id"] in history:
 
-            start = parse_datetime(program["startTime"])
-            end = parse_datetime(program["endTime"])
+            elapsed = (
+                timestamp - history[video["id"]]
+            ).total_seconds() / 86400
 
-            if not continuous:
+            weight *= max(0.01, elapsed)
 
-                if start > now:
-                    break
+        weights.append(weight)
 
-            elif start != expected:
-                break
-
-            continuous.append(program)
-
-            expected = end
-
-        return continuous, history
-
-    except Exception as error:
-
-        print(
-            f"Unable to preserve existing schedule: {error}"
-        )
-
-        return [], {}
+    return random.choices(
+        candidates,
+        weights=weights,
+        k=1
+    )[0]
 
 
 # ======================================================
-# GENERATE TELEVISION SCHEDULE
+# SCHEDULE VALIDATION
+# ======================================================
+
+def validate_schedule(events):
+    if not events:
+        raise RuntimeError("Generated schedule is empty.")
+
+    previous_end = None
+
+    for event in events:
+
+        start = parse_datetime(event["startTime"])
+        end = parse_datetime(event["endTime"])
+
+        if end <= start:
+            raise RuntimeError("Invalid event duration.")
+
+        if int(
+            (end - start).total_seconds()
+        ) != event["duration"]:
+            raise RuntimeError("Duration mismatch.")
+
+        if previous_end is not None:
+            if start != previous_end:
+                raise RuntimeError(
+                    "Schedule gap or overlap detected."
+                )
+
+        if event["eventType"] == "video":
+            if not event.get("videoId"):
+                raise RuntimeError("Missing video ID.")
+
+        previous_end = end
+
+
+# ======================================================
+# GENERATE COMPLETE BROADCAST SCHEDULE
 # ======================================================
 
 def generate_schedule():
 
     config = load_json(CONFIG_FILE)
+    clock_config = load_json(CLOCK_FILE)
+    series_config = load_json(SERIES_FILE)
+    manual_config = load_json(MANUAL_FILE)
+
+    episodes = load_json(EPISODES_FILE)["episodes"]
+
     catalog = load_json(CATALOG_FILE)
 
-    videos = [
+    videos = enrich_catalog([
         video
         for video in catalog["videos"]
-        if video.get("duration", 0) > 0
-    ]
+        if int(video.get("duration", 0)) > 0
+    ])
 
     if not videos:
-        raise RuntimeError(
-            "No eligible videos in catalog."
-        )
+        raise RuntimeError("Video catalog is empty.")
 
-    # Identify original production dates.
-
-    videos = enrich_catalog(videos)
-
-    date_sources = Counter(
-        video["productionDateSource"]
+    catalog_by_id = {
+        video["id"]: video
         for video in videos
-    )
-
-    now = datetime.now(
-        timezone.utc
-    ).replace(microsecond=0)
-
-    timezone_local = ZoneInfo(config["timezone"])
-
-    horizon = now + timedelta(
-        days=config["schedule"]["daysAhead"]
-    )
+    }
 
     maximum_views = max(
         video.get("views", 0)
         for video in videos
     )
 
-    valid_ids = {
-        video["id"] for video in videos
+    slot_seconds = (
+        clock_config["clock"]["slotMinutes"] * 60
+    )
+
+    now = datetime.now(UTC).replace(microsecond=0)
+
+    start = align_clock(now, slot_seconds)
+
+    horizon = align_clock(
+        now + timedelta(
+            days=clock_config["clock"]["scheduleDays"]
+        ),
+        slot_seconds
+    )
+
+    flagship_events = build_flagship_events(
+        start,
+        horizon,
+        series_config,
+        episodes,
+        catalog_by_id,
+        config,
+        slot_seconds
+    )
+
+    manual_events = build_manual_events(
+        start,
+        horizon,
+        manual_config,
+        catalog_by_id,
+        config
+    )
+
+    fixed_events = resolve_fixed_events(
+        flagship_events,
+        manual_events,
+        manual_config
+    )
+
+    flagship_ids = {
+        episode["id"]
+        for episode in episodes.values()
     }
 
-    programs, history = load_existing_schedule(
-        now,
-        config,
-        valid_ids
-    )
+    rotation = videos
 
-    past_history = dict(history)
+    if clock_config["selection"].get(
+        "excludeFlagshipEpisodesFromRotation", True
+    ):
+        rotation = [
+            video
+            for video in videos
+            if video["id"] not in flagship_ids
+        ]
 
-    if programs:
+    events = []
 
-        cursor = parse_datetime(
-            programs[-1]["endTime"]
+    history = {}
+
+    cursor = start
+
+    # Provide immediate continuity until
+    # the first aligned broadcast slot.
+
+    if now < start:
+        events.append(
+            create_filler_event(now, start, config)
         )
 
-        for program in programs:
-
-            history[program["videoId"]] = (
-                parse_datetime(program["startTime"])
-            )
-
-    else:
-
-        cursor = now
-
-    preserved_count = len(programs)
-
-    print(
-        f"Preserved {preserved_count} scheduled programs."
-    )
+    fixed_index = 0
 
     while cursor < horizon:
 
-        video, daypart, category = select_video(
-            videos,
+        next_fixed = (
+            fixed_events[fixed_index]
+            if fixed_index < len(fixed_events)
+            else None
+        )
+
+        fixed_start = (
+            parse_datetime(next_fixed["startTime"])
+            if next_fixed else horizon
+        )
+
+        # ----------------------------------------------
+        # AIR A PROTECTED OR MANUAL PROGRAM
+        # ----------------------------------------------
+
+        if next_fixed and cursor == fixed_start:
+
+            events.append(next_fixed)
+
+            history[next_fixed["videoId"]] = cursor
+
+            cursor = parse_datetime(
+                next_fixed["endTime"]
+            )
+
+            fixed_index += 1
+
+            continue
+
+        if next_fixed and cursor > fixed_start:
+            raise RuntimeError(
+                "Fixed programming conflict detected."
+            )
+
+        # ----------------------------------------------
+        # ALIGN TO THE NEXT HALF-HOUR
+        # ----------------------------------------------
+
+        aligned = align_clock(cursor, slot_seconds)
+
+        if cursor != aligned:
+
+            filler_end = min(
+                aligned,
+                fixed_start,
+                horizon
+            )
+
+            events.append(
+                create_filler_event(
+                    cursor,
+                    filler_end,
+                    config
+                )
+            )
+
+            cursor = filler_end
+
+            continue
+
+        # ----------------------------------------------
+        # SELECT AUTOMATIC PROGRAMMING
+        # ----------------------------------------------
+
+        available = int(
+            (
+                min(fixed_start, horizon)
+                - cursor
+            ).total_seconds()
+        )
+
+        if not clock_config["clock"].get(
+            "allowExtendedPrograms", True
+        ):
+            available = min(
+                available,
+                slot_seconds
+            )
+
+        video = select_automatic_video(
+            rotation,
             cursor,
+            available,
             history,
             config,
+            clock_config,
             maximum_views
         )
 
-        duration = int(video["duration"])
+        if video:
 
-        end = cursor + timedelta(seconds=duration)
-
-        program = {
-            "videoId": video["id"],
-            "title": video["title"],
-
-            "publishedAt": video["publishedAt"],
-
-            "productionDate": video["productionDate"],
-
-            "productionDateSource":
-                video["productionDateSource"],
-
-            "productionDatePrecision":
-                video["productionDatePrecision"],
-
-            "duration": duration,
-
-            "views": video.get("views", 0),
-
-            "category": category,
-
-            "daypart": daypart["id"],
-
-            "daypartName": daypart["name"],
-
-            "startTime": cursor.isoformat(),
-
-            "endTime": end.isoformat(),
-
-            "localStartTime": cursor.astimezone(
-                timezone_local
-            ).isoformat(),
-
-            "localEndTime": end.astimezone(
-                timezone_local
-            ).isoformat(),
-
-            "thumbnail": (
-                "https://i.ytimg.com/vi/"
-                f"{video['id']}/hqdefault.jpg"
+            event = create_video_event(
+                video,
+                cursor,
+                "automatic",
+                config
             )
-        }
 
-        programs.append(program)
+            events.append(event)
 
-        history[video["id"]] = cursor
+            history[video["id"]] = cursor
 
-        cursor = end
+            cursor = parse_datetime(
+                event["endTime"]
+            )
+
+        else:
+
+            filler_end = min(
+                cursor + timedelta(seconds=slot_seconds),
+                fixed_start,
+                horizon
+            )
+
+            events.append(
+                create_filler_event(
+                    cursor,
+                    filler_end,
+                    config
+                )
+            )
+
+            cursor = filler_end
+
+    validate_schedule(events)
+
+    # ==================================================
+    # WRITE SCHEDULE
+    # ==================================================
+
+    video_events = [
+        event
+        for event in events
+        if event["eventType"] == "video"
+    ]
+
+    filler_events = [
+        event
+        for event in events
+        if event["eventType"] == "filler"
+    ]
 
     schedule = {
-        "version": SCHEDULE_VERSION,
+        "version": VERSION,
 
         "channelName": config["channelName"],
-
         "timezone": config["timezone"],
 
         "generatedAt": now.isoformat(),
 
-        "scheduleStart": programs[0]["startTime"],
-
-        "scheduleEnd": programs[-1]["endTime"],
-
-        "totalPrograms": len(programs),
+        "scheduleStart": events[0]["startTime"],
+        "scheduleEnd": events[-1]["endTime"],
 
         "catalogSize": len(videos),
 
-        "playbackHistory": {
-            video_id: timestamp.isoformat()
-            for video_id, timestamp in past_history.items()
-        },
+        "totalEvents": len(events),
+        "totalPrograms": len(video_events),
+        "totalFillerEvents": len(filler_events),
 
-        "programs": programs
+        "programs": events
     }
 
     save_json(SCHEDULE_FILE, schedule)
 
-
     # ==================================================
-    # SCHEDULE REPORT
+    # VALIDATION REPORT
     # ==================================================
 
     print("")
-    print("UNO TV PROGRAMMING SCHEDULE")
-    print("===========================")
+    print("UNO TV V3 BROADCAST SCHEDULE")
+    print("============================")
 
-    print(f"Schedule version: {SCHEDULE_VERSION}")
-    print(f"Available videos: {len(videos)}")
-    print(f"Preserved programs: {preserved_count}")
+    print(f"Catalog size: {len(videos)}")
+    print(f"Total events: {len(events)}")
+    print(f"Video events: {len(video_events)}")
+    print(f"Filler events: {len(filler_events)}")
 
-    print(
-        f"Newly scheduled programs: "
-        f"{len(programs) - preserved_count}"
-    )
-
-    print(f"Total scheduled programs: {len(programs)}")
-
-    unique_programs = len({
-        program["videoId"]
-        for program in programs
-    })
-
-    print(f"Unique programs: {unique_programs}")
-
-    print(
-        f"Repeated selections: "
-        f"{len(programs) - unique_programs}"
+    filler_seconds = sum(
+        event["duration"]
+        for event in filler_events
     )
 
     print(
-        f"Schedule ends: "
-        f"{cursor.astimezone(timezone_local)}"
+        "Total filler airtime: "
+        + format_duration(filler_seconds)
     )
 
     print("")
-    print("PRODUCTION DATE SOURCES")
-    print("=======================")
+    print("PROGRAMMING SOURCES")
 
-    for source, count in date_sources.items():
+    for source, count in Counter(
+        event["source"] for event in events
+    ).items():
         print(f"{source}: {count}")
 
     print("")
-    print("CATALOG AGE DISTRIBUTION")
-    print("========================")
+    print("FLAGSHIP AIRINGS")
 
-    catalog_categories = Counter(
-        get_age_category(video, now, config)
-        for video in videos
-    )
-
-    for category, count in catalog_categories.items():
-        print(f"{category}: {count}")
+    for series, count in Counter(
+        event["seriesName"]
+        for event in video_events
+        if event["source"] == "flagship"
+    ).items():
+        print(f"{series}: {count}")
 
     print("")
-    print("SCHEDULED AGE DISTRIBUTION")
-    print("==========================")
+    print("FIRST 20 SCHEDULED EVENTS")
 
-    scheduled_categories = Counter(
-        program["category"]
-        for program in programs
-    )
+    for event in events[:20]:
 
-    for category, count in scheduled_categories.items():
-        print(f"{category}: {count}")
-
-    print("")
-    print("PROGRAMMING BY DAYPART")
-    print("======================")
-
-    daypart_counts = Counter(
-        (program["daypart"], program["category"])
-        for program in programs
-    )
-
-    for (daypart, category), count in sorted(
-        daypart_counts.items()
-    ):
-        print(f"{daypart} / {category}: {count}")
+        print(
+            f"{event['localStartTime']} | "
+            f"{event['source']} | "
+            f"{format_duration(event['duration'])} | "
+            f"{event['title']}"
+        )
 
     print("")
-    print("OLDEST 10 SCHEDULED PRODUCTIONS")
-    print("===============================")
-
-    oldest = sorted(
-        programs,
-        key=lambda program: program["productionDate"]
-    )[:10]
-
-    for program in oldest:
-
-        date = program["productionDate"][:10]
-
-        if program["productionDatePrecision"] == "year":
-            date = date[:4]
-
-        print(f'{date} | {program["title"]}')
-
-    print("")
-    print("Schedule successfully generated.")
+    print("Schedule gaps: 0")
+    print("Schedule overlaps: 0")
+    print("Schedule validation successful.")
 
 
 if __name__ == "__main__":
