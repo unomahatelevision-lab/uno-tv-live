@@ -1,0 +1,305 @@
+
+name: Validate UNO TV V3 Scheduling Engine
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uno-tv-v3-validation
+  cancel-in-progress: false
+
+jobs:
+
+  validate-schedule:
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 15
+
+    steps:
+
+      - name: Checkout V3 development
+        uses: actions/checkout@v4
+        with:
+          ref: v3-development
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install project dependencies
+        run: |
+          if [ -f requirements.txt ]; then
+            python -m pip install -r requirements.txt
+          elif [ -f scripts/requirements.txt ]; then
+            python -m pip install -r scripts/requirements.txt
+          fi
+
+      - name: Verify required scheduling files
+        run: |
+          required_files=(
+            scripts/generate_schedule.py
+            scripts/schedule_history.py
+            scripts/schedule_optimizer.py
+            scripts/production_dates.py
+            config.json
+            broadcast_clock.json
+            series.json
+            latest_episodes.json
+            manual_schedule.json
+            external_videos.json
+            videos.json
+          )
+
+          for file in "${required_files[@]}"; do
+            if [ ! -s "$file" ]; then
+              echo "Missing or empty file: $file"
+              exit 1
+            fi
+
+            echo "OK: $file"
+          done
+
+      - name: Validate Python syntax
+        run: |
+          python -m compileall -q scripts
+
+          echo "Python syntax validation passed."
+
+      - name: Validate JSON configuration
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          for path in sorted(Path(".").glob("*.json")):
+              with path.open(encoding="utf-8") as handle:
+                  json.load(handle)
+
+              print(f"OK: {path.name}")
+          PY
+
+      - name: Preserve original schedule for comparison
+        run: |
+          mkdir -p validation-results
+
+          if [ -f schedule.json ]; then
+            cp schedule.json \
+              validation-results/original-schedule.json
+          fi
+
+      - name: Generate development schedule
+        shell: bash
+        run: |
+          set -o pipefail
+
+          python scripts/generate_schedule.py \
+            2>&1 | tee validation-results/generation-log.txt
+
+      - name: Independently validate generated schedule
+        run: |
+          python - <<'PY'
+          import json
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          def load(filename):
+              return json.loads(
+                  Path(filename).read_text(encoding="utf-8")
+              )
+
+          def timestamp(value):
+              result = datetime.fromisoformat(
+                  value.replace("Z", "+00:00")
+              )
+              if result.tzinfo is None:
+                  raise RuntimeError("Timezone missing")
+              return result.astimezone(timezone.utc)
+
+          schedule = load("schedule.json")
+          internal = load("videos.json")
+          external = load("external_videos.json")
+          manual = load("manual_schedule.json")
+
+          events = schedule.get("programs", [])
+
+          if not events:
+              raise RuntimeError("Generated schedule is empty.")
+
+          internal_ids = {
+              video["id"]
+              for video in internal["videos"]
+          }
+
+          external_ids = {
+              video["id"]
+              for video in external["videos"]
+          } - internal_ids
+
+          manual_ids = {
+              entry["id"]
+              for entry in manual["entries"]
+              if entry.get("enabled", True)
+          }
+
+          previous_end = None
+
+          gaps = 0
+          overlaps = 0
+          external_count = 0
+          external_rotation = 0
+          filler_seconds = 0
+          total_seconds = 0
+
+          for event in events:
+
+              start = timestamp(event["startTime"])
+              end = timestamp(event["endTime"])
+
+              duration = (end - start).total_seconds()
+
+              if duration <= 0:
+                  raise RuntimeError("Invalid event duration.")
+
+              if duration != event["duration"]:
+                  raise RuntimeError("Duration mismatch.")
+
+              if previous_end is not None:
+
+                  if start > previous_end:
+                      gaps += 1
+
+                  elif start < previous_end:
+                      overlaps += 1
+
+              if event["eventType"] == "video":
+
+                  video_id = event["videoId"]
+
+                  if video_id in external_ids:
+
+                      external_count += 1
+
+                      if event["source"] != "manual":
+                          external_rotation += 1
+
+                      if event.get("videoSource") != "external":
+                          raise RuntimeError(
+                              "External source label missing."
+                          )
+
+                      if event.get("rightsConfirmed") is not True:
+                          raise RuntimeError(
+                              "External rights confirmation missing."
+                          )
+
+                      if (
+                          start >= timestamp(schedule["generatedAt"])
+                          and event.get("manualId") not in manual_ids
+                      ):
+                          raise RuntimeError(
+                              "External manual entry missing."
+                          )
+
+                  elif video_id not in internal_ids:
+
+                      raise RuntimeError(
+                          f"Unknown video ID: {video_id}"
+                      )
+
+                  elif event.get("videoSource") == "external":
+
+                      raise RuntimeError(
+                          "Unexpected external source label."
+                      )
+
+              elif event["eventType"] == "filler":
+
+                  if event.get("videoId") is not None:
+                      raise RuntimeError("Invalid filler video ID.")
+
+                  filler_seconds += duration
+
+              else:
+                  raise RuntimeError("Unknown event type.")
+
+              total_seconds += duration
+
+              previous_end = end
+
+          if timestamp(events[0]["startTime"]) != timestamp(
+              schedule["scheduleStart"]
+          ):
+              raise RuntimeError("Schedule start mismatch.")
+
+          if timestamp(events[-1]["endTime"]) != timestamp(
+              schedule["scheduleEnd"]
+          ):
+              raise RuntimeError("Schedule end mismatch.")
+
+          report = {
+              "version": schedule.get("version"),
+              "totalEvents": len(events),
+              "scheduleGaps": gaps,
+              "scheduleOverlaps": overlaps,
+              "externalPrograms": external_count,
+              "externalAutomaticRotation": external_rotation,
+              "totalAirtimeSeconds": total_seconds,
+              "fillerAirtimeSeconds": filler_seconds,
+              "fillerPercentage": round(
+                  filler_seconds / total_seconds * 100, 2
+              )
+          }
+
+          print(json.dumps(report, indent=2))
+
+          Path(
+              "validation-results/validation-report.json"
+          ).write_text(
+              json.dumps(report, indent=2),
+              encoding="utf-8"
+          )
+
+          if gaps or overlaps or external_rotation:
+              raise RuntimeError("Schedule validation failed.")
+
+          print("Independent schedule validation passed.")
+          PY
+
+      - name: Save generated schedule
+        run: |
+          cp schedule.json \
+            validation-results/generated-schedule.json
+
+      - name: Upload validation results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uno-tv-v3-schedule-validation
+          path: validation-results/
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Write validation summary
+        run: |
+          {
+            echo "## UNO Television V3 Scheduling Validation"
+            echo ""
+            echo "Baseline scheduling validation passed."
+            echo ""
+            echo "- Python syntax verified"
+            echo "- JSON configuration verified"
+            echo "- Development schedule generated"
+            echo "- Timeline continuity checked"
+            echo "- External automatic rotation prohibited"
+            echo ""
+            echo "No repository files were committed."
+            echo "No GitHub Pages deployment was performed."
+            echo ""
+            echo "Download the validation artifact for detailed results."
+          } >> "$GITHUB_STEP_SUMMARY"
