@@ -1,10 +1,11 @@
+
 {
-  "version": "3.0",
+  "version": "3.1.5",
   "timezone": "America/Chicago",
   "settings": {
     "enabled": true,
     "allowFlagshipOverrides": true,
-    "allowExternalChannels": false,
+    "allowExternalChannels": true,
     "requirePublicVideo": true,
     "requireEmbeddableVideo": true,
     "allowShorts": false,
