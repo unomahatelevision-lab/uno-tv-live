@@ -1,7 +1,8 @@
 
 /* =====================================================
    UNO TELEVISION
-   VERSION 3.1 — MANUAL PROGRAMMING MANAGEMENT
+   VERSION 3.1.4 — MANUAL PROGRAMMING MANAGEMENT
+   WITH EXTERNAL YOUTUBE PROGRAMMING SUPPORT
    ===================================================== */
 
 (() => {
@@ -15,14 +16,20 @@
     const state = {
         original: null,
         draft: null,
+        externalOriginal: null,
+        externalDraft: null,
         schedule: null,
         catalog: new Map(),
         series: [],
         episodes: {},
         selectedVideo: null,
+        selectedValidation: null,
         initialized: false,
         dirty: false,
-        validatedSignature: null
+        validatedSignature: null,
+        lookupGeneration: 0,
+        refreshing: false,
+        dataAvailable: false
     };
 
 
@@ -52,13 +59,19 @@
 
     function notify(message, type = "information") {
 
+        const container = $("admin-notifications");
+
+        if (!container) {
+            return;
+        }
+
         const notice = element(
             "div",
             `notification ${type}`,
             message
         );
 
-        $("admin-notifications").appendChild(notice);
+        container.appendChild(notice);
 
         setTimeout(() => notice.remove(), 5000);
 
@@ -107,6 +120,12 @@
 
     function localDate(timestamp = Date.now()) {
 
+        const date = new Date(timestamp);
+
+        if (!Number.isFinite(date.getTime())) {
+            return "";
+        }
+
         const parts = new Intl.DateTimeFormat(
             "en-US",
             {
@@ -115,7 +134,7 @@
                 month: "2-digit",
                 day: "2-digit"
             }
-        ).formatToParts(new Date(timestamp));
+        ).formatToParts(date);
 
         const get = type =>
             parts.find(part => part.type === type)?.value;
@@ -130,11 +149,33 @@
 
     }
 
+    function validDuration(video) {
+
+        return Boolean(
+            video &&
+            Number.isFinite(Number(video.duration)) &&
+            Number(video.duration) > 0
+        );
+
+    }
+
 
     // ==================================================
     // CENTRAL TIME CONVERSION
-    // Handles daylight saving time explicitly.
     // ==================================================
+
+    const centralFormatter = new Intl.DateTimeFormat(
+        "en-GB",
+        {
+            timeZone: TIMEZONE,
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23"
+        }
+    );
 
     function centralTimeToTimestamp(date, time) {
 
@@ -142,7 +183,9 @@
             !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
             !/^\d{2}:\d{2}$/.test(time)
         ) {
-            throw new Error("Invalid broadcast date or time.");
+            throw new Error(
+                "Invalid broadcast date or time."
+            );
         }
 
         const target = `${date}T${time}`;
@@ -150,32 +193,19 @@
         const naive = Date.parse(`${target}:00Z`);
 
         if (!Number.isFinite(naive)) {
-            throw new Error("Invalid broadcast date or time.");
+            throw new Error(
+                "Invalid broadcast date or time."
+            );
         }
 
-        const formatter = new Intl.DateTimeFormat(
-            "en-GB",
-            {
-                timeZone: TIMEZONE,
-                year: "numeric",
-                month: "2-digit",
-                day: "2-digit",
-                hour: "2-digit",
-                minute: "2-digit",
-                hourCycle: "h23"
-            }
-        );
-
         const matches = [];
-
-        // Central Time uses UTC-5 or UTC-6.
 
         for (const offset of [5, 6]) {
 
             const candidate =
                 naive + offset * 3600000;
 
-            const parts = formatter.formatToParts(
+            const parts = centralFormatter.formatToParts(
                 new Date(candidate)
             );
 
@@ -222,6 +252,10 @@
 
     function getVideoId(value) {
 
+        if (window.UNOTVApi?.getVideoId) {
+            return window.UNOTVApi.getVideoId(value);
+        }
+
         const input = String(value || "").trim();
 
         if (/^[A-Za-z0-9_-]{11}$/.test(input)) {
@@ -259,7 +293,8 @@
                         .filter(Boolean);
 
                     if (
-                        ["embed", "live"].includes(parts[0])
+                        ["embed", "live", "shorts"]
+                            .includes(parts[0])
                     ) {
                         id = parts[1] || "";
                     }
@@ -283,6 +318,94 @@
     function videoUrl(id) {
 
         return `https://www.youtube.com/watch?v=${id}`;
+
+    }
+
+    function thumbnailUrl(id) {
+
+        return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+
+    }
+
+
+    // ==================================================
+    // VIDEO CATALOG UTILITIES
+    // ==================================================
+
+    function findExternalVideo(id) {
+
+        return state.externalDraft?.videos?.find(
+            video => video.id === id
+        ) || null;
+
+    }
+
+    function findVideo(id) {
+
+        return state.catalog.get(id) ||
+
+            (
+                state.selectedVideo?.id === id
+                    ? state.selectedVideo
+                    : null
+            ) ||
+
+            findExternalVideo(id);
+
+    }
+
+    function isExternalVideo(id) {
+
+        return !state.catalog.has(id);
+
+    }
+
+    function externalProgrammingEnabled() {
+
+        const settings =
+            state.externalDraft?.settings;
+
+        return Boolean(
+            settings &&
+            settings.enabled !== false &&
+            settings.manualSchedulingOnly === true &&
+            settings.allowAutomaticRotation === false
+        );
+
+    }
+
+    function saveExternalVideo(video) {
+
+        const record = {
+
+            ...clone(video),
+
+            source: "external",
+
+            manualSchedulingOnly: true,
+
+            allowAutomaticRotation: false,
+
+            rightsConfirmed: true
+
+        };
+
+        const index = state.externalDraft.videos.findIndex(
+            item => item.id === record.id
+        );
+
+        if (index >= 0) {
+
+            state.externalDraft.videos[index] = record;
+
+        } else {
+
+            state.externalDraft.videos.push(record);
+
+        }
+
+        state.externalDraft.updatedAt =
+            new Date().toISOString();
 
     }
 
@@ -335,14 +458,21 @@
             schedule,
             catalog,
             series,
-            episodes
+            episodes,
+            external
         ] = await Promise.all([
 
             fetchJSON("manual_schedule.json"),
+
             fetchJSON("schedule.json"),
+
             fetchJSON("videos.json"),
+
             fetchJSON("series.json"),
-            fetchJSON("latest_episodes.json")
+
+            fetchJSON("latest_episodes.json"),
+
+            fetchJSON("external_videos.json")
 
         ]);
 
@@ -352,7 +482,9 @@
             !Array.isArray(schedule.programs) ||
             !Array.isArray(catalog.videos) ||
             !Array.isArray(series.series) ||
-            !episodes.episodes
+            !episodes.episodes ||
+            !Array.isArray(external.videos) ||
+            !external.settings
         ) {
 
             throw new Error(
@@ -361,9 +493,24 @@
 
         }
 
+        if (
+            external.settings.manualSchedulingOnly !== true ||
+            external.settings.allowAutomaticRotation !== false
+        ) {
+
+            throw new Error(
+                "External video catalog safety settings are invalid."
+            );
+
+        }
+
         state.original = clone(manual);
 
         state.draft = clone(manual);
+
+        state.externalOriginal = clone(external);
+
+        state.externalDraft = clone(external);
 
         state.schedule = schedule;
 
@@ -377,6 +524,8 @@
                 video
             ])
         );
+
+        state.dataAvailable = true;
 
     }
 
@@ -411,61 +560,115 @@
 
     }
 
+    function clearExternalPreview() {
 
-    // ==================================================
-    // VIDEO LOOKUP
-    // ==================================================
+        $("manual-video-channel").hidden = true;
 
-    function lookupVideo(showNotification = true) {
+        $("manual-video-source").hidden = true;
 
-        invalidateValidation();
+        $("external-video-validation").hidden = true;
+
+        $("external-rights-panel").hidden = true;
+
+        $("external-rights-confirmed").checked = false;
+
+        $("external-rights-confirmed").disabled = true;
+
+    }
+
+    function clearVideoSelection() {
+
+        state.lookupGeneration++;
 
         state.selectedVideo = null;
 
+        state.selectedValidation = null;
+
         $("manual-video-preview").hidden = true;
 
-        const id = getVideoId(
-            $("manual-youtube-url").value
+        $("lookup-video").disabled = false;
+
+        $("lookup-video").textContent = "Find Video";
+
+        clearExternalPreview();
+
+        invalidateValidation();
+
+    }
+
+
+    // ==================================================
+    // EXTERNAL PROGRAMMING NOTICE
+    // ==================================================
+
+    function updateExternalNotice() {
+
+        const notice = $("external-programming-notice");
+
+        if (!notice) {
+            return;
+        }
+
+        notice.replaceChildren();
+
+        notice.appendChild(
+            element(
+                "strong",
+                "",
+                "External YouTube Programming"
+            )
         );
 
-        if (!id) {
+        let text;
 
-            setNotice(
-                "Enter a valid YouTube video URL.",
-                "warning"
-            );
+        if (!externalProgrammingEnabled()) {
 
-            return null;
+            text =
+                "External programming is disabled in " +
+                "the current catalog configuration.";
 
-        }
+        } else if (window.UNOTVApi?.isConnected()) {
 
-        const video = state.catalog.get(id);
+            text =
+                "API connected. Paste a YouTube link from " +
+                "any eligible channel and click Find Video. " +
+                "External programming is manual-only and " +
+                "requires exhibition rights confirmation.";
 
-        if (
-            !video ||
-            !Number.isFinite(Number(video.duration)) ||
-            Number(video.duration) <= 0
-        ) {
+        } else {
 
-            setNotice(
-                "This video is not in the eligible UNO TV catalog.",
-                "warning"
-            );
-
-            return null;
+            text =
+                "Connect API in the dashboard header to " +
+                "retrieve videos from outside UNO Television. " +
+                "Existing UNO TV catalog videos remain available.";
 
         }
+
+        const paragraph = element("p", "", text);
+
+        paragraph.style.marginTop = "8px";
+
+        notice.appendChild(paragraph);
+
+    }
+
+
+    // ==================================================
+    // DISPLAY VIDEO METADATA
+    // ==================================================
+
+    function displayVideo(video, external = false) {
 
         state.selectedVideo = video;
 
         $("manual-youtube-url").value =
-            videoUrl(id);
+            videoUrl(video.id);
 
         $("manual-video-thumbnail").src =
-            `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+            thumbnailUrl(video.id);
 
         $("manual-video-title").textContent =
-            video.title;
+            video.title || "Untitled Video";
 
         $("manual-video-duration").textContent =
             `Runtime: ${formatDuration(video.duration)}`;
@@ -475,17 +678,311 @@
                 ? `Published: ${localDate(video.publishedAt)}`
                 : "Publication date unavailable";
 
+        $("manual-video-channel").textContent =
+            video.channelName || "UNO Television";
+
+        $("manual-video-channel").hidden = false;
+
+        $("manual-video-source").textContent =
+            external
+                ? "External YouTube Video — Manual Only"
+                : "UNO Television Catalog";
+
+        $("manual-video-source").hidden = false;
+
         $("manual-video-preview").hidden = false;
 
-        clearNotice();
+    }
 
-        if (showNotification) {
 
-            notify("Video found.", "success");
+    // ==================================================
+    // EXTERNAL VIDEO VALIDATION DISPLAY
+    // ==================================================
+
+    function renderExternalValidation(validation) {
+
+        const container =
+            $("external-video-validation");
+
+        container.hidden = false;
+
+        container.className = validation.eligible
+            ? "notice success"
+            : "notice error";
+
+        container.replaceChildren();
+
+        container.appendChild(
+
+            element(
+                "strong",
+                "",
+                validation.eligible
+                    ? "External video eligible for draft scheduling"
+                    : "External video is not eligible"
+            )
+
+        );
+
+        if (validation.eligible) {
+
+            const checks = [
+
+                "Video metadata retrieved",
+
+                "Embedding permitted by YouTube metadata",
+
+                "Runtime verified",
+
+                "Manual scheduling only"
+
+            ];
+
+            for (const check of checks) {
+
+                container.appendChild(
+                    element(
+                        "p",
+                        "status-success",
+                        "✓ " + check
+                    )
+                );
+
+            }
 
         }
 
-        return video;
+        for (const error of validation.errors || []) {
+
+            container.appendChild(
+                element(
+                    "p",
+                    "status-error",
+                    error
+                )
+            );
+
+        }
+
+        for (const warning of validation.warnings || []) {
+
+            container.appendChild(
+                element(
+                    "p",
+                    "status-warning",
+                    warning
+                )
+            );
+
+        }
+
+        $("external-rights-panel").hidden =
+            !validation.eligible;
+
+        $("external-rights-confirmed").disabled =
+            !validation.eligible;
+
+    }
+
+
+    // ==================================================
+    // ASYNCHRONOUS VIDEO LOOKUP
+    // ==================================================
+
+    async function lookupVideo(showNotification = true) {
+
+        clearVideoSelection();
+
+        clearNotice();
+
+        const generation = state.lookupGeneration;
+
+        const id = getVideoId(
+            $("manual-youtube-url").value
+        );
+
+        if (!id) {
+
+            setNotice(
+                "Enter a valid YouTube video URL or ID.",
+                "warning"
+            );
+
+            return null;
+
+        }
+
+        // ----------------------------------------------
+        // FIRST CHECK THE UNO TELEVISION CATALOG
+        // ----------------------------------------------
+
+        const internalVideo = state.catalog.get(id);
+
+        if (internalVideo) {
+
+            if (!validDuration(internalVideo)) {
+
+                setNotice(
+                    "The selected UNO TV video has an invalid runtime.",
+                    "error"
+                );
+
+                return null;
+
+            }
+
+            displayVideo(internalVideo, false);
+
+            if (showNotification) {
+
+                notify(
+                    "UNO Television video found.",
+                    "success"
+                );
+
+            }
+
+            return internalVideo;
+
+        }
+
+
+        // ----------------------------------------------
+        // EXTERNAL PROGRAMMING
+        // ----------------------------------------------
+
+        if (!externalProgrammingEnabled()) {
+
+            setNotice(
+                "External programming is currently disabled.",
+                "warning"
+            );
+
+            return null;
+
+        }
+
+        if (!window.UNOTVApi?.isConnected()) {
+
+            setNotice(
+                "Connect API in the dashboard header " +
+                "before retrieving external YouTube videos.",
+                "warning"
+            );
+
+            return null;
+
+        }
+
+        const button = $("lookup-video");
+
+        button.disabled = true;
+
+        button.textContent = "Retrieving Video...";
+
+        setNotice(
+            "Retrieving external YouTube video metadata..."
+        );
+
+        try {
+
+            const result =
+                await window.UNOTVApi.lookupVideo(id);
+
+            if (
+                generation !== state.lookupGeneration ||
+                getVideoId(
+                    $("manual-youtube-url").value
+                ) !== id
+            ) {
+
+                return null;
+
+            }
+
+            const video = {
+
+                ...result.video,
+
+                source: "external",
+
+                manualSchedulingOnly: true,
+
+                allowAutomaticRotation: false,
+
+                rightsConfirmed: false
+
+            };
+
+            const validation = result.validation;
+
+            if (!validDuration(video)) {
+
+                validation.eligible = false;
+
+                validation.errors = [
+                    ...(validation.errors || []),
+                    "Invalid video runtime."
+                ];
+
+            }
+
+            state.selectedValidation = validation;
+
+            displayVideo(video, true);
+
+            renderExternalValidation(validation);
+
+            clearNotice();
+
+            if (!validation.eligible) {
+
+                setNotice(
+                    "This video cannot be scheduled. " +
+                    "Review the eligibility information above.",
+                    "error"
+                );
+
+                return null;
+
+            }
+
+            if (showNotification) {
+
+                notify(
+                    "External YouTube video retrieved.",
+                    "success"
+                );
+
+            }
+
+            return video;
+
+        } catch (error) {
+
+            if (generation === state.lookupGeneration) {
+
+                setNotice(
+                    error.message ||
+                    "Unable to retrieve external video.",
+                    "error"
+                );
+
+            }
+
+            return null;
+
+        } finally {
+
+            if (generation === state.lookupGeneration) {
+
+                button.disabled = false;
+
+                button.textContent = "Find Video";
+
+            }
+
+        }
 
     }
 
@@ -496,17 +993,72 @@
 
     function readForm() {
 
+        if (!state.dataAvailable) {
+
+            throw new Error(
+                "Current programming data is unavailable. " +
+                "Wait for a successful refresh."
+            );
+
+        }
+
         const id = getVideoId(
             $("manual-youtube-url").value
         );
 
-        const video = state.catalog.get(id);
+        const video = state.selectedVideo;
 
-        if (!video || Number(video.duration) <= 0) {
+        if (
+            !id ||
+            video?.id !== id ||
+            !validDuration(video)
+        ) {
 
             throw new Error(
-                "Select a valid video from the catalog."
+                "Click Find Video before previewing this program."
             );
+
+        }
+
+        const external = isExternalVideo(id);
+
+        if (external) {
+
+            if (!externalProgrammingEnabled()) {
+
+                throw new Error(
+                    "External programming is disabled."
+                );
+
+            }
+
+            if (!window.UNOTVApi?.isConnected()) {
+
+                throw new Error(
+                    "Reconnect to the administrator API."
+                );
+
+            }
+
+            if (
+                state.selectedValidation?.eligible !== true ||
+                video.embeddable !== true
+            ) {
+
+                throw new Error(
+                    "The external video has not passed eligibility validation."
+                );
+
+            }
+
+            if (!$("external-rights-confirmed").checked) {
+
+                throw new Error(
+                    "Confirm exhibition rights before scheduling " +
+                    "external programming."
+                );
+
+            }
 
         }
 
@@ -527,7 +1079,9 @@
                 .includes(repeat)
         ) {
 
-            throw new Error("Invalid repeat frequency.");
+            throw new Error(
+                "Invalid repeat frequency."
+            );
 
         }
 
@@ -544,7 +1098,11 @@
 
         }
 
-        if (endDate && endDate < startDate) {
+        if (
+            repeat !== "once" &&
+            endDate &&
+            endDate < startDate
+        ) {
 
             throw new Error(
                 "The recurrence end date cannot precede " +
@@ -557,7 +1115,7 @@
 
             throw new Error(
                 "Manual programming must remain protected " +
-                "from automatic scheduling in this version."
+                "from automatic scheduling."
             );
 
         }
@@ -569,7 +1127,7 @@
             entry => entry.id === existingId
         );
 
-        return {
+        const entry = {
 
             ...existing,
 
@@ -595,15 +1153,43 @@
 
         };
 
+        if (external) {
+
+            entry.videoSource = "external";
+
+            entry.rightsConfirmed = true;
+
+        } else {
+
+            delete entry.videoSource;
+
+            delete entry.rightsConfirmed;
+
+        }
+
+        return entry;
+
     }
 
     function formSignature(entry) {
 
         const copy = clone(entry);
 
-        delete copy.id;
+        if (!$("manual-entry-id").value) {
+            delete copy.id;
+        }
 
-        return JSON.stringify(copy);
+        const video = state.selectedVideo;
+
+        return JSON.stringify({
+
+            entry: copy,
+
+            duration: Number(video?.duration),
+
+            verifiedAt: video?.verifiedAt || null
+
+        });
 
     }
 
@@ -618,11 +1204,11 @@
         horizonEnd
     ) {
 
-        const video = state.catalog.get(
-            getVideoId(entry.youtubeUrl)
-        );
+        const id = getVideoId(entry.youtubeUrl);
 
-        if (!video) {
+        const video = findVideo(id);
+
+        if (!validDuration(video)) {
 
             throw new Error(
                 `Unavailable video in manual entry ${entry.id}.`
@@ -631,12 +1217,6 @@
         }
 
         const duration = Number(video.duration);
-
-        if (!Number.isFinite(duration) || duration <= 0) {
-
-            throw new Error("Invalid program runtime.");
-
-        }
 
         const intervals = {
 
@@ -650,9 +1230,14 @@
 
         const repeat = entry.repeat || "once";
 
-        if (!["once", ...Object.keys(intervals)].includes(repeat)) {
+        if (
+            !["once", ...Object.keys(intervals)]
+                .includes(repeat)
+        ) {
 
-            throw new Error("Unsupported recurrence.");
+            throw new Error(
+                "Unsupported recurrence."
+            );
 
         }
 
@@ -662,7 +1247,9 @@
 
         if (!Number.isFinite(cursor)) {
 
-            throw new Error("Invalid recurrence date.");
+            throw new Error(
+                "Invalid recurrence date."
+            );
 
         }
 
@@ -670,16 +1257,18 @@
 
         const occurrences = [];
 
-        // Skip older recurrence instances efficiently.
-
         if (interval) {
 
             const earliest =
-                horizonStart - duration * 1000 - 7 * 3600000;
+                horizonStart -
+                duration * 1000 -
+                7 * 3600000;
 
             const skipped = Math.max(
                 0,
-                Math.floor((earliest - cursor) / interval)
+                Math.floor(
+                    (earliest - cursor) / interval
+                )
             );
 
             cursor += skipped * interval;
@@ -695,24 +1284,27 @@
 
             iterations++;
 
-            const iso = new Date(cursor).toISOString();
+            const iso =
+                new Date(cursor).toISOString();
 
             const date = iso.slice(0, 10);
 
             const time = iso.slice(11, 16);
 
-            if (entry.endDate && date > entry.endDate) {
+            if (
+                entry.endDate &&
+                date > entry.endDate
+            ) {
 
                 break;
 
             }
 
-            const start = centralTimeToTimestamp(
-                date,
-                time
-            );
+            const start =
+                centralTimeToTimestamp(date, time);
 
-            const end = start + duration * 1000;
+            const end =
+                start + duration * 1000;
 
             if (
                 start < horizonEnd &&
@@ -736,9 +1328,7 @@
             }
 
             if (repeat === "once") {
-
                 break;
-
             }
 
             cursor += interval;
@@ -759,7 +1349,7 @@
 
 
     // ==================================================
-    // CONFLICT DETECTION
+    // CONFLICT DETECTION UTILITIES
     // ==================================================
 
     function overlaps(first, second) {
@@ -778,12 +1368,31 @@
             entry.startTime
         );
 
-        const end = entry.endDate
+        const video = findVideo(
+            getVideoId(entry.youtubeUrl)
+        );
+
+        const duration =
+            Number(video?.duration || 0) * 1000;
+
+        const recurrenceEnd = entry.endDate
             ? centralTimeToTimestamp(
                 entry.endDate,
                 "23:59"
             ) + 60000
             : first + 14 * 86400000;
+
+        const end = entry.repeat === "once"
+
+            ? first + duration + 1800000
+
+            : Math.max(
+                first + duration + 1800000,
+                Math.min(
+                    recurrenceEnd,
+                    first + 30 * 86400000
+                ) + duration
+            );
 
         return {
 
@@ -792,13 +1401,7 @@
                 first - 86400000
             ),
 
-            end: Math.max(
-                first + 86400000,
-                Math.min(
-                    end,
-                    first + 30 * 86400000
-                )
-            )
+            end
 
         };
 
@@ -824,9 +1427,61 @@
             }
         );
 
+        const enabledSeries = state.series.filter(
+            series => series.enabled !== false
+        );
+
+        let maximumDuration = 86400000;
+
+        for (const series of enabledSeries) {
+
+            if (
+                !Array.isArray(series.days) ||
+                !Array.isArray(series.airtimes)
+            ) {
+
+                throw new Error(
+                    `Unable to verify airtimes for ${series.name}.`
+                );
+
+            }
+
+            const episode = state.episodes[series.id];
+
+            if (!validDuration(episode)) {
+
+                throw new Error(
+                    `Unable to verify ${series.name} runtime.`
+                );
+
+            }
+
+            maximumDuration = Math.max(
+                maximumDuration,
+                Number(episode.duration) * 1000
+            );
+
+        }
+
         let cursor = Math.floor(
-            (start - 86400000) / 1800000
-        ) * 1800000;
+            (start - maximumDuration) / 60000
+        ) * 60000;
+
+        // Use half-hour increments when all configured
+        // flagship airtimes follow half-hour boundaries.
+
+        const halfHourGrid = enabledSeries.every(
+            series => series.airtimes.every(
+                time => /^\d{2}:(00|30)$/.test(time)
+            )
+        );
+
+        const increment =
+            halfHourGrid ? 1800000 : 60000;
+
+        cursor = Math.floor(
+            cursor / increment
+        ) * increment;
 
         while (cursor < end) {
 
@@ -842,30 +1497,30 @@
             const airtime =
                 `${get("hour")}:${get("minute")}`;
 
-            for (const series of state.series) {
+            for (const series of enabledSeries) {
 
-                if (series.enabled === false) {
-                    continue;
-                }
+                const days = series.days.map(
+                    day => String(day).toLowerCase()
+                );
 
                 if (
-                    !series.days?.includes(weekday) ||
-                    !series.airtimes?.includes(airtime)
+                    !days.includes(weekday.toLowerCase()) &&
+                    !days.includes(
+                        weekday.slice(0, 3).toLowerCase()
+                    )
                 ) {
                     continue;
                 }
 
-                const episode = state.episodes[series.id];
-
-                const duration = Number(episode?.duration);
-
-                if (!Number.isFinite(duration) || duration <= 0) {
-
-                    throw new Error(
-                        `Unable to verify ${series.name} runtime.`
-                    );
-
+                if (!series.airtimes.includes(airtime)) {
+                    continue;
                 }
+
+                const episode =
+                    state.episodes[series.id];
+
+                const duration =
+                    Number(episode.duration);
 
                 occurrences.push({
 
@@ -879,7 +1534,45 @@
 
             }
 
-            cursor += 1800000;
+            cursor += increment;
+
+        }
+
+        // Also protect actual flagship events already
+        // present in the generated schedule.
+
+        for (const event of state.schedule.programs) {
+
+            if (event.source !== "flagship") {
+                continue;
+            }
+
+            const eventStart =
+                Date.parse(event.startTime);
+
+            const eventEnd =
+                Date.parse(event.endTime);
+
+            if (
+                Number.isFinite(eventStart) &&
+                Number.isFinite(eventEnd) &&
+                eventStart < end &&
+                eventEnd > start
+            ) {
+
+                occurrences.push({
+
+                    title:
+                        event.seriesName ||
+                        event.title,
+
+                    start: eventStart,
+
+                    end: eventEnd
+
+                });
+
+            }
 
         }
 
@@ -893,6 +1586,14 @@
     // ==================================================
 
     function validateEntry(entry) {
+
+        if (!state.dataAvailable) {
+
+            throw new Error(
+                "Programming validation data is unavailable."
+            );
+
+        }
 
         const horizon = getValidationHorizon(entry);
 
@@ -908,12 +1609,43 @@
 
         const replacedPrograms = new Map();
 
+        const id = getVideoId(entry.youtubeUrl);
+
+        const video = findVideo(id);
+
         if (state.draft.settings.enabled === false) {
 
             errors.push(
-                "Manual programming is disabled in the " +
-                "current channel configuration."
+                "Manual programming is disabled."
             );
+
+        }
+
+        if (isExternalVideo(id)) {
+
+            if (!externalProgrammingEnabled()) {
+
+                errors.push(
+                    "External programming is disabled."
+                );
+
+            }
+
+            if (entry.rightsConfirmed !== true) {
+
+                errors.push(
+                    "External exhibition rights have not been confirmed."
+                );
+
+            }
+
+            if (video?.embeddable !== true) {
+
+                errors.push(
+                    "External video embedding permission is unavailable."
+                );
+
+            }
 
         }
 
@@ -959,11 +1691,12 @@
                 continue;
             }
 
-            const existingOccurrences = expandOccurrences(
-                existing,
-                horizon.start,
-                horizon.end
-            );
+            const existingOccurrences =
+                expandOccurrences(
+                    existing,
+                    horizon.start,
+                    horizon.end
+                );
 
             for (const candidate of proposed) {
 
@@ -1037,9 +1770,11 @@
 
         for (const event of state.schedule.programs) {
 
-            const start = Date.parse(event.startTime);
+            const start =
+                Date.parse(event.startTime);
 
-            const end = Date.parse(event.endTime);
+            const end =
+                Date.parse(event.endTime);
 
             if (
                 event.eventType === "video" &&
@@ -1054,8 +1789,8 @@
                     ) {
 
                         errors.push(
-                            `The proposed program overlaps ` +
-                            `the currently scheduled broadcast: ` +
+                            "The proposed program overlaps " +
+                            "the currently scheduled broadcast: " +
                             `${event.title}.`
                         );
 
@@ -1094,11 +1829,17 @@
                 if (overlaps(candidate, scheduled)) {
 
                     replacedPrograms.set(
+
                         `${event.videoId}:${event.startTime}`,
+
                         {
+
                             title: event.title,
+
                             start: scheduled.start
+
                         }
+
                     );
 
                 }
@@ -1127,6 +1868,44 @@
 
 
     // ==================================================
+    // ESTIMATE PROGRAMMING BOARD FILLER
+    // ==================================================
+
+    function estimateAirtime(entry, video) {
+
+        const duration = Number(video.duration);
+
+        const start = centralTimeToTimestamp(
+            entry.startDate,
+            entry.startTime
+        );
+
+        const end = start + duration * 1000;
+
+        const nextBoundary =
+            Math.ceil(end / 1800000) * 1800000;
+
+        const filler =
+            Math.max(0, (nextBoundary - end) / 1000);
+
+        return {
+
+            duration,
+
+            reserved: duration + filler,
+
+            filler,
+
+            end,
+
+            nextBoundary
+
+        };
+
+    }
+
+
+    // ==================================================
     // RENDER CONFLICT PREVIEW
     // ==================================================
 
@@ -1142,9 +1921,9 @@
 
         notice.replaceChildren();
 
-        const video = state.catalog.get(
-            getVideoId(entry.youtubeUrl)
-        );
+        const id = getVideoId(entry.youtubeUrl);
+
+        const video = findVideo(id);
 
         notice.appendChild(
 
@@ -1163,7 +1942,7 @@
             element(
                 "p",
                 "",
-                video.title
+                video?.title || entry.youtubeUrl
             )
 
         );
@@ -1173,10 +1952,62 @@
             element(
                 "p",
                 "",
-                `Runtime: ${formatDuration(video.duration)}`
+                isExternalVideo(id)
+                    ? "Source: External YouTube Video"
+                    : "Source: UNO Television"
             )
 
         );
+
+        if (validDuration(video)) {
+
+            const airtime =
+                estimateAirtime(entry, video);
+
+            notice.appendChild(
+
+                element(
+                    "p",
+                    "",
+                    `Runtime: ${formatDuration(video.duration)}`
+                )
+
+            );
+
+            notice.appendChild(
+
+                element(
+                    "p",
+                    "",
+                    `Estimated reserved airtime: ` +
+                    formatDuration(airtime.reserved)
+                )
+
+            );
+
+            notice.appendChild(
+
+                element(
+                    "p",
+                    "",
+                    `Estimated programming board filler: ` +
+                    formatDuration(airtime.filler)
+                )
+
+            );
+
+            notice.appendChild(
+
+                element(
+                    "p",
+                    "",
+                    `Estimated next half-hour boundary: ` +
+                    formatDateTime(airtime.nextBoundary)
+                )
+
+            );
+
+        }
 
         notice.appendChild(
 
@@ -1193,7 +2024,7 @@
             element(
                 "p",
                 "",
-                `Validation through: ` +
+                "Validation through: " +
                 formatDateTime(result.horizon.end)
             )
 
@@ -1267,9 +2098,10 @@
                     "p",
                     "",
                     "This is a local draft validation. " +
+                    "Filler airtime is an estimate. " +
                     "The Python scheduling engine must " +
-                    "validate the complete regenerated " +
-                    "schedule before publication."
+                    "validate the complete regenerated schedule " +
+                    "before publication."
                 )
 
             );
@@ -1283,14 +2115,24 @@
     // PREVIEW MANUAL PROGRAM
     // ==================================================
 
-    function previewProgram() {
+    async function previewProgram() {
 
         invalidateValidation();
 
         try {
 
-            if (!lookupVideo(false)) {
-                return;
+            const id = getVideoId(
+                $("manual-youtube-url").value
+            );
+
+            if (state.selectedVideo?.id !== id) {
+
+                const video = await lookupVideo(false);
+
+                if (!video) {
+                    return;
+                }
+
             }
 
             const entry = readForm();
@@ -1366,6 +2208,16 @@
 
             }
 
+            const id = getVideoId(entry.youtubeUrl);
+
+            if (isExternalVideo(id)) {
+
+                saveExternalVideo(
+                    state.selectedVideo
+                );
+
+            }
+
             const index = state.draft.entries.findIndex(
                 existing => existing.id === entry.id
             );
@@ -1424,9 +2276,7 @@
 
         $("manual-locked").checked = true;
 
-        $("manual-video-preview").hidden = true;
-
-        state.selectedVideo = null;
+        clearVideoSelection();
 
         clearNotice();
 
@@ -1439,7 +2289,7 @@
     // EDIT EXISTING MANUAL PROGRAM
     // ==================================================
 
-    function editProgram(id) {
+    async function editProgram(id) {
 
         const entry = state.draft.entries.find(
             item => item.id === id
@@ -1448,6 +2298,8 @@
         if (!entry) {
             return;
         }
+
+        resetForm();
 
         $("manual-entry-id").value = entry.id;
 
@@ -1471,18 +2323,25 @@
 
         $("manual-locked").checked = true;
 
-        lookupVideo(false);
+        const video = await lookupVideo(false);
 
         invalidateValidation();
 
-        setNotice(
-            "Editing manual programming draft. " +
-            "Preview your changes before saving."
-        );
+        if (video) {
+
+            setNotice(
+                "Editing manual programming draft. " +
+                "Preview your changes before saving."
+            );
+
+        }
 
         $("manual-program-form").scrollIntoView({
+
             behavior: "smooth",
+
             block: "start"
+
         });
 
     }
@@ -1497,7 +2356,9 @@
         if (!window.confirm(
             "Remove this manual program from the draft?"
         )) {
+
             return;
+
         }
 
         state.draft.entries =
@@ -1506,6 +2367,8 @@
             );
 
         state.dirty = true;
+
+        invalidateValidation();
 
         if ($("manual-entry-id").value === id) {
 
@@ -1528,7 +2391,7 @@
     // ENABLE OR DISABLE MANUAL PROGRAM
     // ==================================================
 
-    function toggleProgram(id) {
+    async function toggleProgram(id) {
 
         const entry = state.draft.entries.find(
             item => item.id === id
@@ -1540,11 +2403,40 @@
 
         if (entry.enabled === false) {
 
+            const videoId = getVideoId(entry.youtubeUrl);
+
+            // Require a fresh lookup and confirmation
+            // before enabling external programming.
+
+            if (isExternalVideo(videoId)) {
+
+                await editProgram(id);
+
+                if (
+                    state.selectedVideo?.id === videoId &&
+                    state.selectedValidation?.eligible
+                ) {
+
+                    setNotice(
+                        "Confirm exhibition rights, preview " +
+                        "the schedule and save the program " +
+                        "to enable this external broadcast."
+                    );
+
+                }
+
+                return;
+
+            }
+
             try {
 
                 const result = validateEntry({
+
                     ...entry,
+
                     enabled: true
+
                 });
 
                 if (!result.valid) {
@@ -1581,6 +2473,8 @@
 
         state.dirty = true;
 
+        invalidateValidation();
+
         renderManualPrograms();
 
         notify(
@@ -1592,14 +2486,17 @@
 
 
     // ==================================================
-    // EXPORT MANUAL SCHEDULE DRAFT
+    // JSON EXPORT UTILITIES
     // ==================================================
 
-    function exportDraft() {
+    function downloadJSON(data, filename) {
 
         const blob = new Blob(
-            [JSON.stringify(state.draft, null, 2)],
+
+            [JSON.stringify(data, null, 2)],
+
             { type: "application/json" }
+
         );
 
         const url = URL.createObjectURL(blob);
@@ -1608,7 +2505,7 @@
 
         link.href = url;
 
-        link.download = "manual_schedule.json";
+        link.download = filename;
 
         document.body.appendChild(link);
 
@@ -1617,12 +2514,55 @@
         link.remove();
 
         setTimeout(
+
             () => URL.revokeObjectURL(url),
+
             1000
+
+        );
+
+    }
+
+
+    // ==================================================
+    // EXPORT MANUAL SCHEDULE DRAFT
+    // ==================================================
+
+    function exportDraft() {
+
+        downloadJSON(
+
+            state.draft,
+
+            "manual_schedule.json"
+
         );
 
         notify(
             "Manual schedule draft exported. " +
+            "Live channel unchanged.",
+            "success"
+        );
+
+    }
+
+
+    // ==================================================
+    // EXPORT EXTERNAL VIDEO CATALOG
+    // ==================================================
+
+    function exportExternalCatalog() {
+
+        downloadJSON(
+
+            state.externalDraft,
+
+            "external_videos.json"
+
+        );
+
+        notify(
+            "External video catalog draft exported. " +
             "Live channel unchanged.",
             "success"
         );
@@ -1637,12 +2577,18 @@
     function discardDraft() {
 
         if (!window.confirm(
-            "Discard all local manual programming changes?"
+            "Discard all local manual programming " +
+            "and external catalog changes?"
         )) {
+
             return;
+
         }
 
         state.draft = clone(state.original);
+
+        state.externalDraft =
+            clone(state.externalOriginal);
 
         state.dirty = false;
 
@@ -1651,7 +2597,7 @@
         renderManualPrograms();
 
         notify(
-            "Local programming draft restored.",
+            "Local programming drafts restored.",
             "success"
         );
 
@@ -1671,30 +2617,67 @@
         const toolbar = element("div", "toolbar");
 
         const status = element(
+
             "span",
-            state.dirty ? "status-warning" : "status-muted",
+
+            state.dirty
+                ? "status-warning"
+                : "status-muted",
+
             state.dirty
                 ? "Unpublished local changes"
                 : "Published configuration loaded"
+
         );
 
         const exportButton = element(
+
             "button",
+
             "button-primary",
+
             "Export Schedule Draft"
+
         );
 
         exportButton.type = "button";
 
         exportButton.addEventListener(
+
             "click",
+
             exportDraft
+
+        );
+
+        const externalButton = element(
+
+            "button",
+
+            "button-secondary",
+
+            "Export External Catalog"
+
+        );
+
+        externalButton.type = "button";
+
+        externalButton.addEventListener(
+
+            "click",
+
+            exportExternalCatalog
+
         );
 
         const discardButton = element(
+
             "button",
+
             "button-secondary",
+
             "Discard Draft"
+
         );
 
         discardButton.type = "button";
@@ -1702,17 +2685,37 @@
         discardButton.disabled = !state.dirty;
 
         discardButton.addEventListener(
+
             "click",
+
             discardDraft
+
         );
 
         toolbar.append(
+
             status,
+
             exportButton,
+
+            externalButton,
+
             discardButton
+
         );
 
         container.appendChild(toolbar);
+
+        container.appendChild(
+
+            element(
+                "p",
+                "status-muted",
+                `External catalog: ` +
+                `${state.externalDraft.videos.length} video(s)`
+            )
+
+        );
 
         if (!state.draft.entries.length) {
 
@@ -1732,18 +2735,32 @@
 
         for (const entry of state.draft.entries) {
 
-            const video = state.catalog.get(
-                getVideoId(entry.youtubeUrl)
-            );
+            const id =
+                getVideoId(entry.youtubeUrl);
+
+            const video =
+
+                state.catalog.get(id) ||
+
+                findExternalVideo(id);
+
+            const external =
+                isExternalVideo(id);
 
             const card = element(
+
                 "div",
+
                 "manual-program-card"
+
             );
 
             const header = element(
+
                 "div",
+
                 "manual-program-header"
+
             );
 
             header.append(
@@ -1766,6 +2783,34 @@
             );
 
             card.appendChild(header);
+
+            card.appendChild(
+
+                element(
+                    "p",
+                    external
+                        ? "status-warning"
+                        : "status-muted",
+                    external
+                        ? "External YouTube Video — Manual Only"
+                        : "UNO Television"
+                )
+
+            );
+
+            if (external && video?.channelName) {
+
+                card.appendChild(
+
+                    element(
+                        "p",
+                        "",
+                        `Channel: ${video.channelName}`
+                    )
+
+                );
+
+            }
 
             card.appendChild(
 
@@ -1794,7 +2839,7 @@
                 element(
                     "p",
                     "",
-                    repeatLabel
+                    repeatLabel || "Unknown recurrence"
                 )
 
             );
@@ -1807,6 +2852,24 @@
                         "p",
                         "",
                         `Runtime: ${formatDuration(video.duration)}`
+                    )
+
+                );
+
+            }
+
+            if (external) {
+
+                card.appendChild(
+
+                    element(
+                        "p",
+                        entry.rightsConfirmed === true
+                            ? "status-success"
+                            : "status-warning",
+                        entry.rightsConfirmed === true
+                            ? "Exhibition rights confirmed"
+                            : "Exhibition rights not confirmed"
                     )
 
                 );
@@ -1830,61 +2893,95 @@
             if (entry.notes) {
 
                 card.appendChild(
-                    element("p", "", entry.notes)
+
+                    element(
+                        "p",
+                        "",
+                        entry.notes
+                    )
+
                 );
 
             }
 
             const actions = element(
+
                 "div",
+
                 "form-actions"
+
             );
 
             const edit = element(
+
                 "button",
+
                 "button-secondary",
+
                 "Edit"
+
             );
 
             edit.type = "button";
 
             edit.addEventListener(
+
                 "click",
+
                 () => editProgram(entry.id)
+
             );
 
             const toggle = element(
+
                 "button",
+
                 "button-secondary",
+
                 entry.enabled === false
                     ? "Enable"
                     : "Disable"
+
             );
 
             toggle.type = "button";
 
             toggle.addEventListener(
+
                 "click",
+
                 () => toggleProgram(entry.id)
+
             );
 
             const remove = element(
+
                 "button",
+
                 "button-danger",
+
                 "Remove"
+
             );
 
             remove.type = "button";
 
             remove.addEventListener(
+
                 "click",
+
                 () => removeProgram(entry.id)
+
             );
 
             actions.append(
+
                 edit,
+
                 toggle,
+
                 remove
+
             );
 
             card.appendChild(actions);
@@ -1901,6 +2998,12 @@
     // ==================================================
 
     async function refreshValidationData() {
+
+        if (state.refreshing) {
+            return;
+        }
+
+        state.refreshing = true;
 
         try {
 
@@ -1934,6 +3037,30 @@
 
             }
 
+            const previous = JSON.stringify([
+
+                state.schedule,
+
+                [...state.catalog.values()],
+
+                state.series,
+
+                state.episodes
+
+            ]);
+
+            const incoming = JSON.stringify([
+
+                schedule,
+
+                catalog.videos,
+
+                series.series,
+
+                episodes.episodes
+
+            ]);
+
             state.schedule = schedule;
 
             state.series = series.series;
@@ -1941,20 +3068,90 @@
             state.episodes = episodes.episodes;
 
             state.catalog = new Map(
+
                 catalog.videos.map(video => [
+
                     video.id,
+
                     video
+
                 ])
+
             );
 
-            invalidateValidation();
+            state.dataAvailable = true;
+
+            if (previous !== incoming) {
+
+                const selectedId =
+                    state.selectedVideo?.id;
+
+                if (
+                    selectedId &&
+                    state.catalog.has(selectedId)
+                ) {
+
+                    clearVideoSelection();
+
+                    setNotice(
+                        "The programming catalog changed. " +
+                        "Click Find Video again before saving."
+                    );
+
+                }
+
+                invalidateValidation();
+
+            }
+
+            // Local manual and external drafts are
+            // intentionally preserved during refreshes.
 
         } catch (error) {
 
+            state.dataAvailable = false;
+
+            invalidateValidation();
+
             console.warn(
+
                 "[UNO TV MANUAL]",
+
                 "Validation data refresh failed.",
+
                 error
+
+            );
+
+        } finally {
+
+            state.refreshing = false;
+
+        }
+
+    }
+
+
+    // ==================================================
+    // API CONNECTION CHANGES
+    // ==================================================
+
+    function handleAPIStatus(event) {
+
+        updateExternalNotice();
+
+        if (
+            !event.detail?.connected &&
+            state.selectedVideo &&
+            isExternalVideo(state.selectedVideo.id)
+        ) {
+
+            clearVideoSelection();
+
+            setNotice(
+                "Administrator API disconnected. " +
+                "Reconnect and retrieve the external video again.",
+                "warning"
             );
 
         }
@@ -1974,28 +3171,41 @@
 
         state.initialized = true;
 
+        $("lookup-video").disabled = true;
+
+        $("preview-manual-program").disabled = true;
+
+        $("save-manual-program").disabled = true;
+
         try {
 
             await loadProgrammingData();
 
             $("lookup-video").addEventListener(
+
                 "click",
+
                 () => lookupVideo(true)
+
             );
 
             $("preview-manual-program").addEventListener(
+
                 "click",
+
                 previewProgram
+
             );
 
             $("manual-program-form").addEventListener(
+
                 "submit",
+
                 saveProgram
+
             );
 
             const fields = [
-
-                "manual-youtube-url",
 
                 "manual-start-date",
 
@@ -2007,28 +3217,44 @@
 
                 "manual-notes",
 
-                "manual-locked"
+                "manual-locked",
+
+                "external-rights-confirmed"
 
             ];
 
             for (const id of fields) {
 
                 $(id).addEventListener(
+
                     "input",
+
                     invalidateValidation
+
+                );
+
+                $(id).addEventListener(
+
+                    "change",
+
+                    invalidateValidation
+
                 );
 
             }
 
             $("manual-youtube-url").addEventListener(
+
                 "input",
+
                 () => {
 
-                    state.selectedVideo = null;
+                    clearVideoSelection();
 
-                    $("manual-video-preview").hidden = true;
+                    clearNotice();
 
                 }
+
             );
 
             $("manual-locked").checked = true;
@@ -2038,17 +3264,46 @@
             $("save-manual-program").textContent =
                 "Save Program Draft";
 
+            $("lookup-video").disabled = false;
+
+            $("preview-manual-program").disabled = false;
+
+            clearExternalPreview();
+
             invalidateValidation();
 
             renderManualPrograms();
 
-            setInterval(
-                refreshValidationData,
-                60000
+            updateExternalNotice();
+
+            window.addEventListener(
+
+                "uno-tv-api-status",
+
+                handleAPIStatus
+
             );
 
             window.addEventListener(
+
+                "online",
+
+                refreshValidationData
+
+            );
+
+            setInterval(
+
+                refreshValidationData,
+
+                60000
+
+            );
+
+            window.addEventListener(
+
                 "beforeunload",
+
                 event => {
 
                     if (state.dirty) {
@@ -2060,33 +3315,74 @@
                     }
 
                 }
+
             );
 
             console.log(
-                "[UNO TV MANUAL] Manual scheduling initialized."
+
+                "[UNO TV MANUAL] " +
+
+                "Version 3.1.4 initialized."
+
+            );
+
+            console.log(
+
+                "[UNO TV MANUAL] " +
+
+                "External YouTube programming supported."
+
             );
 
         } catch (error) {
 
+            state.dataAvailable = false;
+
             console.error(
+
                 "[UNO TV MANUAL]",
+
                 error
+
+            );
+
+            setNotice(
+
+                "Manual programming could not initialize: " +
+
+                error.message,
+
+                "error"
+
             );
 
             notify(
+
                 "Manual programming could not initialize.",
+
                 "error"
+
             );
 
         }
 
     }
 
+
+    // ==================================================
+    // START MODULE
+    // ==================================================
+
     if (document.readyState === "loading") {
 
         document.addEventListener(
+
             "DOMContentLoaded",
-            initialize
+
+            initialize,
+
+            { once: true }
+
         );
 
     } else {
@@ -2098,5 +3394,5 @@
 })();
 
 /* =====================================================
-   END OF MANUAL PROGRAMMING MANAGEMENT
+   END OF UNO TELEVISION MANUAL PROGRAMMING MANAGEMENT
    ===================================================== */
