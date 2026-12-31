@@ -1,8 +1,11 @@
 
 /* =====================================================
    UNO TELEVISION
-   VERSION 3.1.4 — MANUAL PROGRAMMING MANAGEMENT
-   WITH EXTERNAL YOUTUBE PROGRAMMING SUPPORT
+   VERSION 3.1.5 — MANUAL PROGRAMMING MANAGEMENT
+
+   External YouTube programming support
+   External video library synchronization
+   Manual programming draft management
    ===================================================== */
 
 (() => {
@@ -183,9 +186,11 @@
             !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
             !/^\d{2}:\d{2}$/.test(time)
         ) {
+
             throw new Error(
                 "Invalid broadcast date or time."
             );
+
         }
 
         const target = `${date}T${time}`;
@@ -193,9 +198,11 @@
         const naive = Date.parse(`${target}:00Z`);
 
         if (!Number.isFinite(naive)) {
+
             throw new Error(
                 "Invalid broadcast date or time."
             );
+
         }
 
         const matches = [];
@@ -296,7 +303,9 @@
                         ["embed", "live", "shorts"]
                             .includes(parts[0])
                     ) {
+
                         id = parts[1] || "";
+
                     }
 
                 }
@@ -374,6 +383,46 @@
 
     }
 
+
+    // ==================================================
+    // EXTERNAL CATALOG SYNCHRONIZATION
+    // NEW IN VERSION 3.1.5
+    // ==================================================
+
+    function emitExternalCatalogUpdate() {
+
+        if (!state.externalDraft) {
+            return;
+        }
+
+        window.dispatchEvent(
+
+            new CustomEvent(
+
+                "uno-tv-external-catalog-updated",
+
+                {
+                    detail: {
+                        catalog: clone(state.externalDraft)
+                    }
+                }
+
+            )
+
+        );
+
+        console.log(
+            "[UNO TV MANUAL]",
+            "External catalog synchronized with video library."
+        );
+
+    }
+
+
+    // ==================================================
+    // SAVE EXTERNAL VIDEO METADATA
+    // ==================================================
+
     function saveExternalVideo(video) {
 
         const record = {
@@ -406,6 +455,10 @@
 
         state.externalDraft.updatedAt =
             new Date().toISOString();
+
+        // Notify the Video Library immediately.
+
+        emitExternalCatalogUpdate();
 
     }
 
@@ -633,7 +686,9 @@
                 "API connected. Paste a YouTube link from " +
                 "any eligible channel and click Find Video. " +
                 "External programming is manual-only and " +
-                "requires exhibition rights confirmation.";
+                "requires exhibition rights confirmation. " +
+                "Saved external videos will automatically " +
+                "appear in the Video Library.";
 
         } else {
 
@@ -679,7 +734,13 @@
                 : "Publication date unavailable";
 
         $("manual-video-channel").textContent =
-            video.channelName || "UNO Television";
+            video.channelName ||
+            video.channelTitle ||
+            (
+                external
+                    ? "External YouTube Channel"
+                    : "UNO Television"
+            );
 
         $("manual-video-channel").hidden = false;
 
@@ -812,8 +873,9 @@
 
         }
 
+
         // ----------------------------------------------
-        // FIRST CHECK THE UNO TELEVISION CATALOG
+        // CHECK UNO TELEVISION CATALOG
         // ----------------------------------------------
 
         const internalVideo = state.catalog.get(id);
@@ -848,7 +910,7 @@
 
 
         // ----------------------------------------------
-        // EXTERNAL PROGRAMMING
+        // CHECK EXTERNAL PROGRAMMING
         // ----------------------------------------------
 
         if (!externalProgrammingEnabled()) {
@@ -1467,9 +1529,6 @@
             (start - maximumDuration) / 60000
         ) * 60000;
 
-        // Use half-hour increments when all configured
-        // flagship airtimes follow half-hour boundaries.
-
         const halfHourGrid = enabledSeries.every(
             series => series.airtimes.every(
                 time => /^\d{2}:(00|30)$/.test(time)
@@ -1509,7 +1568,9 @@
                         weekday.slice(0, 3).toLowerCase()
                     )
                 ) {
+
                     continue;
+
                 }
 
                 if (!series.airtimes.includes(airtime)) {
@@ -1538,8 +1599,9 @@
 
         }
 
-        // Also protect actual flagship events already
-        // present in the generated schedule.
+
+        // Protect flagship events already present
+        // in the generated programming schedule.
 
         for (const event of state.schedule.programs) {
 
@@ -1688,7 +1750,9 @@
                 existing.id === entry.id ||
                 existing.enabled === false
             ) {
+
                 continue;
+
             }
 
             const existingOccurrences =
@@ -1815,7 +1879,9 @@
                     !["automatic", "supplemental"]
                         .includes(event.source)
                 ) {
+
                     continue;
+
                 }
 
                 const scheduled = {
@@ -2210,13 +2276,7 @@
 
             const id = getVideoId(entry.youtubeUrl);
 
-            if (isExternalVideo(id)) {
-
-                saveExternalVideo(
-                    state.selectedVideo
-                );
-
-            }
+            const external = isExternalVideo(id);
 
             const index = state.draft.entries.findIndex(
                 existing => existing.id === entry.id
@@ -2234,14 +2294,34 @@
 
             state.dirty = true;
 
+            if (external) {
+
+                // Save external metadata and synchronize
+                // the Video Library.
+
+                saveExternalVideo(
+                    state.selectedVideo
+                );
+
+            }
+
             renderManualPrograms();
 
             resetForm();
 
             notify(
-                "Program saved to local draft. " +
-                "Live schedule unchanged.",
+
+                external
+
+                    ? "External program saved to draft and " +
+                      "added to the Video Library. " +
+                      "Live schedule unchanged."
+
+                    : "Program saved to local draft. " +
+                      "Live schedule unchanged.",
+
                 "success"
+
             );
 
         } catch (error) {
@@ -2376,6 +2456,10 @@
 
         }
 
+        // External video metadata is intentionally retained.
+        // Removing a broadcast does not remove its video
+        // from the reusable external catalog.
+
         renderManualPrograms();
 
         notify(
@@ -2404,9 +2488,6 @@
         if (entry.enabled === false) {
 
             const videoId = getVideoId(entry.youtubeUrl);
-
-            // Require a fresh lookup and confirmation
-            // before enabling external programming.
 
             if (isExternalVideo(videoId)) {
 
@@ -2572,6 +2653,7 @@
 
     // ==================================================
     // DISCARD LOCAL CHANGES
+    // UPDATED IN VERSION 3.1.5
     // ==================================================
 
     function discardDraft() {
@@ -2595,6 +2677,11 @@
         resetForm();
 
         renderManualPrograms();
+
+        // Restore the Video Library to the original
+        // published external catalog.
+
+        emitExternalCatalogUpdate();
 
         notify(
             "Local programming drafts restored.",
@@ -3276,6 +3363,19 @@
 
             updateExternalNotice();
 
+
+            // ------------------------------------------
+            // INITIAL EXTERNAL CATALOG SYNCHRONIZATION
+            // NEW IN VERSION 3.1.5
+            // ------------------------------------------
+
+            emitExternalCatalogUpdate();
+
+
+            // ------------------------------------------
+            // CONNECTION AND REFRESH EVENTS
+            // ------------------------------------------
+
             window.addEventListener(
 
                 "uno-tv-api-status",
@@ -3300,6 +3400,11 @@
 
             );
 
+
+            // ------------------------------------------
+            // UNSAVED DRAFT PROTECTION
+            // ------------------------------------------
+
             window.addEventListener(
 
                 "beforeunload",
@@ -3318,11 +3423,16 @@
 
             );
 
+
+            // ------------------------------------------
+            // INITIALIZATION CONFIRMATION
+            // ------------------------------------------
+
             console.log(
 
                 "[UNO TV MANUAL] " +
 
-                "Version 3.1.4 initialized."
+                "Version 3.1.5 initialized."
 
             );
 
@@ -3331,6 +3441,14 @@
                 "[UNO TV MANUAL] " +
 
                 "External YouTube programming supported."
+
+            );
+
+            console.log(
+
+                "[UNO TV MANUAL] " +
+
+                "External video library synchronization enabled."
 
             );
 
@@ -3395,4 +3513,5 @@
 
 /* =====================================================
    END OF UNO TELEVISION MANUAL PROGRAMMING MANAGEMENT
+   VERSION 3.1.5
    ===================================================== */
