@@ -21,49 +21,127 @@ jobs:
 
     steps:
 
+      # ================================================
+      # CHECKOUT DEVELOPMENT BRANCH
+      # ================================================
+
       - name: Checkout V3 development
         uses: actions/checkout@v4
         with:
           ref: v3-development
           persist-credentials: false
 
+
+      # ================================================
+      # CONFIGURE PYTHON
+      # ================================================
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
+
+      # ================================================
+      # INSTALL PROJECT DEPENDENCIES
+      # ================================================
+
       - name: Install project dependencies
         run: |
           if [ -f requirements.txt ]; then
+
             python -m pip install -r requirements.txt
+
           elif [ -f scripts/requirements.txt ]; then
+
             python -m pip install -r scripts/requirements.txt
+
           fi
+
+
+      # ================================================
+      # PREPARE VALIDATION DIRECTORY
+      # ================================================
+
+      - name: Prepare validation results directory
+        run: |
+          mkdir -p validation-results
+
+          echo "Validation results directory prepared."
+
+
+      # ================================================
+      # VERIFY REQUIRED SCHEDULING FILES
+      # ================================================
 
       - name: Verify required scheduling files
         run: |
           required_files=(
+
+            # Python scheduling engine
             scripts/generate_schedule.py
             scripts/schedule_history.py
             scripts/schedule_optimizer.py
             scripts/production_dates.py
+
+            # Automated testing
+            scripts/test_external_programming.py
+
+            # Broadcast configuration
             config.json
             broadcast_clock.json
+
+            # Programming configuration
             series.json
             latest_episodes.json
             manual_schedule.json
+
+            # Video catalogs
             external_videos.json
             videos.json
           )
 
+          missing=0
+
+          echo "UNO TV V3 SCHEDULING FILE VALIDATION"
+          echo "==================================="
+
           for file in "${required_files[@]}"; do
-            if [ ! -s "$file" ]; then
-              echo "Missing or empty file: $file"
-              exit 1
+
+            if [ ! -f "$file" ]; then
+
+              echo "MISSING: $file"
+              missing=$((missing + 1))
+
+            elif [ ! -s "$file" ]; then
+
+              echo "EMPTY: $file"
+              missing=$((missing + 1))
+
+            else
+
+              echo "OK: $file"
+
             fi
 
-            echo "OK: $file"
           done
+
+          if [ "$missing" -gt 0 ]; then
+
+            echo ""
+            echo "Validation failed: $missing missing or empty files."
+
+            exit 1
+
+          fi
+
+          echo ""
+          echo "All required scheduling files are present."
+
+
+      # ================================================
+      # VALIDATE PYTHON SYNTAX
+      # ================================================
 
       - name: Validate Python syntax
         run: |
@@ -71,37 +149,128 @@ jobs:
 
           echo "Python syntax validation passed."
 
+
+      # ================================================
+      # RUN EXTERNAL PROGRAMMING AUTOMATED TESTS
+      # ================================================
+
+      - name: Run external programming automated tests
+        id: external_tests
+        shell: bash
+        run: |
+          set -o pipefail
+
+          echo "UNO TV EXTERNAL PROGRAMMING TESTS"
+          echo "================================="
+
+          python scripts/test_external_programming.py \
+            2>&1 | tee validation-results/external-programming-tests.txt
+
+          echo ""
+          echo "External programming automated tests passed."
+
+
+      # ================================================
+      # VALIDATE JSON CONFIGURATION
+      # ================================================
+
       - name: Validate JSON configuration
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
 
-          for path in sorted(Path(".").glob("*.json")):
-              with path.open(encoding="utf-8") as handle:
-                  json.load(handle)
+          print("UNO TV JSON VALIDATION")
+          print("======================")
 
-              print(f"OK: {path.name}")
+          files = sorted(Path(".").glob("*.json"))
+
+          errors = []
+
+          for path in files:
+
+              try:
+
+                  with path.open(encoding="utf-8") as handle:
+                      json.load(handle)
+
+                  print(f"OK: {path.name}")
+
+              except Exception as error:
+
+                  errors.append(path.name)
+
+                  print(f"ERROR: {path.name}: {error}")
+
+          if errors:
+
+              raise SystemExit(
+                  f"JSON validation failed for {len(errors)} file(s)."
+              )
+
+          print("")
+          print(f"Successfully validated {len(files)} JSON files.")
           PY
+
+
+      # ================================================
+      # PRESERVE ORIGINAL SCHEDULE FOR COMPARISON
+      # ================================================
 
       - name: Preserve original schedule for comparison
         run: |
-          mkdir -p validation-results
-
           if [ -f schedule.json ]; then
+
             cp schedule.json \
               validation-results/original-schedule.json
+
+            echo "Original schedule preserved."
+
+          else
+
+            echo "No previous schedule available."
+
           fi
 
+
+      # ================================================
+      # GENERATE DEVELOPMENT SCHEDULE
+      # ================================================
+
       - name: Generate development schedule
+        id: generate_schedule
         shell: bash
         run: |
           set -o pipefail
 
+          echo "GENERATING UNO TV V3 DEVELOPMENT SCHEDULE"
+          echo "=========================================="
+
           python scripts/generate_schedule.py \
             2>&1 | tee validation-results/generation-log.txt
 
+          echo ""
+          echo "Development schedule generation completed."
+
+
+      # ================================================
+      # SAVE GENERATED SCHEDULE
+      # ================================================
+
+      - name: Save generated schedule
+        run: |
+          cp schedule.json \
+            validation-results/generated-schedule.json
+
+          echo "Generated schedule saved to validation results."
+
+
+      # ================================================
+      # INDEPENDENT SCHEDULE VALIDATION
+      # ================================================
+
       - name: Independently validate generated schedule
+        id: independent_validation
         run: |
           python - <<'PY'
           import json
@@ -109,37 +278,66 @@ jobs:
           from pathlib import Path
 
           def load(filename):
+
               return json.loads(
-                  Path(filename).read_text(encoding="utf-8")
+                  Path(filename).read_text(
+                      encoding="utf-8"
+                  )
               )
 
           def timestamp(value):
+
               result = datetime.fromisoformat(
                   value.replace("Z", "+00:00")
               )
+
               if result.tzinfo is None:
-                  raise RuntimeError("Timezone missing")
+
+                  raise RuntimeError(
+                      "Timezone missing."
+                  )
+
               return result.astimezone(timezone.utc)
 
+
+          # ============================================
+          # LOAD GENERATED PROGRAMMING DATA
+          # ============================================
+
           schedule = load("schedule.json")
+
           internal = load("videos.json")
+
           external = load("external_videos.json")
+
           manual = load("manual_schedule.json")
 
           events = schedule.get("programs", [])
 
           if not events:
-              raise RuntimeError("Generated schedule is empty.")
 
-          internal_ids = {
-              video["id"]
+              raise RuntimeError(
+                  "Generated schedule is empty."
+              )
+
+          generated_at = timestamp(
+              schedule["generatedAt"]
+          )
+
+          internal_by_id = {
+              video["id"]: video
               for video in internal["videos"]
           }
 
-          external_ids = {
-              video["id"]
+          internal_ids = set(internal_by_id)
+
+          external_by_id = {
+              video["id"]: video
               for video in external["videos"]
-          } - internal_ids
+              if video["id"] not in internal_ids
+          }
+
+          external_ids = set(external_by_id)
 
           manual_ids = {
               entry["id"]
@@ -147,134 +345,411 @@ jobs:
               if entry.get("enabled", True)
           }
 
+
+          # ============================================
+          # INITIALIZE VALIDATION COUNTERS
+          # ============================================
+
           previous_end = None
 
           gaps = 0
+
           overlaps = 0
+
           external_count = 0
+
           external_rotation = 0
+
+          external_automatic = 0
+
+          external_supplemental = 0
+
+          external_flagship = 0
+
+          external_seconds = 0
+
           filler_seconds = 0
+
           total_seconds = 0
+
+          video_count = 0
+
+          filler_count = 0
+
+
+          # ============================================
+          # VALIDATE EVERY SCHEDULED EVENT
+          # ============================================
 
           for event in events:
 
               start = timestamp(event["startTime"])
+
               end = timestamp(event["endTime"])
 
               duration = (end - start).total_seconds()
 
               if duration <= 0:
-                  raise RuntimeError("Invalid event duration.")
+
+                  raise RuntimeError(
+                      "Invalid event duration."
+                  )
 
               if duration != event["duration"]:
-                  raise RuntimeError("Duration mismatch.")
+
+                  raise RuntimeError(
+                      "Duration mismatch."
+                  )
+
+
+              # ----------------------------------------
+              # CHECK TIMELINE CONTINUITY
+              # ----------------------------------------
 
               if previous_end is not None:
 
                   if start > previous_end:
+
                       gaps += 1
 
                   elif start < previous_end:
+
                       overlaps += 1
+
+
+              # ----------------------------------------
+              # VIDEO PROGRAMMING VALIDATION
+              # ----------------------------------------
 
               if event["eventType"] == "video":
 
+                  video_count += 1
+
                   video_id = event["videoId"]
+
+                  source = event.get("source")
+
+                  if source not in {
+                      "manual",
+                      "automatic",
+                      "supplemental",
+                      "flagship"
+                  }:
+
+                      raise RuntimeError(
+                          f"Invalid programming source: {source}"
+                      )
+
+
+                  # ------------------------------------
+                  # EXTERNAL PROGRAMMING
+                  # ------------------------------------
 
                   if video_id in external_ids:
 
                       external_count += 1
 
-                      if event["source"] != "manual":
+                      external_seconds += duration
+
+                      video = external_by_id[video_id]
+
+                      if source != "manual":
+
                           external_rotation += 1
 
+                      if source == "automatic":
+
+                          external_automatic += 1
+
+                      if source == "supplemental":
+
+                          external_supplemental += 1
+
+                      if source == "flagship":
+
+                          external_flagship += 1
+
                       if event.get("videoSource") != "external":
+
                           raise RuntimeError(
                               "External source label missing."
                           )
 
                       if event.get("rightsConfirmed") is not True:
+
                           raise RuntimeError(
                               "External rights confirmation missing."
                           )
 
+                      if video.get("rightsConfirmed") is not True:
+
+                          raise RuntimeError(
+                              "External catalog rights missing."
+                          )
+
+                      if video.get("embeddable") is not True:
+
+                          raise RuntimeError(
+                              "External video is not embeddable."
+                          )
+
+                      if video.get("manualSchedulingOnly") is not True:
+
+                          raise RuntimeError(
+                              "External video is not manual-only."
+                          )
+
+                      if video.get("allowAutomaticRotation") is not False:
+
+                          raise RuntimeError(
+                              "External automatic rotation is enabled."
+                          )
+
+                      if int(video["duration"]) != event["duration"]:
+
+                          raise RuntimeError(
+                              "External video runtime mismatch."
+                          )
+
+                      if not event.get("manualId"):
+
+                          raise RuntimeError(
+                              "External manual ID missing."
+                          )
+
                       if (
-                          start >= timestamp(schedule["generatedAt"])
+                          start >= generated_at
                           and event.get("manualId") not in manual_ids
                       ):
+
                           raise RuntimeError(
                               "External manual entry missing."
                           )
 
-                  elif video_id not in internal_ids:
+
+                  # ------------------------------------
+                  # INTERNAL UNO TV PROGRAMMING
+                  # ------------------------------------
+
+                  elif video_id in internal_ids:
+
+                      video = internal_by_id[video_id]
+
+                      if event.get("videoSource") == "external":
+
+                          raise RuntimeError(
+                              "Unexpected external source label."
+                          )
+
+                      if int(video["duration"]) != event["duration"]:
+
+                          raise RuntimeError(
+                              "Internal video runtime mismatch."
+                          )
+
+
+                  # ------------------------------------
+                  # UNKNOWN VIDEO
+                  # ------------------------------------
+
+                  else:
 
                       raise RuntimeError(
                           f"Unknown video ID: {video_id}"
                       )
 
-                  elif event.get("videoSource") == "external":
 
-                      raise RuntimeError(
-                          "Unexpected external source label."
-                      )
+              # ----------------------------------------
+              # PROGRAMMING BOARD FILLER
+              # ----------------------------------------
 
               elif event["eventType"] == "filler":
 
+                  filler_count += 1
+
                   if event.get("videoId") is not None:
-                      raise RuntimeError("Invalid filler video ID.")
+
+                      raise RuntimeError(
+                          "Invalid filler video ID."
+                      )
 
                   filler_seconds += duration
 
+
+              # ----------------------------------------
+              # UNKNOWN EVENT TYPE
+              # ----------------------------------------
+
               else:
-                  raise RuntimeError("Unknown event type.")
+
+                  raise RuntimeError(
+                      "Unknown event type."
+                  )
 
               total_seconds += duration
 
               previous_end = end
 
+
+          # ============================================
+          # VALIDATE SCHEDULE BOUNDARIES
+          # ============================================
+
           if timestamp(events[0]["startTime"]) != timestamp(
               schedule["scheduleStart"]
           ):
-              raise RuntimeError("Schedule start mismatch.")
+
+              raise RuntimeError(
+                  "Schedule start mismatch."
+              )
 
           if timestamp(events[-1]["endTime"]) != timestamp(
               schedule["scheduleEnd"]
           ):
-              raise RuntimeError("Schedule end mismatch.")
+
+              raise RuntimeError(
+                  "Schedule end mismatch."
+              )
+
+          if total_seconds <= 0:
+
+              raise RuntimeError(
+                  "Schedule has no valid airtime."
+              )
+
+          if not (
+              timestamp(schedule["scheduleStart"])
+              <= generated_at
+              < timestamp(schedule["scheduleEnd"])
+          ):
+
+              raise RuntimeError(
+                  "Schedule does not cover its generation time."
+              )
+
+
+          # ============================================
+          # CALCULATE PROGRAMMING STATISTICS
+          # ============================================
+
+          programming_seconds = (
+              total_seconds - filler_seconds
+          )
+
+          filler_percentage = round(
+              filler_seconds / total_seconds * 100,
+              2
+          )
+
+          programming_percentage = round(
+              programming_seconds / total_seconds * 100,
+              2
+          )
 
           report = {
+
               "version": schedule.get("version"),
+
               "totalEvents": len(events),
+
+              "videoEvents": video_count,
+
+              "fillerEvents": filler_count,
+
               "scheduleGaps": gaps,
+
               "scheduleOverlaps": overlaps,
+
+              "internalCatalogSize": len(internal_ids),
+
+              "externalCatalogSize": len(external_ids),
+
               "externalPrograms": external_count,
+
               "externalAutomaticRotation": external_rotation,
+
+              "externalAutomaticEvents": external_automatic,
+
+              "externalSupplementalEvents": external_supplemental,
+
+              "externalFlagshipEvents": external_flagship,
+
+              "externalAirtimeSeconds": external_seconds,
+
               "totalAirtimeSeconds": total_seconds,
+
+              "programmingAirtimeSeconds": programming_seconds,
+
               "fillerAirtimeSeconds": filler_seconds,
-              "fillerPercentage": round(
-                  filler_seconds / total_seconds * 100, 2
-              )
+
+              "fillerPercentage": filler_percentage,
+
+              "programmingPercentage": programming_percentage
+
           }
 
-          print(json.dumps(report, indent=2))
+          print("")
+          print("UNO TV INDEPENDENT VALIDATION REPORT")
+          print("====================================")
+          print("")
+
+          print(
+              json.dumps(
+                  report,
+                  indent=2
+              )
+          )
 
           Path(
               "validation-results/validation-report.json"
           ).write_text(
-              json.dumps(report, indent=2),
+
+              json.dumps(
+                  report,
+                  indent=2
+              ),
+
               encoding="utf-8"
+
           )
 
-          if gaps or overlaps or external_rotation:
-              raise RuntimeError("Schedule validation failed.")
 
+          # ============================================
+          # ENFORCE FINAL VALIDATION
+          # ============================================
+
+          if gaps:
+
+              raise RuntimeError(
+                  f"Schedule contains {gaps} gap(s)."
+              )
+
+          if overlaps:
+
+              raise RuntimeError(
+                  f"Schedule contains {overlaps} overlap(s)."
+              )
+
+          if external_rotation:
+
+              raise RuntimeError(
+                  "External video entered a prohibited rotation."
+              )
+
+          print("")
+          print("Schedule gaps: 0")
+          print("Schedule overlaps: 0")
+          print("External automatic events: 0")
+          print("External supplemental events: 0")
+          print("External flagship events: 0")
+          print("")
           print("Independent schedule validation passed.")
           PY
 
-      - name: Save generated schedule
-        run: |
-          cp schedule.json \
-            validation-results/generated-schedule.json
+
+      # ================================================
+      # UPLOAD VALIDATION RESULTS
+      # ================================================
 
       - name: Upload validation results
         if: always()
@@ -285,21 +760,226 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
+
+      # ================================================
+      # WRITE VALIDATION SUMMARY
+      # ================================================
+
       - name: Write validation summary
+        if: always()
+        env:
+          TEST_OUTCOME: ${{ steps.external_tests.outcome }}
+          GENERATION_OUTCOME: ${{ steps.generate_schedule.outcome }}
+          VALIDATION_OUTCOME: ${{ steps.independent_validation.outcome }}
         run: |
           {
             echo "## UNO Television V3 Scheduling Validation"
             echo ""
-            echo "Baseline scheduling validation passed."
+            echo "### Validation results"
             echo ""
-            echo "- Python syntax verified"
-            echo "- JSON configuration verified"
-            echo "- Development schedule generated"
-            echo "- Timeline continuity checked"
-            echo "- External automatic rotation prohibited"
+            echo "| Component | Result |"
+            echo "|---|---|"
+            echo "| External programming automated tests | $TEST_OUTCOME |"
+            echo "| Development schedule generation | $GENERATION_OUTCOME |"
+            echo "| Independent schedule validation | $VALIDATION_OUTCOME |"
             echo ""
-            echo "No repository files were committed."
-            echo "No GitHub Pages deployment was performed."
+            echo "### Automated test coverage"
             echo ""
-            echo "Download the validation artifact for detailed results."
+            echo "- External catalog configuration"
+            echo "- External video eligibility"
+            echo "- Manual scheduling and recurrence"
+            echo "- Flagship conflict handling"
+            echo "- Automatic rotation protection"
+            echo "- Schedule preservation and history"
+            echo "- Schedule continuity"
+            echo ""
           } >> "$GITHUB_STEP_SUMMARY"
+
+          python - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          summary = Path(
+              os.environ["GITHUB_STEP_SUMMARY"]
+          )
+
+          tests = Path(
+              "validation-results/external-programming-tests.txt"
+          )
+
+          report = Path(
+              "validation-results/validation-report.json"
+          )
+
+          with summary.open(
+              "a",
+              encoding="utf-8"
+          ) as handle:
+
+              if tests.exists():
+
+                  content = tests.read_text(
+                      encoding="utf-8"
+                  )
+
+                  match = re.search(
+                      r"Ran (\d+) tests? in ([\d.]+)s",
+                      content
+                  )
+
+                  handle.write(
+                      "### Automated testing statistics\n\n"
+                  )
+
+                  if match:
+
+                      handle.write(
+                          f"- Tests executed: {match.group(1)}\n"
+                      )
+
+                      handle.write(
+                          f"- Test execution time: {match.group(2)} seconds\n"
+                      )
+
+                  outcome = os.environ.get(
+                      "TEST_OUTCOME",
+                      "unknown"
+                  )
+
+                  handle.write(
+                      f"- Test outcome: {outcome}\n\n"
+                  )
+
+              if report.exists():
+
+                  data = json.loads(
+                      report.read_text(
+                          encoding="utf-8"
+                      )
+                  )
+
+                  handle.write(
+                      "### Broadcast scheduling statistics\n\n"
+                  )
+
+                  handle.write(
+                      "| Metric | Value |\n"
+                  )
+
+                  handle.write(
+                      "|---|---:|\n"
+                  )
+
+                  metrics = [
+
+                      (
+                          "Schedule version",
+                          data["version"]
+                      ),
+
+                      (
+                          "Total events",
+                          data["totalEvents"]
+                      ),
+
+                      (
+                          "Video events",
+                          data["videoEvents"]
+                      ),
+
+                      (
+                          "Filler events",
+                          data["fillerEvents"]
+                      ),
+
+                      (
+                          "Schedule gaps",
+                          data["scheduleGaps"]
+                      ),
+
+                      (
+                          "Schedule overlaps",
+                          data["scheduleOverlaps"]
+                      ),
+
+                      (
+                          "External programs",
+                          data["externalPrograms"]
+                      ),
+
+                      (
+                          "Prohibited external rotation",
+                          data["externalAutomaticRotation"]
+                      ),
+
+                      (
+                          "Programming airtime",
+                          f"{data['programmingPercentage']}%"
+                      ),
+
+                      (
+                          "Filler airtime",
+                          f"{data['fillerPercentage']}%"
+                      )
+
+                  ]
+
+                  for label, value in metrics:
+
+                      handle.write(
+                          f"| {label} | {value} |\n"
+                      )
+
+                  handle.write("\n")
+
+              handle.write(
+                  "### Validation artifacts\n\n"
+              )
+
+              handle.write(
+                  "Available files depend on which validation steps completed.\n\n"
+              )
+
+              handle.write(
+                  "- external-programming-tests.txt\n"
+              )
+
+              handle.write(
+                  "- original-schedule.json\n"
+              )
+
+              handle.write(
+                  "- generated-schedule.json\n"
+              )
+
+              handle.write(
+                  "- generation-log.txt\n"
+              )
+
+              handle.write(
+                  "- validation-report.json\n\n"
+              )
+
+              handle.write(
+                  "### Production protection\n\n"
+              )
+
+              handle.write(
+                  "- No repository files were committed.\n"
+              )
+
+              handle.write(
+                  "- No production schedule was modified by this job.\n"
+              )
+
+              handle.write(
+                  "- No GitHub Pages deployment was performed by this job.\n"
+              )
+
+              handle.write(
+                  "- No YouTube API credentials are required for the synthetic tests.\n"
+              )
+
+          PY
