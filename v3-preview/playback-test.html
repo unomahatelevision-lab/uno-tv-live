@@ -1,0 +1,1426 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <meta
+        name="referrer"
+        content="strict-origin-when-cross-origin"
+    >
+
+    <meta name="theme-color" content="#151515">
+
+    <title>UNO Television | Broadcast Playback Testing</title>
+
+    <style>
+
+        :root {
+            color-scheme: dark;
+            --background: #101010;
+            --panel: #191919;
+            --border: #333333;
+            --text: #ffffff;
+            --muted: #aaaaaa;
+            --accent: #d71920;
+            --success: #55c98b;
+            --warning: #e9b65d;
+            --error: #ff6464;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 14px;
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+        }
+
+        header {
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--border);
+            background: var(--panel);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        header h1 {
+            font-size: 24px;
+            margin: 0 0 6px;
+        }
+
+        header p {
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .environment-label {
+            color: var(--warning);
+            border: 1px solid var(--warning);
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        main {
+            max-width: 1600px;
+            margin: auto;
+            padding: 24px;
+        }
+
+        .notice {
+            background: #211d16;
+            border: 1px solid #59472a;
+            border-left: 4px solid var(--warning);
+            padding: 16px;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 24px;
+            min-width: 0;
+        }
+
+        .panel h2 {
+            margin: 0 0 18px;
+            font-size: 18px;
+        }
+
+        .panel h3 {
+            font-size: 15px;
+            margin: 20px 0 12px;
+        }
+
+        .description {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        /* ==========================================
+           BROADCAST PREVIEW
+           ========================================== */
+
+        #broadcast-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #000000;
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        #player-container,
+        #player,
+        #player-container iframe,
+        #continuity-board {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        #continuity-board {
+            z-index: 2;
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #status-overlay,
+        #activation-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000000;
+            z-index: 5;
+            text-align: center;
+            padding: 24px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        #status-title,
+        #activation-title {
+            font-size: clamp(18px, 3vw, 32px);
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        #status-message,
+        #activation-message {
+            color: var(--muted);
+        }
+
+        .preview-toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        /* ==========================================
+           FORM CONTROLS
+           ========================================== */
+
+        .form-field {
+            margin-bottom: 18px;
+        }
+
+        .form-field label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .form-field small {
+            display: block;
+            margin-top: 8px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        input[type="text"],
+        input[type="url"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 11px 12px;
+            background: #111111;
+            border: 1px solid #444444;
+            border-radius: 4px;
+            color: var(--text);
+        }
+
+        input:focus,
+        select:focus {
+            outline: 2px solid var(--accent);
+            outline-offset: 1px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .checkbox-label {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        .checkbox-label input {
+            accent-color: var(--accent);
+        }
+
+        /* ==========================================
+           BUTTONS
+           ========================================== */
+
+        button {
+            padding: 11px 15px;
+            border: 1px solid #444444;
+            border-radius: 4px;
+            background: #292929;
+            color: var(--text);
+            cursor: pointer;
+            transition: background 150ms;
+        }
+
+        button:hover:not(:disabled) {
+            background: #3a3a3a;
+        }
+
+        button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .button-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .button-primary:hover:not(:disabled) {
+            background: #b7151b;
+        }
+
+        .button-danger {
+            color: var(--error);
+            border-color: #713333;
+        }
+
+        .test-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .test-buttons button {
+            min-height: 48px;
+        }
+
+        /* ==========================================
+           DIAGNOSTICS
+           ========================================== */
+
+        .diagnostic-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            padding: 11px 0;
+            border-bottom: 1px solid #2b2b2b;
+        }
+
+        .diagnostic-row:last-child {
+            border-bottom: 0;
+        }
+
+        .diagnostic-label {
+            color: var(--muted);
+        }
+
+        .diagnostic-value {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            overflow-wrap: anywhere;
+        }
+
+        .status-success {
+            color: var(--success);
+        }
+
+        .status-warning {
+            color: var(--warning);
+        }
+
+        .status-error {
+            color: var(--error);
+        }
+
+        .status-muted {
+            color: var(--muted);
+        }
+
+        /* ==========================================
+           TEST SCHEDULE
+           ========================================== */
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th,
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        th {
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tr.current-event {
+            background: #302020;
+        }
+
+        /* ==========================================
+           EVENT LOG
+           ========================================== */
+
+        #test-event-log {
+            min-height: 160px;
+            max-height: 320px;
+            overflow-y: auto;
+            background: #0d0d0d;
+            border: 1px solid var(--border);
+            padding: 14px;
+            font-family: monospace;
+            font-size: 12px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .panel-heading h2 {
+            margin: 0;
+        }
+
+        footer {
+            color: var(--muted);
+            border-top: 1px solid var(--border);
+            padding: 20px 32px;
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            font-size: 12px;
+        }
+
+        @media (max-width: 1000px) {
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            header {
+                padding: 18px;
+                flex-wrap: wrap;
+            }
+
+            main {
+                padding: 12px;
+            }
+
+            .panel {
+                padding: 14px;
+            }
+
+            .form-grid,
+            .test-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            footer {
+                flex-direction: column;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- ==============================================
+         DASHBOARD HEADER
+         ============================================== -->
+
+    <header>
+
+        <div>
+
+            <h1>UNO Television</h1>
+
+            <p>Broadcast Playback Testing</p>
+
+        </div>
+
+        <div class="environment-label">
+
+            ISOLATED TEST ENVIRONMENT
+
+        </div>
+
+    </header>
+
+
+    <main>
+
+        <div class="notice">
+
+            <strong>Development Testing Only</strong>
+
+            <br>
+
+            This page is designed to test internal and external
+            YouTube playback using temporary programming schedules.
+
+            Test programming must never modify the published
+            UNO Television broadcast schedule.
+
+        </div>
+
+
+        <div class="dashboard">
+
+
+            <!-- ======================================
+                 LEFT COLUMN
+                 ====================================== -->
+
+            <div>
+
+
+                <!-- BROADCAST PLAYER -->
+
+                <section class="panel">
+
+                    <div class="panel-heading">
+
+                        <h2>Broadcast Preview</h2>
+
+                        <span
+                            id="test-player-status"
+                            class="status-muted"
+                        >
+                            Not initialized
+                        </span>
+
+                    </div>
+
+                    <div id="broadcast-container">
+
+                        <section id="player-container">
+
+                            <div id="player"></div>
+
+                        </section>
+
+                        <iframe
+                            id="continuity-board"
+                            title="Programming Board Test"
+                            aria-hidden="true"
+                            tabindex="-1"
+                        ></iframe>
+
+                        <section
+                            id="status-overlay"
+                            role="status"
+                        >
+
+                            <div id="status-content">
+
+                                <div id="status-title">
+
+                                    UNO Television
+
+                                </div>
+
+                                <div id="status-message">
+
+                                    Waiting for playback test...
+
+                                </div>
+
+                            </div>
+
+                        </section>
+
+                        <section
+                            id="activation-overlay"
+                            hidden
+                        >
+
+                            <div id="activation-content">
+
+                                <div id="activation-title">
+
+                                    UNO Television
+
+                                </div>
+
+                                <p id="activation-message">
+
+                                    Playback requires activation.
+
+                                </p>
+
+                                <button
+                                    id="start-playback"
+                                    type="button"
+                                    class="button-primary"
+                                >
+
+                                    Start Playback
+
+                                </button>
+
+                            </div>
+
+                        </section>
+
+                    </div>
+
+                    <div class="preview-toolbar">
+
+                        <button
+                            id="test-fullscreen"
+                            type="button"
+                            disabled
+                        >
+                            Fullscreen Preview
+                        </button>
+
+                        <button
+                            id="test-stop"
+                            type="button"
+                            class="button-danger"
+                            disabled
+                        >
+                            Stop Test
+                        </button>
+
+                        <button
+                            id="test-refresh-diagnostics"
+                            type="button"
+                            disabled
+                        >
+                            Refresh Diagnostics
+                        </button>
+
+                    </div>
+
+                </section>
+
+
+                <!-- TEST PROGRAMMING SCHEDULE -->
+
+                <section class="panel">
+
+                    <h2>Active Test Schedule</h2>
+
+                    <p class="description">
+
+                        Displays the temporary programming
+                        events used by the playback engine.
+
+                    </p>
+
+                    <div class="table-container">
+
+                        <table>
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Start Time</th>
+
+                                    <th>Program</th>
+
+                                    <th>Source</th>
+
+                                    <th>Runtime</th>
+
+                                    <th>Status</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="test-schedule-body">
+
+                                <tr>
+
+                                    <td colspan="5">
+
+                                        No test schedule loaded.
+
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+
+                <!-- EVENT LOG -->
+
+                <section class="panel">
+
+                    <div class="panel-heading">
+
+                        <h2>Playback Event Log</h2>
+
+                        <button
+                            id="test-clear-log"
+                            type="button"
+                            disabled
+                        >
+                            Clear Log
+                        </button>
+
+                    </div>
+
+                    <div
+                        id="test-event-log"
+                        role="log"
+                    >Waiting for test initialization...</div>
+
+                    <div class="preview-toolbar">
+
+                        <button
+                            id="test-export-log"
+                            type="button"
+                            disabled
+                        >
+                            Export Diagnostic Log
+                        </button>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+
+            <!-- ======================================
+                 RIGHT COLUMN
+                 ====================================== -->
+
+            <div>
+
+
+                <!-- TEST CONFIGURATION -->
+
+                <section class="panel">
+
+                    <h2>Test Configuration</h2>
+
+                    <div class="form-field">
+
+                        <label for="test-internal-video">
+
+                            UNO Television Video
+
+                        </label>
+
+                        <select
+                            id="test-internal-video"
+                            disabled
+                        >
+
+                            <option value="">
+
+                                Loading UNO TV catalog...
+
+                            </option>
+
+                        </select>
+
+                        <small>
+
+                            Select an existing UNO Television
+                            video for comparison and transition
+                            testing.
+
+                        </small>
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <label for="test-external-url">
+
+                            External YouTube Video URL
+
+                        </label>
+
+                        <input
+                            id="test-external-url"
+                            type="url"
+                            placeholder="https://www.youtube.com/watch?v=..."
+                            autocomplete="off"
+                            spellcheck="false"
+                        >
+
+                        <small>
+
+                            Use a public, embeddable video
+                            that you have permission to exhibit.
+
+                        </small>
+
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-field">
+
+                            <label for="test-external-duration">
+
+                                External Runtime
+
+                            </label>
+
+                            <input
+                                id="test-external-duration"
+                                type="number"
+                                min="1"
+                                max="86400"
+                                step="1"
+                                placeholder="Seconds"
+                            >
+
+                            <small>
+
+                                Actual video runtime in seconds.
+
+                            </small>
+
+                        </div>
+
+                        <div class="form-field">
+
+                            <label for="test-start-offset">
+
+                                Playback Offset
+
+                            </label>
+
+                            <input
+                                id="test-start-offset"
+                                type="number"
+                                min="0"
+                                step="1"
+                                value="30"
+                            >
+
+                            <small>
+
+                                Seconds into the video.
+
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <label for="test-filler-duration">
+
+                            Programming Board Duration
+
+                        </label>
+
+                        <input
+                            id="test-filler-duration"
+                            type="number"
+                            min="5"
+                            max="300"
+                            step="1"
+                            value="15"
+                        >
+
+                        <small>
+
+                            Duration in seconds for continuity
+                            testing.
+
+                        </small>
+
+                    </div>
+
+                    <label class="checkbox-label">
+
+                        <input
+                            id="test-rights-confirmed"
+                            type="checkbox"
+                        >
+
+                        <span>
+
+                            I confirm that UNO Television
+                            has permission to exhibit the
+                            selected external video for this test.
+
+                        </span>
+
+                    </label>
+
+                    <div
+                        id="test-configuration-status"
+                        class="status-muted"
+                        aria-live="polite"
+                    >
+
+                        Waiting for test controller.
+
+                    </div>
+
+                </section>
+
+
+                <!-- TEST CONTROLS -->
+
+                <section class="panel">
+
+                    <h2>Playback Tests</h2>
+
+                    <div class="test-buttons">
+
+                        <button
+                            id="test-internal"
+                            type="button"
+                            disabled
+                        >
+
+                            Test Internal Video
+
+                        </button>
+
+                        <button
+                            id="test-external"
+                            type="button"
+                            class="button-primary"
+                            disabled
+                        >
+
+                            Test External Video
+
+                        </button>
+
+                        <button
+                            id="test-mid-program"
+                            type="button"
+                            disabled
+                        >
+
+                            Test Mid-Program Playback
+
+                        </button>
+
+                        <button
+                            id="test-continuity"
+                            type="button"
+                            disabled
+                        >
+
+                            Test Programming Board
+
+                        </button>
+
+                        <button
+                            id="test-unavailable"
+                            type="button"
+                            disabled
+                        >
+
+                            Test Unavailable Video
+
+                        </button>
+
+                        <button
+                            id="test-transition"
+                            type="button"
+                            disabled
+                        >
+
+                            Test Automatic Transition
+
+                        </button>
+
+                        <button
+                            id="test-drift"
+                            type="button"
+                            disabled
+                        >
+
+                            Test Drift Correction
+
+                        </button>
+
+                        <button
+                            id="test-recovery"
+                            type="button"
+                            disabled
+                        >
+
+                            Test Playback Recovery
+
+                        </button>
+
+                    </div>
+
+                    <p class="description">
+
+                        Each test will create an isolated
+                        programming timeline and monitor
+                        the broadcast player's response.
+
+                    </p>
+
+                </section>
+
+
+                <!-- LIVE DIAGNOSTICS -->
+
+                <section class="panel">
+
+                    <h2>Live Playback Diagnostics</h2>
+
+                    <div class="diagnostic-row">
+
+                        <span class="diagnostic-label">
+                            Player version
+                        </span>
+
+                        <span
+                            id="diag-version"
+                            class="diagnostic-value"
+                        >
+                            3.1.5
+                        </span>
+
+                    </div>
+
+                    <div class="diagnostic-row">
+
+                        <span class="diagnostic-label">
+                            Active test
+                        </span>
+
+                        <span
+                            id="diag-test"
+                            class="diagnostic-value"
+                        >—</span>
+
+                    </div>
+
+                    <div class="diagnostic-row">
+
+                        <span class="diagnostic-label">
+                            Player ready
+                        </span>
+
+                        <span
+                            id="diag-player-ready"
+                            class="diagnostic-value"
+                        >—</span>
+
+                    </div>
+
+                    <div class="diagnostic-row">
+
+                        <span class="diagnostic-label">
+                            Network connection
+                        </span>
+
+                        <span
+                            id="diag-network"
+                            class="diagnostic-value"
+                        >—</span>
+
+                    </div>
+
+                    <div class="diagnostic-row">
+
+                        <span class="diagnostic-label">
+                            Current program
+                        </span>
+
+                        <span
+                            id="diag-program"
+                            class="diagnostic-value"
+                        >—</span>
+
+                    </div>
+
+                    <div class="diagnostic-row">
+
+                        <span class="diagnostic-label">
+                            Programming source
+                        </span>
+
+                        <span
+                            id="diag-source"
+                            class="diagnostic-value"
+                        >—</span>
+
+                    </div>
+
+                    <div class="diagnostic-row">
+
+                        <span class="diagnostic-label">
+                            Video ID
+                        </span>
+
+                        <span
+                            id="diag-video-id"
+                            class="diagnostic-value"
+                        >—</span>
+
+                    </div>
+
+                    <div class="diagnostic-row">
+
+                        <span class="diagnostic-label">
+                            Expected position
+                        </span>
+
+                        <span
+                            id="diag-expected-position"
+                            class="diagnostic-value"
+                        >—</span>
+
+                    </div>
+
+                    <div class="diagnostic-row">
+
+                        <span class="diagnostic-label">
+                            Actual position
+                        </span>
+
+                        <span
+                            id="diag-actual-position"
+                            class="diagnostic-value"
+                        >—</span>
+
+                    </div>
+
+                    <div class="diagnostic-row">
+
+                        <span class="diagnostic-label">
+                            Playback drift
+                        </span>
+
+                        <span
+                            id="diag-drift"
+                            class="diagnostic-value"
+                        >—</span>
+
+                    </div>
+
+                    <div class="diagnostic-row">
+
+                        <span class="diagnostic-label">
+                            Drift corrections
+                        </span>
+
+                        <span
+                            id="diag-drift-corrections"
+                            class="diagnostic-value"
+                        >0</span>
+
+                    </div>
+
+                    <div class="diagnostic-row">
+
+                        <span class="diagnostic-label">
+                            Recovery attempts
+                        </span>
+
+                        <span
+                            id="diag-recovery-attempts"
+                            class="diagnostic-value"
+                        >0</span>
+
+                    </div>
+
+                    <div class="diagnostic-row">
+
+                        <span class="diagnostic-label">
+                            Playback started
+                        </span>
+
+                        <span
+                            id="diag-playback-started"
+                            class="diagnostic-value"
+                        >—</span>
+
+                    </div>
+
+                    <div class="diagnostic-row">
+
+                        <span class="diagnostic-label">
+                            Playback failed
+                        </span>
+
+                        <span
+                            id="diag-playback-failed"
+                            class="diagnostic-value"
+                        >—</span>
+
+                    </div>
+
+                    <div class="diagnostic-row">
+
+                        <span class="diagnostic-label">
+                            Permanent failure
+                        </span>
+
+                        <span
+                            id="diag-permanent-failure"
+                            class="diagnostic-value"
+                        >—</span>
+
+                    </div>
+
+                    <div class="diagnostic-row">
+
+                        <span class="diagnostic-label">
+                            Activation required
+                        </span>
+
+                        <span
+                            id="diag-activation"
+                            class="diagnostic-value"
+                        >—</span>
+
+                    </div>
+
+                    <div class="diagnostic-row">
+
+                        <span class="diagnostic-label">
+                            Continuity reason
+                        </span>
+
+                        <span
+                            id="diag-continuity"
+                            class="diagnostic-value"
+                        >—</span>
+
+                    </div>
+
+                    <div class="diagnostic-row">
+
+                        <span class="diagnostic-label">
+                            YouTube error code
+                        </span>
+
+                        <span
+                            id="diag-error"
+                            class="diagnostic-value"
+                        >—</span>
+
+                    </div>
+
+                    <div class="diagnostic-row">
+
+                        <span class="diagnostic-label">
+                            Last diagnostic update
+                        </span>
+
+                        <span
+                            id="diag-updated"
+                            class="diagnostic-value"
+                        >—</span>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ACCEPTANCE TEST RESULTS -->
+
+                <section class="panel">
+
+                    <h2>Test Results</h2>
+
+                    <div id="test-results">
+
+                        <div class="diagnostic-row">
+
+                            <span>Internal playback</span>
+
+                            <span
+                                id="result-internal"
+                                class="diagnostic-value status-muted"
+                            >Pending</span>
+
+                        </div>
+
+                        <div class="diagnostic-row">
+
+                            <span>External playback</span>
+
+                            <span
+                                id="result-external"
+                                class="diagnostic-value status-muted"
+                            >Pending</span>
+
+                        </div>
+
+                        <div class="diagnostic-row">
+
+                            <span>Mid-program synchronization</span>
+
+                            <span
+                                id="result-mid-program"
+                                class="diagnostic-value status-muted"
+                            >Pending</span>
+
+                        </div>
+
+                        <div class="diagnostic-row">
+
+                            <span>Programming board</span>
+
+                            <span
+                                id="result-continuity"
+                                class="diagnostic-value status-muted"
+                            >Pending</span>
+
+                        </div>
+
+                        <div class="diagnostic-row">
+
+                            <span>Unavailable video handling</span>
+
+                            <span
+                                id="result-unavailable"
+                                class="diagnostic-value status-muted"
+                            >Pending</span>
+
+                        </div>
+
+                        <div class="diagnostic-row">
+
+                            <span>Automatic transitions</span>
+
+                            <span
+                                id="result-transition"
+                                class="diagnostic-value status-muted"
+                            >Pending</span>
+
+                        </div>
+
+                        <div class="diagnostic-row">
+
+                            <span>Drift correction</span>
+
+                            <span
+                                id="result-drift"
+                                class="diagnostic-value status-muted"
+                            >Pending</span>
+
+                        </div>
+
+                        <div class="diagnostic-row">
+
+                            <span>Playback recovery</span>
+
+                            <span
+                                id="result-recovery"
+                                class="diagnostic-value status-muted"
+                            >Pending</span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="preview-toolbar">
+
+                        <button
+                            id="test-reset-results"
+                            type="button"
+                            disabled
+                        >
+                            Reset Results
+                        </button>
+
+                        <button
+                            id="test-export-results"
+                            type="button"
+                            disabled
+                        >
+                            Export Test Results
+                        </button>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- ==============================================
+         FOOTER
+         ============================================== -->
+
+    <footer>
+
+        <span>
+
+            UNO Television Broadcast Testing System
+
+        </span>
+
+        <span>
+
+            Version 3.1.5 | Development Only
+
+        </span>
+
+    </footer>
+
+
+    <!-- ==============================================
+         TEST CONTROLLER
+
+         The test controller must configure an isolated
+         schedule source before loading player.js.
+
+         Do not load player.js directly on this page.
+         ============================================== -->
+
+    <script src="playback-test.js?v=3.1.5"></script>
+
+</body>
+
+</html>
