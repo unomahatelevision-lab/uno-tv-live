@@ -1,7 +1,7 @@
 {
   "channel": "UNO Televison",
   "channelId": "UCrsWRZhRYnsPRdcLRTnygnA",
-  "lastUpdated": "2027-01-01T06:46:37.838030+00:00",
+  "lastUpdated": "2027-01-01T19:48:14.161892+00:00",
   "totalVideos": 1255,
   "videos": [
     {
@@ -9,7 +9,7 @@
       "title": "The War Comes to Nebraska [1997]",
       "publishedAt": "2023-11-07T17:14:37Z",
       "duration": 4860,
-      "views": 4173,
+      "views": 4174,
       "likes": 46
     },
     {
@@ -41,7 +41,7 @@
       "title": "Juju Chang Reflects on Career, Family, and the Future of Journalism",
       "publishedAt": "2026-06-10T13:56:08Z",
       "duration": 1801,
-      "views": 872,
+      "views": 873,
       "likes": 1
     },
     {
@@ -73,7 +73,7 @@
       "title": "Maverick Football w/Sandy Buda & Ross Jernstrom [November 13, 1984] Omaha vs. Mankato",
       "publishedAt": "2023-11-07T17:15:47Z",
       "duration": 1530,
-      "views": 622,
+      "views": 626,
       "likes": 8
     },
     {
@@ -121,7 +121,7 @@
       "title": "Leonard & Shirley Goldstein Lecture on Human Rights: Masha Gessen",
       "publishedAt": "2026-06-22T19:09:59Z",
       "duration": 3604,
-      "views": 345,
+      "views": 347,
       "likes": 6
     },
     {
@@ -129,7 +129,7 @@
       "title": "Chuck Hagel Forum in Global Leadership ft. Avril Haines",
       "publishedAt": "2026-04-14T14:34:48Z",
       "duration": 5446,
-      "views": 340,
+      "views": 342,
       "likes": 4
     },
     {
@@ -169,7 +169,7 @@
       "title": "CFAM Spotlight | Guest Lecture w/ Juju Chang (2026)",
       "publishedAt": "2026-04-21T16:19:59Z",
       "duration": 1701,
-      "views": 210,
+      "views": 211,
       "likes": 1
     },
     {
@@ -1365,6 +1365,14 @@
       "likes": 1
     },
     {
+      "id": "PBCKc-P5azQ",
+      "title": "Contact Omaha #5 | Dr. Jerry Schenken",
+      "publishedAt": "2026-12-09T21:48:12Z",
+      "duration": 1765,
+      "views": 31,
+      "likes": 1
+    },
+    {
       "id": "JfJvpGhAT2k",
       "title": "The Omaha News [October 29, 2026]",
       "publishedAt": "2026-11-03T19:24:19Z",
@@ -1411,14 +1419,6 @@
       "duration": 3571,
       "views": 31,
       "likes": 0
-    },
-    {
-      "id": "PBCKc-P5azQ",
-      "title": "Contact Omaha #5 | Dr. Jerry Schenken",
-      "publishedAt": "2026-12-09T21:48:12Z",
-      "duration": 1765,
-      "views": 30,
-      "likes": 1
     },
     {
       "id": "n-BLY3h2vRU",
